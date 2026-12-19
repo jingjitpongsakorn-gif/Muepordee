@@ -15,7 +15,7 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "allowImportingTsExtensions": true,
-    "types": ["vite/client"]
+    "types": ["vite/client", "node"]
   },
   "include": ["apps/*/src", "apps/*/*.ts", "packages/*/src", "workers/*/src", "vitest.config.ts"]
 }
