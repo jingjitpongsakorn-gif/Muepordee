@@ -33,7 +33,14 @@ Status is updated at every milestone. Allowed values: ✅ works · 🟡 partial 
 4. **Privacy design:** health data stays on the device; AI requests are built from an allow-list type, with a test that fails if health keys appear in any payload.
 
 ## Run it locally
-Setup is added once the scaffold lands (see commit history).
+```bash
+npm install
+npm run dev        # web app
+npm test           # unit tests
+npm run check      # lint + typecheck + tests
+npm run scan:secrets
+```
+The Worker needs your own Gemini key later: copy `workers/api/.dev.vars.example` to `.dev.vars` (git-ignored). Never commit it.
 
 ## Data and credits
 | Item | Source / licence |
