@@ -26,4 +26,4 @@ Repository and all application code. Planned: planning engine and tests, PWA/off
 ## Data commits (updated as they land)
 | Commit | Content |
 |---|---|
-| _pending_ | `data/recipes.json`, `data/price-schema.csv` |
+| `b3122b9` | `data/recipes.json`, `data/price-schema.csv` |
