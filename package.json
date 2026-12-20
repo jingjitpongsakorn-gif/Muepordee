@@ -16,7 +16,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm test",
-    "scan:secrets": "node scripts/scan-secrets.mjs"
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "plan": "node scripts/plan-cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
