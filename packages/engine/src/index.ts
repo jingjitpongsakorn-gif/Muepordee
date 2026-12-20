@@ -19,3 +19,4 @@ export {
 export type { AllergenResolution, UnresolvedAllergen } from "./allergens.ts";
 export { DORM_KIT, applyConstraints, fitsAppliances, fitsDiet, matchesDislike } from "./constraints.ts";
 export type { FilterReport, FilterResult } from "./constraints.ts";
+export { ESTIMATE_LABEL_TH, formatBaht, formatGrams, shoppingLineText, shoppingListText } from "./shopping-text.ts";
