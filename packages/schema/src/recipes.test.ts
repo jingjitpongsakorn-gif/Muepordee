@@ -6,9 +6,9 @@ const real = JSON.parse(readFileSync(new URL("../../../data/recipes.json", impor
 
 describe("parseRecipes on the real data file", () => {
   const recipes = parseRecipes(real);
-  it("loads all 117 recipes with unique ids", () => {
-    expect(recipes).toHaveLength(117);
-    expect(new Set(recipes.map((r) => r.id)).size).toBe(117);
+  it("loads all 130 recipes with unique ids", () => {
+    expect(recipes).toHaveLength(130);
+    expect(new Set(recipes.map((r) => r.id)).size).toBe(130);
   });
   it("every recipe is per person with positive gram amounts", () => {
     for (const r of recipes) {

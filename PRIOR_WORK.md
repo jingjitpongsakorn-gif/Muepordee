@@ -28,3 +28,4 @@ Repository and all application code. Planned: planning engine and tests, PWA/off
 |---|---|
 | `b3122b9` | `data/recipes.json`, `data/price-schema.csv` |
 | (no data commit) | Colour values in `apps/web/src/styles/tokens.css` re-typed by hand as design tokens (no mockup HTML/CSS copied). Fonts Prompt and Sarabun come from the `@fontsource` npm packages (SIL OFL), not from any local file. |
+| (this data commit) | `data/recipes.json` updated from 117 to 130 recipes. 117 are pre-event data; 13 new dorm-kit recipes (ids `b_dk_*` and `m_dk_*`) were written on 2026-12-20 during the window, as data only. None are tested in a kitchen yet (`tested_in_kitchen: false`). |
