@@ -33,6 +33,22 @@ describe("PlanView", () => {
     expect(html).toContain("รายการซื้อ");
     expect(html).toContain("ราคาประมาณ");
   });
+  it("shows keep and swap buttons, and no swap button on a kept meal", () => {
+    const built = buildRequest(DEFAULT_FORM);
+    if (!built.ok) throw new Error("form should be valid");
+    const plan = generatePlan(RECIPES, prices, built.request);
+    const view = (locks: Set<string>) =>
+      renderToString(
+        <PlanView result={plan} recipesById={BY_ID} budget={700} lang="th" locks={locks} onSwap={() => {}} onToggleLock={() => {}} />,
+      );
+    const open = view(new Set());
+    const swapCount = (open.match(/สลับเมนู/g) ?? []).length;
+    expect(swapCount).toBeGreaterThan(0);
+    expect(open).toContain("เก็บมื้อนี้ไว้");
+    const kept = view(new Set(["0/0"]));
+    expect((kept.match(/สลับเมนู/g) ?? []).length).toBe(swapCount - 1);
+    expect(kept).toContain("เลิกเก็บ");
+  });
   it("refuses an unknown allergy word instead of showing a menu", () => {
     const built = buildRequest({ ...DEFAULT_FORM, allergies: "peanut" });
     if (!built.ok) throw new Error("form should be valid");

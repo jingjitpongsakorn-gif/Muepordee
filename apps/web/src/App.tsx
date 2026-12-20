@@ -4,6 +4,7 @@ import type { PlanRequest } from "@muepordee/schema";
 import { COPY, type Lang } from "./copy.ts";
 import { demoPriceBook, RECIPES, USING_SAMPLE_PRICES } from "./demo-data.ts";
 import { PlanView } from "./PlanView.tsx";
+import { swapMeal } from "./swap.ts";
 import { buildRequest, DEFAULT_FORM, type FormErrors, type FormValues } from "./request.ts";
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
@@ -14,6 +15,8 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
   const [form, setForm] = useState<FormValues>(DEFAULT_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [result, setResult] = useState<{ plan: PlanResult; request: PlanRequest } | null>(null);
+  const [locks, setLocks] = useState<ReadonlySet<string>>(new Set());
+  const [notice, setNotice] = useState<string | null>(null);
   const t = COPY[lang];
 
   const set = (k: keyof FormValues) => (e: Event) =>
@@ -28,7 +31,27 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
       return;
     }
     setErrors({});
+    setLocks(new Set());
+    setNotice(null);
     setResult({ plan: generatePlan(RECIPES, PRICES, built.request), request: built.request });
+  };
+
+  const toggleLock = (day: number, slot: number) => {
+    const next = new Set(locks);
+    const key = `${day}/${slot}`;
+    if (!next.delete(key)) next.add(key);
+    setLocks(next);
+  };
+
+  const swap = (day: number, slot: number) => {
+    if (!result || (result.plan.status !== "ok" && result.plan.status !== "insufficient_budget")) return;
+    const out = swapMeal(RECIPES, PRICES, result.request, result.plan, day, slot);
+    if (out) {
+      setNotice(null);
+      setResult(out);
+    } else {
+      setNotice(t.swapNoOther);
+    }
   };
 
   return (
@@ -103,7 +126,7 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
           {t.submit}
         </button>
       </form>
-      {result && <PlanView result={result.plan} recipesById={BY_ID} budget={result.request.budget_thb} lang={lang} />}
+      {result && <PlanView result={result.plan} recipesById={BY_ID} budget={result.request.budget_thb} lang={lang} locks={locks} onSwap={swap} onToggleLock={toggleLock} notice={notice} />}
       <footer class="card">
         <h2>{t.disclaimerTitle}</h2>
         <ul class="plain">

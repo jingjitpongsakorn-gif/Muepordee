@@ -65,6 +65,9 @@ export const COPY = {
     copied: "คัดลอกแล้ว",
     newPlan: "จัดใหม่",
     reroll: "สลับเมนู",
+    lockMeal: "เก็บมื้อนี้ไว้",
+    unlockMeal: "เลิกเก็บ",
+    swapNoOther: "ไม่มีเมนูอื่นที่เหมาะกับเงื่อนไขและงบแล้ว",
     why: "ทำไมเลือกเมนูนี้",
 
     // NEW: empty and error states
@@ -142,6 +145,9 @@ export const COPY = {
     copied: "Copied",
     newPlan: "Plan again",
     reroll: "Swap meals",
+    lockMeal: "Keep this meal",
+    unlockMeal: "Unkeep",
+    swapNoOther: "No other meal fits your limits and budget",
     why: "Why this meal",
 
     noBreakfast: "Your limits leave no breakfast options. Try the full kitchen, or fewer limits.",

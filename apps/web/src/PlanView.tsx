@@ -9,9 +9,14 @@ interface Props {
   recipesById: ReadonlyMap<string, Recipe>;
   budget: number;
   lang: Lang;
+  /** Keys "day/slot" of kept meals. */
+  locks?: ReadonlySet<string>;
+  onSwap?: (day: number, slot: number) => void;
+  onToggleLock?: (day: number, slot: number) => void;
+  notice?: string | null;
 }
 
-export function PlanView({ result, recipesById, budget, lang }: Props) {
+export function PlanView({ result, recipesById, budget, lang, locks, onSwap, onToggleLock, notice }: Props) {
   const t = COPY[lang];
   const mealLabel: Record<MealType, string> = { breakfast: t.mealBreakfast, main: t.mealMain, snack: t.mealSnack };
   if (result.status === "unresolved_allergen") {
@@ -43,6 +48,11 @@ export function PlanView({ result, recipesById, budget, lang }: Props) {
   return (
     <div>
       <h2>{t.planTitle}</h2>
+      {notice && (
+        <p class="card error" role="status">
+          {notice}
+        </p>
+      )}
       {result.status === "insufficient_budget" ? (
         <p class="card error" role="alert">
           {t.overBudget}: {t.short} {formatBaht(result.shortfall_thb)}
@@ -72,9 +82,24 @@ export function PlanView({ result, recipesById, budget, lang }: Props) {
               .filter((m) => m.day === d)
               .map((m) => {
                 const r = recipesById.get(m.recipe_id);
+                const kept = locks?.has(`${m.day}/${m.slot}`) === true;
                 return (
                   <li key={`${m.day}-${m.slot}`}>
                     <span class="chip">{mealLabel[m.meal_type]}</span> {r ? (lang === "th" ? r.name_th : r.name_en) : m.recipe_id}
+                    {(onSwap || onToggleLock) && (
+                      <span class="actions">
+                        {onToggleLock && (
+                          <button type="button" class="btn ghost" aria-pressed={kept} onClick={() => onToggleLock(m.day, m.slot)}>
+                            {kept ? t.unlockMeal : t.lockMeal}
+                          </button>
+                        )}
+                        {onSwap && !kept && (
+                          <button type="button" class="btn ghost" onClick={() => onSwap(m.day, m.slot)}>
+                            {t.reroll}
+                          </button>
+                        )}
+                      </span>
+                    )}
                   </li>
                 );
               })}

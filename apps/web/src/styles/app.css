@@ -22,3 +22,7 @@ ul.plain li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .meter { height: 14px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .meter > i { display: block; height: 100%; background: var(--lime); }
 pre.list { white-space: pre-wrap; font: inherit; margin: 0; }
+.actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.btn.ghost { background: transparent; color: var(--enamel); border: 2px solid var(--enamel); font-size: 15px; padding: 6px 14px; }
+.btn.ghost:hover { background: var(--enamel-l); }
+.btn.ghost[aria-pressed="true"] { background: var(--enamel); color: #fff; }
