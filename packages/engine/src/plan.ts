@@ -3,7 +3,7 @@ import type { UnresolvedAllergen } from "./allergens.ts";
 import { applyConstraints, type FilterReport } from "./constraints.ts";
 import { toSatang, toThb } from "./money.ts";
 import { createRng, randInt } from "./rng.ts";
-import { buildShoppingList, gramsNeeded, isPriced, packedCostSatang } from "./shopping.ts";
+import { buildShoppingList, isPriced } from "./shopping.ts";
 
 export type PlanResult =
   | {
@@ -103,21 +103,41 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   const rng = createRng(req.seed);
   const poolOf = (i: number): Recipe[] => pools.get((slots[i] as { meal_type: MealType }).meal_type) as Recipe[];
 
-  const costOf = (state: Recipe[]): number => packedCostSatang(gramsNeeded(state, req.people), prices);
-  const energyOf = (state: Recipe[], cost: number): number => {
-    const over = Math.max(0, cost - budget) / 100;
-    const counts = new Map<string, number>();
-    let repeats = 0;
-    for (const r of state) {
-      const n = counts.get(r.id) ?? 0;
-      if (n > 0) repeats++;
-      counts.set(r.id, n + 1);
+  // Incremental cost model. Grams are integer milligrams, so adding and removing never drifts.
+  // A swap touches only the items of two recipes, not the whole plan.
+  const itemIndex = new Map<string, number>();
+  const packMg: number[] = [];
+  const priceSat: number[] = [];
+  const compact = new Map<string, { k: number; mg: number }[]>();
+  for (const pool of pools.values()) {
+    for (const r of pool) {
+      if (compact.has(r.id)) continue;
+      compact.set(
+        r.id,
+        [...r.ingredients, ...r.serve_with].map((i) => {
+          let k = itemIndex.get(i.item_id);
+          if (k === undefined) {
+            k = itemIndex.size;
+            itemIndex.set(i.item_id, k);
+            const p = prices[i.item_id] as { pack_grams: number; price_thb: number };
+            packMg.push(Math.round(p.pack_grams * 1000));
+            priceSat.push(toSatang(p.price_thb));
+          }
+          return { k, mg: Math.round(i.grams * req.people * 1000) };
+        }),
+      );
     }
-    let adjacent = 0;
-    for (let i = 1; i < state.length; i++) {
-      if ((state[i] as Recipe).id === (state[i - 1] as Recipe).id) adjacent++;
+  }
+  const mgNeeded = new Array<number>(itemIndex.size).fill(0);
+  const itemCost = new Array<number>(itemIndex.size).fill(0);
+  let cost = 0;
+  const addRecipe = (r: Recipe, sign: 1 | -1): void => {
+    for (const { k, mg } of compact.get(r.id) as { k: number; mg: number }[]) {
+      mgNeeded[k] = (mgNeeded[k] as number) + sign * mg;
+      const next = Math.ceil((mgNeeded[k] as number) / (packMg[k] as number)) * (priceSat[k] as number);
+      cost += next - (itemCost[k] as number);
+      itemCost[k] = next;
     }
-    return over * OVER_BUDGET_WEIGHT + repeats * REPEAT_WEIGHT + adjacent * ADJACENT_REPEAT_WEIGHT;
   };
 
   const RESTARTS = 4;
@@ -125,30 +145,60 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   let best: { state: Recipe[]; cost: number; energy: number } | null = null;
 
   for (let restart = 0; restart < RESTARTS; restart++) {
-    let state = slots.map((_, i) => {
+    mgNeeded.fill(0);
+    itemCost.fill(0);
+    cost = 0;
+    const state = slots.map((_, i) => {
       const pool = poolOf(i);
       return pool[randInt(rng, pool.length)] as Recipe;
     });
-    let cost = costOf(state);
-    let energy = energyOf(state, cost);
-    if (!best || energy < best.energy) best = { state, cost, energy };
+    // counts of each recipe and of equal neighbours, kept up to date on every swap
+    const counts = new Map<string, number>();
+    for (const r of state) {
+      addRecipe(r, 1);
+      counts.set(r.id, (counts.get(r.id) ?? 0) + 1);
+    }
+    let adjacent = 0;
+    for (let i = 1; i < state.length; i++) if ((state[i] as Recipe).id === (state[i - 1] as Recipe).id) adjacent++;
+
+    const energy = (): number => {
+      const repeats = state.length - counts.size;
+      const over = Math.max(0, cost - budget) / 100;
+      return over * OVER_BUDGET_WEIGHT + repeats * REPEAT_WEIGHT + adjacent * ADJACENT_REPEAT_WEIGHT;
+    };
+    const neighbours = (i: number, id: string): number =>
+      (i > 0 && (state[i - 1] as Recipe).id === id ? 1 : 0) +
+      (i < state.length - 1 && (state[i + 1] as Recipe).id === id ? 1 : 0);
+    const swap = (i: number, to: Recipe): void => {
+      const from = state[i] as Recipe;
+      adjacent += neighbours(i, to.id) - neighbours(i, from.id);
+      addRecipe(from, -1);
+      addRecipe(to, 1);
+      const left = (counts.get(from.id) as number) - 1;
+      if (left === 0) counts.delete(from.id);
+      else counts.set(from.id, left);
+      counts.set(to.id, (counts.get(to.id) ?? 0) + 1);
+      state[i] = to;
+    };
+
+    let current = energy();
+    if (!best || current < best.energy) best = { state: state.slice(), cost, energy: current };
 
     for (let it = 0; it < ITERATIONS; it++) {
       const temp = 20 * (1 - it / ITERATIONS) + 0.05;
       const i = randInt(rng, slots.length);
       const pool = poolOf(i);
       const candidate = pool[randInt(rng, pool.length)] as Recipe;
-      if (candidate.id === (state[i] as Recipe).id) continue;
-      const next = state.slice();
-      next[i] = candidate;
-      const nextCost = costOf(next);
-      const nextEnergy = energyOf(next, nextCost);
-      const dE = nextEnergy - energy;
+      const previous = state[i] as Recipe;
+      if (candidate.id === previous.id) continue;
+      swap(i, candidate);
+      const next = energy();
+      const dE = next - current;
       if (dE <= 0 || rng() < Math.exp(-dE / temp)) {
-        state = next;
-        cost = nextCost;
-        energy = nextEnergy;
-        if (energy < best.energy) best = { state, cost, energy };
+        current = next;
+        if (current < best.energy) best = { state: state.slice(), cost, energy: current };
+      } else {
+        swap(i, previous); // rejected: undo
       }
     }
   }
