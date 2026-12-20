@@ -41,6 +41,23 @@ export function validateRequest(req: PlanRequest): string | null {
   if (!Number.isInteger(req.days) || req.days < 1 || req.days > 14) return "days must be an integer from 1 to 14";
   if (![1, 2, 3].includes(req.meals_per_day)) return "meals_per_day must be 1, 2 or 3";
   if (!Number.isInteger(req.seed)) return "seed must be an integer";
+  if (req.locked !== undefined) {
+    if (!Array.isArray(req.locked) || req.locked.length > 200) return "locked must be a short list";
+    const seen = new Set<string>();
+    for (const l of req.locked) {
+      if (!Number.isInteger(l.day) || !Number.isInteger(l.slot) || typeof l.recipe_id !== "string") {
+        return "locked meals need a day, a slot and a recipe id";
+      }
+      const key = `${l.day}/${l.slot}`;
+      if (seen.has(key)) return "the same meal is locked twice";
+      seen.add(key);
+    }
+  }
+  if (req.exclude_recipe_ids !== undefined) {
+    if (!Array.isArray(req.exclude_recipe_ids) || req.exclude_recipe_ids.some((x) => typeof x !== "string")) {
+      return "exclude_recipe_ids must be a list of recipe ids";
+    }
+  }
   return validateConstraints(req.constraints);
 }
 
@@ -92,16 +109,32 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
 
   const slots = planSlots(req.days, req.meals_per_day);
   const priced = filtered.recipes.filter((r) => isPriced(r, prices));
+
+  // Locked meals must still pass every limit (a locked meal never overrides an allergy).
+  const lockedAt = new Map<number, Recipe>();
+  for (const lock of req.locked ?? []) {
+    const index = slots.findIndex((s) => s.day === lock.day && s.slot === lock.slot);
+    const recipe = priced.find((r) => r.id === lock.recipe_id);
+    if (index < 0) return { status: "invalid_request", reason: "locked meal is outside the plan" };
+    if (!recipe || recipe.meal_type !== (slots[index] as { meal_type: MealType }).meal_type) {
+      return { status: "invalid_request", reason: "locked recipe is not allowed for that meal" };
+    }
+    lockedAt.set(index, recipe);
+  }
+  const excluded = new Set(req.exclude_recipe_ids ?? []);
   const pools = new Map<MealType, Recipe[]>();
   for (const type of new Set(slots.map((s) => s.meal_type))) {
-    const pool = priced.filter((r) => r.meal_type === type);
+    const pool = priced.filter((r) => r.meal_type === type && !excluded.has(r.id));
     if (pool.length === 0) return { status: "no_recipes", meal_type: type };
     pools.set(type, pool);
   }
 
   const budget = toSatang(req.budget_thb);
   const rng = createRng(req.seed);
-  const poolOf = (i: number): Recipe[] => pools.get((slots[i] as { meal_type: MealType }).meal_type) as Recipe[];
+  const poolOf = (i: number): Recipe[] => {
+    const locked = lockedAt.get(i);
+    return locked ? [locked] : (pools.get((slots[i] as { meal_type: MealType }).meal_type) as Recipe[]);
+  };
 
   // Incremental cost model. Grams are integer milligrams, so adding and removing never drifts.
   // A swap touches only the items of two recipes, not the whole plan.
@@ -109,7 +142,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   const packMg: number[] = [];
   const priceSat: number[] = [];
   const compact = new Map<string, { k: number; mg: number }[]>();
-  for (const pool of pools.values()) {
+  for (const pool of [...pools.values(), [...lockedAt.values()]]) {
     for (const r of pool) {
       if (compact.has(r.id)) continue;
       compact.set(

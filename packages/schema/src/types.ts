@@ -85,6 +85,16 @@ export interface PlanRequest {
   /** Same seed and inputs give the same plan. */
   seed: number;
   constraints?: PlanConstraints;
+  /** Meals the user kept ("lock"). The plan keeps these and plans the rest around them. */
+  locked?: LockedMeal[];
+  /** Recipes the user does not want again (for "swap this meal"). Locked meals are never changed by this. */
+  exclude_recipe_ids?: string[];
+}
+
+export interface LockedMeal {
+  day: number; // 0-based
+  slot: number; // 0-based within the day
+  recipe_id: string;
 }
 
 export interface PlannedMeal {
