@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { Recipe } from "@muepordee/schema";
+import type { PlanConstraints, Recipe } from "@muepordee/schema";
 import { applyConstraints, DORM_KIT } from "./constraints.ts";
 import { generatePlan } from "./plan.ts";
 import { loadRecipes, samplePriceBook } from "./test-fixtures.ts";
@@ -25,12 +25,12 @@ const data = JSON.parse(readFileSync(file, "utf8")) as { safe_cases: SafeCase[];
 const recipes = loadRecipes();
 const prices = samplePriceBook(recipes); // SAMPLE prices, tests only
 const byId = new Map(recipes.map((r) => [r.id, r]));
-const kits = [
+const kits: [string, PlanConstraints][] = [
   ["dorm kit", { appliances: [...DORM_KIT] }],
   ["full kitchen", {}],
-] as const;
+];
 
-const request = (allergies: string[], extra: object) => ({
+const request = (allergies: string[], extra: PlanConstraints) => ({
   budget_thb: 2000,
   people: 1,
   days: 7,
