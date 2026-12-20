@@ -3,6 +3,7 @@ import { shoppingListText, formatBaht } from "@muepordee/engine";
 import type { MealType, Recipe } from "@muepordee/schema";
 import type { Lang } from "./copy.ts";
 import { COPY } from "./copy.ts";
+import { ShoppingChecklist } from "./ShoppingChecklist.tsx";
 
 interface Props {
   result: PlanResult;
@@ -14,9 +15,14 @@ interface Props {
   onSwap?: (day: number, slot: number) => void;
   onToggleLock?: (day: number, slot: number) => void;
   notice?: string | null;
+  onOpenRecipe?: (recipeId: string) => void;
+  checked?: ReadonlySet<string>;
+  onToggleCheck?: (itemId: string) => void;
+  onCopy?: () => void;
+  copied?: boolean;
 }
 
-export function PlanView({ result, recipesById, budget, lang, locks, onSwap, onToggleLock, notice }: Props) {
+export function PlanView({ result, recipesById, budget, lang, locks, onSwap, onToggleLock, notice, onOpenRecipe, checked, onToggleCheck, onCopy, copied }: Props) {
   const t = COPY[lang];
   const mealLabel: Record<MealType, string> = { breakfast: t.mealBreakfast, main: t.mealMain, snack: t.mealSnack };
   if (result.status === "unresolved_allergen") {
@@ -86,8 +92,13 @@ export function PlanView({ result, recipesById, budget, lang, locks, onSwap, onT
                 return (
                   <li key={`${m.day}-${m.slot}`}>
                     <span class="chip">{mealLabel[m.meal_type]}</span> {r ? (lang === "th" ? r.name_th : r.name_en) : m.recipe_id}
-                    {(onSwap || onToggleLock) && (
+                    {(onSwap || onToggleLock || onOpenRecipe) && (
                       <span class="actions">
+                        {onOpenRecipe && (
+                          <button type="button" class="btn ghost" onClick={() => onOpenRecipe(m.recipe_id)}>
+                            {t.openRecipe}
+                          </button>
+                        )}
                         {onToggleLock && (
                           <button type="button" class="btn ghost" aria-pressed={kept} onClick={() => onToggleLock(m.day, m.slot)}>
                             {kept ? t.unlockMeal : t.lockMeal}
@@ -108,7 +119,18 @@ export function PlanView({ result, recipesById, budget, lang, locks, onSwap, onT
       ))}
       <h2>{t.shopping}</h2>
       <section class="card">
-        <pre class="list">{shoppingListText(result.shopping)}</pre>
+        {onToggleCheck && onCopy ? (
+          <ShoppingChecklist
+            list={result.shopping}
+            checked={checked ?? new Set()}
+            lang={lang}
+            onToggle={onToggleCheck}
+            onCopy={onCopy}
+            {...(copied === undefined ? {} : { copied })}
+          />
+        ) : (
+          <pre class="list">{shoppingListText(result.shopping)}</pre>
+        )}
         <p class="sub">{t.approxPrice}</p>
         <p class="sub">{t.allergyLabelWarn}</p>
       </section>

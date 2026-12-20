@@ -1,8 +1,9 @@
 import { useState } from "preact/hooks";
-import { generatePlan, type PlanResult } from "@muepordee/engine";
-import type { PlanRequest } from "@muepordee/schema";
+import { generatePlan, shoppingListText, type PlanResult } from "@muepordee/engine";
+import type { PlanRequest, Recipe } from "@muepordee/schema";
 import { COPY, type Lang } from "./copy.ts";
 import { demoPriceBook, RECIPES, USING_SAMPLE_PRICES } from "./demo-data.ts";
+import { RecipeView } from "./RecipeView.tsx";
 import { PlanView } from "./PlanView.tsx";
 import { swapMeal } from "./swap.ts";
 import { buildRequest, DEFAULT_FORM, type FormErrors, type FormValues } from "./request.ts";
@@ -16,6 +17,9 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
   const [errors, setErrors] = useState<FormErrors>({});
   const [result, setResult] = useState<{ plan: PlanResult; request: PlanRequest } | null>(null);
   const [locks, setLocks] = useState<ReadonlySet<string>>(new Set());
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+  const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const t = COPY[lang];
 
@@ -32,8 +36,26 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
     }
     setErrors({});
     setLocks(new Set());
+    setChecked(new Set());
+    setOpenId(null);
     setNotice(null);
     setResult({ plan: generatePlan(RECIPES, PRICES, built.request), request: built.request });
+  };
+
+  const toggleCheck = (id: string) => {
+    const next = new Set(checked);
+    if (!next.delete(id)) next.add(id);
+    setChecked(next);
+    setCopied(false);
+  };
+
+  const copyList = () => {
+    if (!result || (result.plan.status !== "ok" && result.plan.status !== "insufficient_budget")) return;
+    const text = shoppingListText(result.plan.shopping, checked);
+    void navigator.clipboard
+      ?.writeText(text)
+      .then(() => setCopied(true))
+      .catch(() => setNotice(t.genericError));
   };
 
   const toggleLock = (day: number, slot: number) => {
@@ -126,7 +148,10 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
           {t.submit}
         </button>
       </form>
-      {result && <PlanView result={result.plan} recipesById={BY_ID} budget={result.request.budget_thb} lang={lang} locks={locks} onSwap={swap} onToggleLock={toggleLock} notice={notice} />}
+      {openId && BY_ID.get(openId) && result && (
+        <RecipeView recipe={BY_ID.get(openId) as Recipe} lang={lang} initialPeople={result.request.people} onBack={() => setOpenId(null)} />
+      )}
+      {result && !openId && <PlanView result={result.plan} recipesById={BY_ID} budget={result.request.budget_thb} lang={lang} locks={locks} onSwap={swap} onToggleLock={toggleLock} notice={notice} onOpenRecipe={setOpenId} checked={checked} onToggleCheck={toggleCheck} onCopy={copyList} copied={copied} />}
       <footer class="card">
         <h2>{t.disclaimerTitle}</h2>
         <ul class="plain">

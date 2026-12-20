@@ -49,6 +49,25 @@ describe("PlanView", () => {
     expect((kept.match(/สลับเมนู/g) ?? []).length).toBe(swapCount - 1);
     expect(kept).toContain("เลิกเก็บ");
   });
+  it("shows a tickable list and recipe buttons when handlers are given", () => {
+    const built = buildRequest(DEFAULT_FORM);
+    if (!built.ok) throw new Error("form should be valid");
+    const plan = generatePlan(RECIPES, prices, built.request);
+    const html = renderToString(
+      <PlanView
+        result={plan}
+        recipesById={BY_ID}
+        budget={700}
+        lang="th"
+        onOpenRecipe={() => {}}
+        onToggleCheck={() => {}}
+        onCopy={() => {}}
+      />,
+    );
+    expect(html).toContain("ดูสูตร");
+    expect(html).toContain('type="checkbox"');
+    expect(html).toContain("คัดลอกรายการซื้อ");
+  });
   it("refuses an unknown allergy word instead of showing a menu", () => {
     const built = buildRequest({ ...DEFAULT_FORM, allergies: "peanut" });
     if (!built.ok) throw new Error("form should be valid");
