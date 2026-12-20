@@ -50,6 +50,32 @@ export interface PricePack {
 /** item_id -> pack info. */
 export type PriceBook = Record<string, PricePack>;
 
+/**
+ * Eating style. "vegetarian" uses the recipe's `vegetarian` flag (eggs allowed).
+ * "no_pork" drops recipes with pork as protein or a pork ingredient.
+ */
+export type DietStyle = "any" | "vegetarian" | "no_pork";
+
+/**
+ * Personal limits. This stays on the device: it is never sent to a server or to AI.
+ * Every field is optional; an empty object means no limits.
+ */
+export interface PlanConstraints {
+  /**
+   * Allergies as the user typed or picked them (Thai or English, e.g. "กะปิ", "shrimp", "egg").
+   * Hard filter that fails closed: a term the engine cannot resolve stops the plan.
+   */
+  allergies?: string[];
+  /** Foods the user dislikes (Thai or English). Recipes that contain them are dropped. */
+  dislikes?: string[];
+  diet?: DietStyle;
+  /**
+   * Cooking gear the user has. A recipe is usable when it needs at least one of these
+   * (or no heat at all). Leave undefined to allow every recipe.
+   */
+  appliances?: Appliance[];
+}
+
 export interface PlanRequest {
   budget_thb: number;
   people: number;
@@ -58,6 +84,7 @@ export interface PlanRequest {
   meals_per_day: 1 | 2 | 3;
   /** Same seed and inputs give the same plan. */
   seed: number;
+  constraints?: PlanConstraints;
 }
 
 export interface PlannedMeal {
