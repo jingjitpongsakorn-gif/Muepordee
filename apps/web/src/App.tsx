@@ -34,7 +34,7 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
   return (
     <main lang={lang}>
       <button class="btn" type="button" onClick={() => setLang(lang === "th" ? "en" : "th")}>
-        {lang === "th" ? "EN" : "ไทย"}
+        {t.langSwitch}
       </button>
       <h1>{t.appName}</h1>
       <p class="sub">{t.tagline}</p>
@@ -43,11 +43,13 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
           {t.samplePrices}
         </p>
       )}
+      <h2>{t.formTitle}</h2>
       <form class="card" onSubmit={submit} noValidate>
         <label class="field">
           <span>{t.budget}</span>
           <input inputMode="decimal" value={form.budget} onInput={set("budget")} aria-invalid={errors.budget === true} />
           {errors.budget && <p class="error">{t.errBudget}</p>}
+          <small class="sub">{t.perPersonHint}</small>
         </label>
         <div class="row">
           <label class="field">
@@ -73,18 +75,45 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
         </label>
         <label class="field">
           <span>{t.allergies}</span>
-          <input value={form.allergies} onInput={set("allergies")} />
+          <input value={form.allergies} onInput={set("allergies")} placeholder={t.allergiesPlaceholder} />
         </label>
-        <p class="sub">{t.allergiesHint}</p>
+        <p class="sub">{t.allergiesKnown}</p>
+        <p class="sub">{t.allergiesUnknownHelp}</p>
+        <p class="sub">{t.privacy}</p>
         <label class="field">
           <span>{t.dislikes}</span>
-          <input value={form.dislikes} onInput={set("dislikes")} />
+          <input value={form.dislikes} onInput={set("dislikes")} placeholder={t.dislikesPlaceholder} />
+        </label>
+        <label class="field">
+          <span>{t.kitTitle}</span>
+          <select value={form.kit} onChange={set("kit")}>
+            <option value="dorm">{t.kitDorm}</option>
+            <option value="full">{t.kitFull}</option>
+          </select>
+          <small class="sub">{t.kitHint}</small>
+        </label>
+        <label class="field">
+          <span>{t.dietTitle}</span>
+          <select value={form.diet} onChange={set("diet")}>
+            <option value="any">{t.dietNone}</option>
+            <option value="vegetarian">{t.dietVeg}</option>
+          </select>
         </label>
         <button class="btn" type="submit">
           {t.submit}
         </button>
       </form>
       {result && <PlanView result={result.plan} recipesById={BY_ID} budget={result.request.budget_thb} lang={lang} />}
+      <footer class="card">
+        <h2>{t.disclaimerTitle}</h2>
+        <ul class="plain">
+          <li>{t.disclaimerAllergy}</li>
+          <li>{t.disclaimerHealth}</li>
+          <li>{t.disclaimerPrice}</li>
+          <li>{t.disclaimerRecipe}</li>
+          <li>{t.disclaimerAi}</li>
+        </ul>
+      </footer>
     </main>
   );
 }

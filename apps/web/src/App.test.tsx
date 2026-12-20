@@ -14,6 +14,8 @@ describe("App", () => {
     expect(html).toContain("มื้อพอดี");
     expect(html).toContain("ราคาตัวอย่าง ยังไม่ใช่ราคาจริง");
     expect(html).toContain("จัดมื้อให้เลย");
+    expect(html).toContain("อ่านฉลากสินค้าจริงทุกครั้ง"); // allergy disclaimer is always visible
+    expect(html).toContain("อยู่ในเครื่องคุณเท่านั้น"); // privacy line under the allergy field
   });
   it("renders in English", () => {
     expect(renderToString(<App initialLang="en" />)).toContain("Plan my meals");
@@ -38,6 +40,12 @@ describe("PlanView", () => {
     const html = renderToString(<PlanView result={plan} recipesById={BY_ID} budget={700} lang="th" />);
     expect(html).toContain("peanut");
     expect(html).not.toContain("รายการซื้อ");
+  });
+  it("tells the user when no breakfast is left instead of showing an empty plan", () => {
+    const html = renderToString(
+      <PlanView result={{ status: "no_recipes", meal_type: "breakfast" }} recipesById={BY_ID} budget={700} lang="th" />,
+    );
+    expect(html).toContain("ไม่เหลือเมนูมื้อเช้า");
   });
   it("says the budget is short when it is too low", () => {
     const built = buildRequest({ ...DEFAULT_FORM, budget: "10" });
