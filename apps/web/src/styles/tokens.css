@@ -1,0 +1,19 @@
+/* Design tokens: pre-event design values (see PRIOR_WORK.md). Colours only; no mockup code. */
+:root {
+  --cream: #fff4dc;
+  --paper: #fffbf1;
+  --ink: #3a2418;
+  --ink-2: #7a5b48;
+  --chili: #d63b22;
+  --chili-d: #b02f1a;
+  --turmeric: #f6b93b;
+  --turmeric-l: #fce3a4;
+  --enamel: #1e6f7c;
+  --enamel-l: #cfe6e8;
+  --lime: #c9e265;
+  --line: #e9d9b8;
+  --radius: 14px;
+  --touch: 44px;
+  --font-head: "Prompt", "Sarabun", system-ui, sans-serif;
+  --font-body: "Sarabun", "Prompt", system-ui, sans-serif;
+}

@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 400 16px/1.55 var(--font-body); }
+h1, h2, h3, button, label.field > span { font-family: var(--font-head); }
+main { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; }
+h1 { font-size: 28px; font-weight: 700; color: var(--chili); margin: 8px 0 4px; }
+h2 { font-size: 20px; font-weight: 600; margin: 24px 0 8px; }
+.sub { color: var(--ink-2); margin: 0 0 16px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 12px 0; }
+.banner { background: var(--turmeric-l); border: 2px solid var(--turmeric); border-radius: var(--radius); padding: 10px 14px; font-weight: 600; }
+.field { display: block; margin: 12px 0; }
+.field > span { display: block; font-weight: 600; margin-bottom: 4px; }
+input, select { width: 100%; min-height: var(--touch); padding: 8px 12px; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 10px; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--enamel); outline-offset: 2px; }
+.row { display: flex; gap: 12px; }
+.row > * { flex: 1; }
+.btn { min-height: var(--touch); min-width: var(--touch); padding: 10px 20px; font-weight: 600; font-size: 17px; color: #fff; background: var(--chili); border: 0; border-radius: 999px; cursor: pointer; }
+.btn:hover { background: var(--chili-d); }
+.chip { display: inline-block; min-height: 32px; padding: 2px 12px; border-radius: 999px; background: var(--enamel-l); color: var(--enamel); font-size: 14px; font-weight: 600; }
+.error { color: var(--chili-d); font-weight: 600; margin: 4px 0 0; }
+ul.plain { list-style: none; padding: 0; margin: 0; }
+ul.plain li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.meter { height: 14px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.meter > i { display: block; height: 100%; background: var(--lime); }
+pre.list { white-space: pre-wrap; font: inherit; margin: 0; }

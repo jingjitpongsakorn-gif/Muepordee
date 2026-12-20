@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/prompt": "^5.3.1",
+    "@fontsource/sarabun": "^5.3.1",
     "preact": "^11.3.0"
   },
   "devDependencies": {
