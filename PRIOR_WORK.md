@@ -27,3 +27,4 @@ Repository and all application code. Planned: planning engine and tests, PWA/off
 | Commit | Content |
 |---|---|
 | `b3122b9` | `data/recipes.json`, `data/price-schema.csv` |
+| (no data commit) | Colour values in `apps/web/src/styles/tokens.css` re-typed by hand as design tokens (no mockup HTML/CSS copied). Fonts Prompt and Sarabun come from the `@fontsource` npm packages (SIL OFL), not from any local file. |
