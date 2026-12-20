@@ -29,6 +29,18 @@ describe("buildRequest", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors[field as "budget"]).toBe(true);
   });
+  it("uses the dorm kit by default and no appliance limit for a full kitchen", () => {
+    const dorm = buildRequest(DEFAULT_FORM);
+    expect(dorm.ok && dorm.request.constraints?.appliances).toEqual(["microwave", "rice_cooker"]);
+    const full = buildRequest({ ...DEFAULT_FORM, kit: "full" });
+    expect(full.ok && full.request.constraints?.appliances).toBeUndefined();
+  });
+  it("passes the vegetarian choice and ignores unknown diets", () => {
+    const veg = buildRequest({ ...DEFAULT_FORM, diet: "vegetarian" });
+    expect(veg.ok && veg.request.constraints?.diet).toBe("vegetarian");
+    const odd = buildRequest({ ...DEFAULT_FORM, diet: "keto" as never });
+    expect(odd.ok && odd.request.constraints?.diet).toBe("any");
+  });
   it("falls back to 2 meals for odd values", () => {
     const r = buildRequest({ ...DEFAULT_FORM, meals: "9" });
     expect(r.ok && r.request.meals_per_day).toBe(2);
