@@ -1,10 +1,20 @@
 import type { MealType, PlanRequest, PlannedMeal, PriceBook, Recipe, ShoppingList } from "@muepordee/schema";
+import type { UnresolvedAllergen } from "./allergens.ts";
+import { applyConstraints, type FilterReport } from "./constraints.ts";
 import { toSatang, toThb } from "./money.ts";
 import { createRng, randInt } from "./rng.ts";
 import { buildShoppingList, gramsNeeded, isPriced, packedCostSatang } from "./shopping.ts";
 
 export type PlanResult =
-  | { status: "ok"; meals: PlannedMeal[]; shopping: ShoppingList; total_thb: number; budget_left_thb: number }
+  | {
+      status: "ok";
+      meals: PlannedMeal[];
+      shopping: ShoppingList;
+      total_thb: number;
+      budget_left_thb: number;
+      /** How many recipes each personal limit removed (for "why so few choices"). */
+      filter: FilterReport;
+    }
   | {
       /** Budget too low. Never shown as a pass: this is the cheapest plan the search found. */
       status: "insufficient_budget";
@@ -12,8 +22,11 @@ export type PlanResult =
       shortfall_thb: number;
       meals: PlannedMeal[];
       shopping: ShoppingList;
+      filter: FilterReport;
     }
   | { status: "invalid_request"; reason: string }
+  /** An allergy the engine cannot resolve. No plan is made: it never guesses about allergies. */
+  | { status: "unresolved_allergen"; unresolved: UnresolvedAllergen[] }
   | { status: "no_recipes"; meal_type: MealType };
 
 const SLOT_TYPES: Record<1 | 2 | 3, MealType[]> = {
@@ -28,6 +41,29 @@ export function validateRequest(req: PlanRequest): string | null {
   if (!Number.isInteger(req.days) || req.days < 1 || req.days > 14) return "days must be an integer from 1 to 14";
   if (![1, 2, 3].includes(req.meals_per_day)) return "meals_per_day must be 1, 2 or 3";
   if (!Number.isInteger(req.seed)) return "seed must be an integer";
+  return validateConstraints(req.constraints);
+}
+
+const DIETS = ["any", "vegetarian", "no_pork"];
+const APPLIANCES = ["stove", "rice_cooker", "microwave", "kettle", "no_cook", "oven", "air_fryer"];
+const MAX_TERMS = 30;
+const MAX_TERM_LENGTH = 60;
+
+function validateConstraints(c: PlanRequest["constraints"]): string | null {
+  if (c === undefined) return null;
+  if (typeof c !== "object" || c === null) return "constraints must be an object";
+  for (const key of ["allergies", "dislikes"] as const) {
+    const list = c[key];
+    if (list === undefined) continue;
+    if (!Array.isArray(list) || list.length > MAX_TERMS) return `${key} must be a list of at most ${MAX_TERMS} words`;
+    if (list.some((t) => typeof t !== "string" || t.length > MAX_TERM_LENGTH)) return `${key} must be short text`;
+  }
+  if (c.diet !== undefined && !DIETS.includes(c.diet)) return "diet must be any, vegetarian or no_pork";
+  if (c.appliances !== undefined) {
+    if (!Array.isArray(c.appliances) || c.appliances.some((a) => !APPLIANCES.includes(a))) {
+      return "appliances must be a list of known appliances";
+    }
+  }
   return null;
 }
 
@@ -51,8 +87,11 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   const invalid = validateRequest(req);
   if (invalid) return { status: "invalid_request", reason: invalid };
 
+  const filtered = applyConstraints(recipes, req.constraints);
+  if (!filtered.ok) return { status: "unresolved_allergen", unresolved: filtered.unresolved };
+
   const slots = planSlots(req.days, req.meals_per_day);
-  const priced = recipes.filter((r) => isPriced(r, prices));
+  const priced = filtered.recipes.filter((r) => isPriced(r, prices));
   const pools = new Map<MealType, Recipe[]>();
   for (const type of new Set(slots.map((s) => s.meal_type))) {
     const pool = priced.filter((r) => r.meal_type === type);
@@ -126,6 +165,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
       shortfall_thb: toThb(toSatang(shopping.total_thb) - budget),
       meals,
       shopping,
+      filter: filtered.report,
     };
   }
   return {
@@ -134,5 +174,6 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
     shopping,
     total_thb: shopping.total_thb,
     budget_left_thb: toThb(budget - toSatang(shopping.total_thb)),
+    filter: filtered.report,
   };
 }

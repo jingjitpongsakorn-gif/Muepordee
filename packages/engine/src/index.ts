@@ -8,3 +8,14 @@ export { toSatang, toThb } from "./money.ts";
 export { buildShoppingList, gramsNeeded, isPriced, packedCostSatang } from "./shopping.ts";
 export { generatePlan, planSlots, validateRequest } from "./plan.ts";
 export type { PlanResult } from "./plan.ts";
+export {
+  ALLERGENS,
+  ALLERGEN_SYNONYMS,
+  UNTRACKED_ALLERGEN_WORDS,
+  recipeAllergens,
+  resolveAllergies,
+  violatesAllergies,
+} from "./allergens.ts";
+export type { AllergenResolution, UnresolvedAllergen } from "./allergens.ts";
+export { DORM_KIT, applyConstraints, fitsAppliances, fitsDiet, matchesDislike } from "./constraints.ts";
+export type { FilterReport, FilterResult } from "./constraints.ts";
