@@ -1,8 +1,9 @@
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { generatePlan, shoppingListText, type PlanResult } from "@muepordee/engine";
 import type { PlanRequest, Recipe } from "@muepordee/schema";
 import { COPY, type Lang } from "./copy.ts";
 import { demoPriceBook, RECIPES, USING_SAMPLE_PRICES } from "./demo-data.ts";
+import { clearState, loadState, restorePlan, saveState } from "./persist.ts";
 import { RecipeView } from "./RecipeView.tsx";
 import { PlanView } from "./PlanView.tsx";
 import { swapMeal } from "./swap.ts";
@@ -22,6 +23,41 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const t = COPY[lang];
+
+  // Restore the saved plan on this device (works offline).
+  useEffect(() => {
+    void loadState().then((saved) => {
+      if (!saved) return;
+      const plan = restorePlan(RECIPES, PRICES, saved);
+      if (plan.status !== "ok" && plan.status !== "insufficient_budget") return;
+      setForm(saved.form);
+      setLocks(new Set(saved.locks));
+      setChecked(new Set(saved.checked));
+      setResult({ plan, request: saved.request });
+    });
+  }, []);
+
+  // Save after every change. Allergy words stay on this device.
+  useEffect(() => {
+    if (!result || (result.plan.status !== "ok" && result.plan.status !== "insufficient_budget")) return;
+    void saveState({
+      version: 1,
+      form,
+      request: result.request,
+      meals: result.plan.meals.map((m) => ({ day: m.day, slot: m.slot, recipe_id: m.recipe_id })),
+      locks: [...locks],
+      checked: [...checked],
+    }).catch(() => undefined);
+  }, [result, locks, checked, form]);
+
+  const startOver = () => {
+    setResult(null);
+    setOpenId(null);
+    setLocks(new Set());
+    setChecked(new Set());
+    setNotice(null);
+    void clearState().catch(() => undefined);
+  };
 
   const set = (k: keyof FormValues) => (e: Event) =>
     setForm({ ...form, [k]: (e.target as HTMLInputElement | HTMLSelectElement).value });
@@ -148,6 +184,11 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
           {t.submit}
         </button>
       </form>
+      {result && (
+        <button class="btn ghost" type="button" onClick={startOver}>
+          {t.newPlan}
+        </button>
+      )}
       {openId && BY_ID.get(openId) && result && (
         <RecipeView recipe={BY_ID.get(openId) as Recipe} lang={lang} initialPeople={result.request.people} onBack={() => setOpenId(null)} />
       )}
