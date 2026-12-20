@@ -16,10 +16,10 @@ Status is updated at every milestone. Allowed values: ✅ works · 🟡 partial 
 
 | Feature | Status | Notes |
 |---|---|---|
-| Budget/people/days → meal plan within budget | ❌ | |
-| Shopping list with pack rounding | ❌ | |
+| Budget/people/days → meal plan within budget | 🟡 | engine + CLI only (`npm run plan`), no UI yet. SAMPLE prices |
+| Shopping list with pack rounding | 🟡 | engine + copy-as-text, no UI yet |
 | Recipes (serving scaler, timers) | ❌ | |
-| Allergy hard filter (on-device) | ❌ | |
+| Allergy hard filter (on-device) | 🟡 | engine done and tested (fails closed); no UI yet |
 | Offline PWA | ❌ | |
 | Fridge photo → ingredients → plan | ❌ | needs network |
 | Receipt photo → on-device price book | ❌ | needs network |
