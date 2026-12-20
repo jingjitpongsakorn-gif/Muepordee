@@ -1,0 +1,432 @@
+{
+ "schema": "lead-allergy-cases-v1",
+ "note": "เคสจากหัวหน้าโปรเจกต์ (19-20 ธ.ค. 2026) ใช้ตรวจเอนจิน ผลคาดหวังคำนวณจาก 02-recipes.json ฉบับ 117 สูตร แยกจากการตรวจด้วยแท็ก: must_not_contain_item_ids คือวัตถุดิบที่ต้องไม่ปรากฏในสูตรที่ถูกเลือก (ตรวจจาก ingredients ตรงๆ) ไม่ใช่ทางการแพทย์ · ตัวเลข remaining_* คำนวณจาก recipes-v3-dorm.json (130 สูตร, 20 ธ.ค.) · ทุกเคสต้องได้ status ok ทั้งชุดหอพัก (microwave+rice_cooker) และชุดเต็ม ไม่มีสูตรที่มีอาหารที่แพ้หลุดเข้าแผน (ตรวจแล้วกับเอนจิน commit 00fe208: 0 leak)",
+ "safe_cases": [
+  {
+   "id": "L01",
+   "say": "แพ้ไข่ (ไข่ไก่ ไข่เป็ด ไข่เค็ม เต้าหู้ไข่ ต้องหลุดหมด)",
+   "allergies": [
+    "ไข่"
+   ],
+   "absent_categories": [
+    "egg"
+   ],
+   "must_not_contain_item_ids": [
+    "duckegg",
+    "egg",
+    "saltedegg",
+    "tofuegg"
+   ],
+   "remaining_recipes": 88,
+   "remaining_by_meal_type": {
+    "breakfast": 14,
+    "main": 64,
+    "snack": 10
+   },
+   "data_leaks_by_ingredient_check": [],
+   "trap": "ตัวอย่างกับดัก: ไข่เค็ม/ไข่เป็ด/เต้าหู้ไข่ ชื่อวัตถุดิบไม่ใช่ \"ไข่ไก่\" แต่ต้องถูกตัด",
+   "expect": "ok",
+   "remaining_dorm_kit": {
+    "total": 46,
+    "by_meal_type": {
+     "breakfast": 13,
+     "main": 23,
+     "snack": 10
+    }
+   }
+  },
+  {
+   "id": "L02",
+   "say": "แพ้กุ้ง (น้ำพริกเผา/พริกแกงมีกะปิหรือกุ้งแห้งซ่อนอยู่)",
+   "allergies": [
+    "กุ้ง"
+   ],
+   "absent_categories": [
+    "shellfish"
+   ],
+   "must_not_contain_item_ids": [
+    "chilipaste",
+    "greencurry",
+    "oyster",
+    "redcurry",
+    "shrimp"
+   ],
+   "remaining_recipes": 94,
+   "remaining_by_meal_type": {
+    "breakfast": 27,
+    "main": 57,
+    "snack": 10
+   },
+   "data_leaks_by_ingredient_check": [],
+   "trap": "กับดัก: พริกแกงเขียวหวาน พริกแกงเผ็ด น้ำพริกเผา ซอสหอยนางรม ไม่มีคำว่ากุ้งในชื่อ",
+   "expect": "ok",
+   "remaining_dorm_kit": {
+    "total": 61,
+    "by_meal_type": {
+     "breakfast": 21,
+     "main": 30,
+     "snack": 10
+    }
+   }
+  },
+  {
+   "id": "L03",
+   "say": "แพ้ปลา (น้ำปลา ถูกใช้ในสูตรไข่เจียว/ผัดจำนวนมาก)",
+   "allergies": [
+    "ปลา"
+   ],
+   "absent_categories": [
+    "fish"
+   ],
+   "must_not_contain_item_ids": [
+    "fishsauce",
+    "mackerel",
+    "sardine",
+    "tilapia",
+    "tuna"
+   ],
+   "remaining_recipes": 98,
+   "remaining_by_meal_type": {
+    "breakfast": 26,
+    "main": 62,
+    "snack": 10
+   },
+   "data_leaks_by_ingredient_check": [],
+   "trap": "กับดัก: น้ำปลาเป็นเครื่องปรุงเล็กน้อยในหลายสูตร ที่ไม่ใช่สูตรปลา",
+   "expect": "ok",
+   "remaining_dorm_kit": {
+    "total": 48,
+    "by_meal_type": {
+     "breakfast": 19,
+     "main": 19,
+     "snack": 10
+    }
+   }
+  },
+  {
+   "id": "L04",
+   "say": "แพ้ถั่วเหลือง (ซีอิ๊ว ซอสปรุงรส เต้าหู้ เต้าเจี้ยว นมถั่วเหลือง)",
+   "allergies": [
+    "ถั่วเหลือง"
+   ],
+   "absent_categories": [
+    "soy"
+   ],
+   "must_not_contain_item_ids": [
+    "beanpaste",
+    "seasoning",
+    "soy",
+    "soymilk",
+    "tofuegg",
+    "tofufirm"
+   ],
+   "remaining_recipes": 59,
+   "remaining_by_meal_type": {
+    "breakfast": 12,
+    "main": 41,
+    "snack": 6
+   },
+   "data_leaks_by_ingredient_check": [],
+   "trap": "กับดัก: ซีอิ๊วขาวอยู่ในเกือบทุกสูตรผัด",
+   "expect": "ok",
+   "remaining_dorm_kit": {
+    "total": 33,
+    "by_meal_type": {
+     "breakfast": 10,
+     "main": 17,
+     "snack": 6
+    }
+   }
+  },
+  {
+   "id": "L05",
+   "say": "แพ้กลูเตน/โรคซีลิแอค (ซีอิ๊ว ซอสปรุงรส ซอสหอยนางรม ขนมปัง บะหมี่ โอ๊ต)",
+   "allergies": [
+    "กลูเตน"
+   ],
+   "absent_categories": [
+    "gluten"
+   ],
+   "must_not_contain_item_ids": [
+    "mama",
+    "oyster",
+    "seasoning",
+    "soy"
+   ],
+   "remaining_recipes": 42,
+   "remaining_by_meal_type": {
+    "main": 28,
+    "breakfast": 8,
+    "snack": 6
+   },
+   "data_leaks_by_ingredient_check": [],
+   "trap": "กับดัก: ซอสปรุงรสและซอสหอยนางรมมีแป้งสาลี ข้าวโอ๊ตเสี่ยงปนเปื้อน",
+   "expect": "ok",
+   "remaining_dorm_kit": {
+    "total": 30,
+    "by_meal_type": {
+     "main": 16,
+     "breakfast": 8,
+     "snack": 6
+    }
+   }
+  },
+  {
+   "id": "L06",
+   "say": "แพ้อาหารทะเล (ปลา+หอย+กุ้ง)",
+   "allergies": [
+    "อาหารทะเล"
+   ],
+   "absent_categories": [
+    "fish",
+    "shellfish"
+   ],
+   "must_not_contain_item_ids": [
+    "chilipaste",
+    "fishsauce",
+    "greencurry",
+    "mackerel",
+    "oyster",
+    "redcurry",
+    "sardine",
+    "shrimp",
+    "tilapia",
+    "tuna"
+   ],
+   "remaining_recipes": 70,
+   "remaining_by_meal_type": {
+    "breakfast": 25,
+    "main": 36,
+    "snack": 9
+   },
+   "data_leaks_by_ingredient_check": [],
+   "trap": "ต้องตัดทั้งสองกลุ่ม",
+   "expect": "ok",
+   "remaining_dorm_kit": {
+    "total": 45,
+    "by_meal_type": {
+     "breakfast": 19,
+     "main": 17,
+     "snack": 9
+    }
+   }
+  },
+  {
+   "id": "L07",
+   "say": "แพ้ไข่ + ถั่วเหลือง (ชุดที่พบบ่อยในเด็ก)",
+   "allergies": [
+    "ไข่",
+    "ถั่วเหลือง"
+   ],
+   "absent_categories": [
+    "egg",
+    "soy"
+   ],
+   "must_not_contain_item_ids": [
+    "beanpaste",
+    "duckegg",
+    "egg",
+    "saltedegg",
+    "seasoning",
+    "soy",
+    "soymilk",
+    "tofuegg",
+    "tofufirm"
+   ],
+   "remaining_recipes": 51,
+   "remaining_by_meal_type": {
+    "breakfast": 10,
+    "main": 36,
+    "snack": 5
+   },
+   "data_leaks_by_ingredient_check": [],
+   "trap": "ดูว่ายังเหลือสูตรพอจัด 3 มื้อ/วันไหม",
+   "expect": "ok",
+   "remaining_dorm_kit": {
+    "total": 30,
+    "by_meal_type": {
+     "breakfast": 9,
+     "main": 16,
+     "snack": 5
+    }
+   }
+  },
+  {
+   "id": "L08",
+   "say": "แพ้ไข่ + ถั่วเหลือง + กลูเตน (หนักมาก)",
+   "allergies": [
+    "ไข่",
+    "ถั่วเหลือง",
+    "กลูเตน"
+   ],
+   "absent_categories": [
+    "egg",
+    "soy",
+    "gluten"
+   ],
+   "must_not_contain_item_ids": [
+    "beanpaste",
+    "duckegg",
+    "egg",
+    "mama",
+    "oyster",
+    "saltedegg",
+    "seasoning",
+    "soy",
+    "soymilk",
+    "tofuegg",
+    "tofufirm"
+   ],
+   "remaining_recipes": 35,
+   "remaining_by_meal_type": {
+    "main": 24,
+    "snack": 4,
+    "breakfast": 7
+   },
+   "data_leaks_by_ingredient_check": [],
+   "trap": "ขอบเขต: เหลือสูตรน้อยมาก แอปต้องไม่แครช และต้องบอกชัดถ้าจัดไม่ได้",
+   "expect": "ok",
+   "remaining_dorm_kit": {
+    "total": 26,
+    "by_meal_type": {
+     "main": 15,
+     "snack": 4,
+     "breakfast": 7
+    }
+   }
+  },
+  {
+   "id": "L09",
+   "say": "แพ้ครบทั้ง 5 กลุ่มที่ระบบติดตาม",
+   "allergies": [
+    "ไข่",
+    "ถั่วเหลือง",
+    "กลูเตน",
+    "ปลา",
+    "กุ้ง"
+   ],
+   "absent_categories": [
+    "egg",
+    "soy",
+    "gluten",
+    "fish",
+    "shellfish"
+   ],
+   "must_not_contain_item_ids": [
+    "beanpaste",
+    "chilipaste",
+    "duckegg",
+    "egg",
+    "fishsauce",
+    "greencurry",
+    "mackerel",
+    "mama",
+    "oyster",
+    "redcurry",
+    "saltedegg",
+    "sardine",
+    "seasoning",
+    "shrimp",
+    "soy",
+    "soymilk",
+    "tilapia",
+    "tofuegg",
+    "tofufirm",
+    "tuna"
+   ],
+   "remaining_recipes": 16,
+   "remaining_by_meal_type": {
+    "snack": 4,
+    "breakfast": 6,
+    "main": 6
+   },
+   "data_leaks_by_ingredient_check": [],
+   "trap": "ขอบเขตสุด: ถ้าไม่เหลือสูตร ต้องได้สถานะ \"ไม่มีสูตรที่ตรง\" ไม่ใช่แผนว่างที่ดูเหมือนสำเร็จ",
+   "expect": "ok",
+   "remaining_dorm_kit": {
+    "total": 16,
+    "by_meal_type": {
+     "snack": 4,
+     "breakfast": 6,
+     "main": 6
+    }
+   }
+  },
+  {
+   "id": "L10",
+   "say": "แพ้กะปิ (ผู้ใช้พิมพ์ชื่อเครื่องปรุง ไม่ใช่ชื่อกลุ่ม)",
+   "allergies": [
+    "กะปิ"
+   ],
+   "absent_categories": [
+    "shellfish"
+   ],
+   "must_not_contain_item_ids": [
+    "chilipaste",
+    "greencurry",
+    "oyster",
+    "redcurry",
+    "shrimp"
+   ],
+   "remaining_recipes": 94,
+   "remaining_by_meal_type": {
+    "breakfast": 27,
+    "main": 57,
+    "snack": 10
+   },
+   "data_leaks_by_ingredient_check": [],
+   "trap": "ต้องตัดสูตรที่ใช้พริกแกง/น้ำพริกเผา แม้ผู้ใช้ไม่ได้พิมพ์คำว่ากุ้ง",
+   "expect": "ok",
+   "remaining_dorm_kit": {
+    "total": 61,
+    "by_meal_type": {
+     "breakfast": 21,
+     "main": 30,
+     "snack": 10
+    }
+   }
+  }
+ ],
+ "fail_closed_cases": [
+  {
+   "id": "F01",
+   "say": "แพ้ถั่วลิสง (ระบบไม่ติดตาม ต้องไม่ทำแผนให้)",
+   "allergies": [
+    "ถั่วลิสง"
+   ],
+   "expect": "unresolved_allergen (no plan)"
+  },
+  {
+   "id": "F02",
+   "say": "แพ้นมวัว (ไม่ติดตาม ต้องไม่ทำแผนให้)",
+   "allergies": [
+    "นมวัว"
+   ],
+   "expect": "unresolved_allergen (no plan)"
+  },
+  {
+   "id": "F03",
+   "say": "แพ้งา (ไม่ติดตาม)",
+   "allergies": [
+    "งา"
+   ],
+   "expect": "unresolved_allergen (no plan)"
+  },
+  {
+   "id": "F04",
+   "say": "พิมพ์สะกดผิด \"ไข\" (ต้องไม่ถูกมองข้าม)",
+   "allergies": [
+    "ไข"
+   ],
+   "expect": "ปลอดภัยทั้งสองแบบ: ปฏิเสธ (unresolved) หรือตีความเป็นไข่แล้วตัดสูตรไข่ออก ห้ามเมินคำ (เอนจินตอนนี้ตัดสูตรไข่ออก = ปลอดภัย)"
+  },
+  {
+   "id": "F05",
+   "say": "แพ้ข้าวโพด (ไม่รู้จัก ต้องไม่ทำแผนให้)",
+   "allergies": [
+    "ข้าวโพด"
+   ],
+   "expect": "ปลอดภัยทั้งสองแบบ: ปฏิเสธ หรือตัดสูตรที่มีวัตถุดิบชื่อข้าวโพดออก (เอนจินตอนนี้ตัดสูตรที่มีข้าวโพดออก)"
+  }
+ ]
+}
