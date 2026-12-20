@@ -1,0 +1,18 @@
+{
+  "_note": "Engine-side allergy cases written by the builder. The project lead may send its own 10 cases: add them here as more entries. 'absent' lists allergen categories no planned recipe may contain. 'unresolved' means the plan must be refused (fails closed).",
+  "cases": [
+    { "id": "A01", "say": "แพ้ไข่", "allergies": ["ไข่"], "absent": ["egg"] },
+    { "id": "A02", "say": "แพ้กะปิ (กุ้ง)", "allergies": ["กะปิ"], "absent": ["shellfish"] },
+    { "id": "A03", "say": "แพ้น้ำปลา/ปลา", "allergies": ["น้ำปลา"], "absent": ["fish"] },
+    { "id": "A04", "say": "แพ้ถั่วเหลือง", "allergies": ["ถั่วเหลือง"], "absent": ["soy"] },
+    { "id": "A05", "say": "แพ้กลูเตน", "allergies": ["gluten"], "absent": ["gluten"] },
+    { "id": "A06", "say": "แพ้อาหารทะเล", "allergies": ["อาหารทะเล"], "absent": ["fish", "shellfish"] },
+    { "id": "A07", "say": "แพ้ไข่ + กุ้ง + ถั่วเหลือง", "allergies": ["egg", "กุ้ง", "ถั่วเหลือง"], "absent": ["egg", "shellfish", "soy"] },
+    { "id": "A08", "say": "แพ้ซอสหอยนางรม", "allergies": ["ซอสหอยนางรม"], "absent": ["shellfish", "gluten"] },
+    { "id": "A09", "say": "แพ้นมถั่วเหลือง (ถั่วเหลือง ไม่ใช่นมวัว)", "allergies": ["นมถั่วเหลือง"], "absent": ["soy"] },
+    { "id": "A10", "say": "แพ้ปลาหมึก (ปลาและหอย: ฝั่งปลอดภัย)", "allergies": ["ปลาหมึก"], "absent": ["fish", "shellfish"] },
+    { "id": "U01", "say": "แพ้ถั่วลิสง: ข้อมูลไม่มีแฟลกนี้ ต้องไม่ทำแผนให้", "allergies": ["ถั่วลิสง"], "unresolved": true },
+    { "id": "U02", "say": "แพ้นมวัว: ข้อมูลไม่มีแฟลกนี้ ต้องไม่ทำแผนให้", "allergies": ["นมวัว"], "unresolved": true },
+    { "id": "U03", "say": "คำที่ไม่รู้จัก ต้องไม่ถูกเมิน", "allergies": ["egg", "คำที่ไม่มีจริง"], "unresolved": true }
+  ]
+}
