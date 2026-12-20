@@ -1,8 +1,10 @@
 import type { Appliance, Allergen, MealType, Recipe, RecipeIngredient } from "./types.ts";
 
 export class RecipeDataError extends Error {
-  constructor(public readonly path: string, message: string) {
+  readonly path: string;
+  constructor(path: string, message: string) {
     super(`${path}: ${message}`);
+    this.path = path;
     this.name = "RecipeDataError";
   }
 }
