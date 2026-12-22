@@ -74,6 +74,8 @@ export interface PlanConstraints {
    * (or no heat at all). Leave undefined to allow every recipe.
    */
   appliances?: Appliance[];
+  /** Soft preference: meals with a real protein source are favoured over vegetable-only meals. */
+  prefer_protein?: boolean;
 }
 
 export interface PlanRequest {
