@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 import { formatGrams } from "@muepordee/engine";
 import type { Recipe } from "@muepordee/schema";
 import { COPY, type Lang } from "./copy.ts";
+import { RecipeTimer } from "./RecipeTimer.tsx";
 
 /** Grams for a number of people. One decimal is enough for a kitchen. */
 export const scaleGrams = (grams: number, people: number): number => Math.round(grams * people * 10) / 10;
@@ -54,6 +55,10 @@ export function RecipeView({ recipe, lang, initialPeople = 1, onBack }: Props) {
         ))}
       </ul>
       <h3>{t.stepsTitle}</h3>
+      <div class="timers">
+        <RecipeTimer minutes={recipe.time_minutes.prep} label={t.timerPrep} lang={lang} />
+        <RecipeTimer minutes={recipe.time_minutes.cook} label={t.timerCook} lang={lang} />
+      </div>
       <ol>
         {recipe.steps_th.map((s, n) => (
           <li key={n}>{s}</li>
