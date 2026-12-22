@@ -18,3 +18,8 @@ Short log of choices, with the reason. Newest last.
 - **Explanations are rule-based**, computed from the plan, so they cannot invent reasons.
 - **Scripts run TypeScript directly** with Node (type stripping), so source avoids parameter properties and enums.
 
+## 2026-12-22: UI base polish (AA contrast)
+- **Darkened `--enamel` from `#1e6f7c` to `#1a6873`** so the teal-on-light-teal pair (`.chip` badge, ghost-button hover) meets WCAG AA (4.46:1 → 4.93:1). Every other text/background pair already passed.
+- **Contrast is now an automated test** (`apps/web/src/styles/contrast.test.ts`): it reads `tokens.css`, then checks body-text pairs ≥ 4.5:1 and large text ≥ 3:1, so a future colour change that breaks AA fails CI.
+- **Touch targets ≥ 44px**: buttons, inputs, selects and checklist rows all use `--touch` (44px); the only smaller element is the non-interactive `.chip` badge.
+
