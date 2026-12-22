@@ -96,18 +96,19 @@ const baht = (n: number) => n.toLocaleString("en-US");
 export function describePatch(p: ChatPatch): { th: string; en: string } {
   const th: string[] = [];
   const en: string[] = [];
-  if (p.diet === "no_pork") (th.push("งดหมู"), en.push("no pork"));
-  if (p.diet === "vegetarian") (th.push("เมนูมังสวิรัติ"), en.push("vegetarian meals"));
-  if (p.diet === "any") (th.push("กินได้ทุกอย่าง"), en.push("any food"));
-  if (p.add_dislikes?.length) {
-    th.push(`ไม่เอา ${p.add_dislikes.join(", ")}`);
-    en.push(`skip ${p.add_dislikes.join(", ")}`);
-  }
-  if (p.prefer_protein) (th.push("เน้นโปรตีนมากขึ้น"), en.push("more protein"));
+  const add = (thText: string, enText: string): void => {
+    th.push(thText);
+    en.push(enText);
+  };
+  if (p.diet === "no_pork") add("งดหมู", "no pork");
+  if (p.diet === "vegetarian") add("เมนูมังสวิรัติ", "vegetarian meals");
+  if (p.diet === "any") add("กินได้ทุกอย่าง", "any food");
+  if (p.add_dislikes?.length) add(`ไม่เอา ${p.add_dislikes.join(", ")}`, `skip ${p.add_dislikes.join(", ")}`);
+  if (p.prefer_protein) add("เน้นโปรตีนมากขึ้น", "more protein");
   if (p.budget_delta_thb !== undefined) {
     const n = baht(Math.abs(p.budget_delta_thb));
-    if (p.budget_delta_thb < 0) (th.push(`ลดงบ ${n} บาท`), en.push(`budget down ${n} THB`));
-    else (th.push(`เพิ่มงบ ${n} บาท`), en.push(`budget up ${n} THB`));
+    if (p.budget_delta_thb < 0) add(`ลดงบ ${n} บาท`, `budget down ${n} THB`);
+    else add(`เพิ่มงบ ${n} บาท`, `budget up ${n} THB`);
   }
   return { th: th.join(" · "), en: en.join(" · ") };
 }

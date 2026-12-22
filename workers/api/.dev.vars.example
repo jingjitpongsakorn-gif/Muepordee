@@ -1,3 +1,7 @@
 # Copy to .dev.vars (git-ignored) and fill in locally. Never commit real values.
 MUEPORDEE_GEMINI_API_KEY=
 MUEPORDEE_GEMINI_MODEL=
+# Not secret. Web origins allowed to call /api/chat (comma-separated). Default: http://localhost:5173
+ALLOWED_ORIGINS=
+# Not secret. Chat requests per minute per client. Default: 30
+CHAT_RATE_LIMIT_PER_MIN=

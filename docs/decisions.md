@@ -23,3 +23,11 @@ Short log of choices, with the reason. Newest last.
 - `a11y-contrast.test.ts` reads the colours from `tokens.css` and checks 17 text pairs (4.5:1, or 3:1 for the 28px title) and 4 non-text pairs (3:1) that the CSS really uses. A colour change that breaks AA now fails CI.
 - Found two gaps. `--enamel` on `--enamel-l` (chip, ghost hover) was 4.46:1, so `--enamel` went from `#1e6f7c` to `#1c6b78` (4.71:1). Input borders used the pale divider colour (1.39:1), so there is a new `--field-border: #907460` (4.3:1 on white).
 - Buttons and inputs keep the 44px touch size (`--touch`), also checked in the test.
+
+## 2026-12-23: /api/chat and the chat patch (redone)
+- **The chat can only change four things** (`ChatPatch` in `packages/schema`): diet, extra dislikes, "more protein" and a budget change. `parseChatPatch` rejects every other field, so an AI answer or a client can not slip in "allergies". Allergies are never part of chat: a message about allergies gets a reply that points to the allergy field on the device.
+- **The request holds only the message.** Any extra field (plan, constraints, allergies) is a 400. Nothing is logged or stored (a test checks that nothing reaches `console`).
+- **Rule-based reader first** (Thai and English). It is also the fallback when AI is down. When Gemini is connected (30 Dec) its answer goes through the same validator and falls back to these rules on any failure.
+- **Engine:** `applyChatPatch` builds a new request (the old one is not changed) and the engine recalculates. Allergies pass through untouched (tested over 30 seeds). A locked meal that breaks a new limit is released instead of failing the plan. "More protein" is a soft preference: vegetable-only meals cost extra in the search, so it never makes a plan impossible.
+- **CORS:** a browser origin that is not in `ALLOWED_ORIGINS` gets 403 (also for the preflight). A call with no `Origin` header (curl, not a browser) is allowed because CORS only protects browsers; it is still rate limited.
+- **Rate limit:** 30 per minute per client IP, in memory, per Worker instance. It slows one noisy client. It is not a global quota, so the AI key needs a daily cap at the provider before AI is switched on (29 Dec plan).
