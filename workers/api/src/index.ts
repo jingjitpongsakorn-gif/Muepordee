@@ -1,6 +1,6 @@
 import { CHAT_MAX_MESSAGE_CHARS, isEmptyPatch, parseChatPatch, type ChatReply } from "@muepordee/schema";
 import { createRateLimiter, type RateLimiter } from "./limiter.ts";
-import { interpretMessage } from "./rules.ts";
+import { interpretMessage } from "@muepordee/engine";
 
 export interface Env {
   MUEPORDEE_GEMINI_API_KEY?: string;

@@ -13,4 +13,4 @@ import "./styles/app.css";
 import { App } from "./App.tsx";
 
 const root = document.getElementById("app");
-if (root) render(<App />, root);
+if (root) render(<App chatApiUrl={import.meta.env.VITE_CHAT_API_URL} />, root);

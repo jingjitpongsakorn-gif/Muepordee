@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseChatPatch, type ChatPatch } from "@muepordee/schema";
-import { describePatch, interpretMessage } from "./rules.ts";
+import { describePatch, interpretMessage } from "./chat-rules.ts";
 
 // [message, expected patch]. Our own test sentences, Thai and English.
 const CASES: [string, ChatPatch][] = [

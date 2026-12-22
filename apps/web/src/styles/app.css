@@ -39,3 +39,12 @@ ol { padding-left: 22px; }
 .timer-done:empty { display: none; }
 .timer[data-status="done"] { border-color: var(--chili); }
 .btn[disabled] { opacity: .5; cursor: default; }
+
+/* Chat */
+.chat-log { max-height: 260px; overflow-y: auto; margin: 8px 0; }
+.bubble { margin: 6px 0; padding: 8px 12px; border-radius: var(--radius); line-height: 1.5; }
+.bubble.me { background: var(--turmeric-l); color: var(--ink); }
+.bubble.bot { background: var(--enamel-l); color: var(--ink); }
+.chat-examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chat-form { display: flex; gap: 12px; align-items: flex-end; }
+.chat-form .field { flex: 1; margin: 0; }

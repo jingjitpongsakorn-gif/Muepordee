@@ -159,3 +159,8 @@ export function interpretMessage(message: string): ChatReply {
     reply_en: `Got it: ${said.en}`,
   };
 }
+
+/** True when a message talks about allergies. The app never sends such a message anywhere. */
+export function mentionsAllergy(message: string): boolean {
+  return ALLERGY.test(norm(message));
+}

@@ -93,3 +93,32 @@ export function parseChatPatch(input: unknown): ChatPatchResult {
   }
   return { ok: true, patch };
 }
+
+export const CHAT_MAX_REPLY_CHARS = 600;
+export type ChatReplyResult = { ok: true; reply: ChatReply } | { ok: false; reason: string };
+
+/**
+ * Check an answer that came over the network before the app shows or applies it.
+ * The patch goes through parseChatPatch, so a bad server cannot change an allergy either.
+ */
+export function parseChatReply(input: unknown): ChatReplyResult {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    return { ok: false, reason: "reply must be an object" };
+  }
+  const r = input as Record<string, unknown>;
+  if (typeof r.understood !== "boolean") return { ok: false, reason: "understood must be true or false" };
+  if (r.source !== "rules" && r.source !== "ai") return { ok: false, reason: "source must be rules or ai" };
+  for (const k of ["reply_th", "reply_en"] as const) {
+    const v = r[k];
+    if (typeof v !== "string" || v.trim() === "" || v.length > CHAT_MAX_REPLY_CHARS) {
+      return { ok: false, reason: `${k} must be 1 to ${CHAT_MAX_REPLY_CHARS} characters` };
+    }
+  }
+  const patch = parseChatPatch(r.patch);
+  if (!patch.ok) return { ok: false, reason: patch.reason };
+  if (!r.understood && !isEmptyPatch(patch.patch)) return { ok: false, reason: "a message that was not understood cannot carry a change" };
+  return {
+    ok: true,
+    reply: { understood: r.understood, patch: patch.patch, reply_th: r.reply_th as string, reply_en: r.reply_en as string, source: r.source },
+  };
+}

@@ -54,3 +54,27 @@ describe("parseChatPatch", () => {
     expect(parseChatPatch({ budget_delta_thb: -99.6 })).toEqual({ ok: true, patch: { budget_delta_thb: -100 } });
   });
 });
+
+import { parseChatReply } from "./chat.ts";
+
+describe("parseChatReply", () => {
+  const good = { understood: true, patch: { diet: "no_pork" }, reply_th: "ได้", reply_en: "ok", source: "rules" };
+  it("accepts a well-formed reply", () => {
+    const r = parseChatReply(good);
+    expect(r.ok && r.reply.patch.diet).toBe("no_pork");
+  });
+  it("rejects a patch that carries an allergy field", () => {
+    expect(parseChatReply({ ...good, patch: { allergies: [] } }).ok).toBe(false);
+  });
+  it("rejects wrong types, empty text and a long reply", () => {
+    expect(parseChatReply(null).ok).toBe(false);
+    expect(parseChatReply({ ...good, understood: "yes" }).ok).toBe(false);
+    expect(parseChatReply({ ...good, source: "gpt" }).ok).toBe(false);
+    expect(parseChatReply({ ...good, reply_th: "  " }).ok).toBe(false);
+    expect(parseChatReply({ ...good, reply_en: "x".repeat(601) }).ok).toBe(false);
+  });
+  it("rejects a not-understood reply that still carries a change", () => {
+    expect(parseChatReply({ ...good, understood: false }).ok).toBe(false);
+    expect(parseChatReply({ ...good, understood: false, patch: {} }).ok).toBe(true);
+  });
+});

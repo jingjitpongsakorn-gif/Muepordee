@@ -40,7 +40,7 @@ export function buildRequest(
   const constraints: PlanConstraints = {
     allergies: split(v.allergies),
     dislikes: split(v.dislikes),
-    diet: v.diet === "vegetarian" ? "vegetarian" : "any",
+    diet: v.diet === "vegetarian" || v.diet === "no_pork" ? v.diet : "any",
     ...(v.kit === "full" ? {} : { appliances: [...DORM_KIT] }),
   };
   return {

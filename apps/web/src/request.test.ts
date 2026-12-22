@@ -38,6 +38,8 @@ describe("buildRequest", () => {
   it("passes the vegetarian choice and ignores unknown diets", () => {
     const veg = buildRequest({ ...DEFAULT_FORM, diet: "vegetarian" });
     expect(veg.ok && veg.request.constraints?.diet).toBe("vegetarian");
+    const pork = buildRequest({ ...DEFAULT_FORM, diet: "no_pork" });
+    expect(pork.ok && pork.request.constraints?.diet).toBe("no_pork");
     const odd = buildRequest({ ...DEFAULT_FORM, diet: "keto" as never });
     expect(odd.ok && odd.request.constraints?.diet).toBe("any");
   });

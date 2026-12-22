@@ -7,12 +7,14 @@ import { clearState, loadState, restorePlan, saveState } from "./persist.ts";
 import { RecipeView } from "./RecipeView.tsx";
 import { PlanView } from "./PlanView.tsx";
 import { swapMeal } from "./swap.ts";
+import { ChatBox, type ChatLine } from "./ChatBox.tsx";
+import { applyChat, readMessage } from "./chat.ts";
 import { buildRequest, DEFAULT_FORM, type FormErrors, type FormValues } from "./request.ts";
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
 const PRICES = demoPriceBook(RECIPES);
 
-export function App({ initialLang = "th" }: { initialLang?: Lang }) {
+export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; chatApiUrl?: string | undefined }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [form, setForm] = useState<FormValues>(DEFAULT_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -22,6 +24,8 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [chatLines, setChatLines] = useState<ChatLine[]>([]);
+  const [chatBusy, setChatBusy] = useState(false);
   const t = COPY[lang];
 
   // Restore the saved plan on this device (works offline).
@@ -56,6 +60,7 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
     setLocks(new Set());
     setChecked(new Set());
     setNotice(null);
+    setChatLines([]);
     void clearState().catch(() => undefined);
   };
 
@@ -110,6 +115,30 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
     } else {
       setNotice(t.swapNoOther);
     }
+  };
+
+  const sendChat = async (message: string) => {
+    if (!result || (result.plan.status !== "ok" && result.plan.status !== "insufficient_budget")) return;
+    const th = lang === "th";
+    setChatLines((l) => [...l, { from: "me", text: message }]);
+    setChatBusy(true);
+    const reply = await readMessage(message, { apiUrl: chatApiUrl });
+    let text = th ? reply.reply_th : reply.reply_en;
+    if (reply.understood) {
+      const out = applyChat({ recipes: RECIPES, prices: PRICES, request: result.request, plan: result.plan, locks, form }, reply.patch);
+      if (out.ok) {
+        setResult({ plan: out.plan, request: out.request });
+        setLocks(out.locks);
+        setForm(out.form);
+        setOpenId(null);
+        setNotice(null);
+        text = `${text}. ${t.chatApplied}.${out.released > 0 ? ` ${t.chatReleased} ${out.released}` : ""}`;
+      } else {
+        text = t.chatCannotPlan;
+      }
+    }
+    setChatLines((l) => [...l, { from: "bot", text, ai: reply.source === "ai" }]);
+    setChatBusy(false);
   };
 
   return (
@@ -178,6 +207,7 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
           <select value={form.diet} onChange={set("diet")}>
             <option value="any">{t.dietNone}</option>
             <option value="vegetarian">{t.dietVeg}</option>
+            <option value="no_pork">{t.dietNoPork}</option>
           </select>
         </label>
         <button class="btn" type="submit">
@@ -191,6 +221,9 @@ export function App({ initialLang = "th" }: { initialLang?: Lang }) {
       )}
       {openId && BY_ID.get(openId) && result && (
         <RecipeView recipe={BY_ID.get(openId) as Recipe} lang={lang} initialPeople={result.request.people} onBack={() => setOpenId(null)} />
+      )}
+      {result && !openId && (result.plan.status === "ok" || result.plan.status === "insufficient_budget") && (
+        <ChatBox lang={lang} lines={chatLines} busy={chatBusy} onSend={(m) => void sendChat(m)} />
       )}
       {result && !openId && <PlanView result={result.plan} recipesById={BY_ID} budget={result.request.budget_thb} lang={lang} locks={locks} onSwap={swap} onToggleLock={toggleLock} notice={notice} onOpenRecipe={setOpenId} checked={checked} onToggleCheck={toggleCheck} onCopy={copyList} copied={copied} />}
       <footer class="card">

@@ -17,6 +17,12 @@ describe("App", () => {
     expect(html).toContain("อ่านฉลากสินค้าจริงทุกครั้ง"); // allergy disclaimer is always visible
     expect(html).toContain("อยู่ในเครื่องคุณเท่านั้น"); // privacy line under the allergy field
   });
+  it("shows the chat only after a plan exists, so there is nothing to change before that", () => {
+    expect(renderToString(<App />)).not.toContain("ปรับแผนด้วยการพิมพ์");
+  });
+  it("offers a no-pork choice in the diet list", () => {
+    expect(renderToString(<App />)).toContain('value="no_pork"');
+  });
   it("renders in English", () => {
     expect(renderToString(<App initialLang="en" />)).toContain("Plan my meals");
   });

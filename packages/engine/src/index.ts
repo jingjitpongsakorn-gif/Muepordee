@@ -25,3 +25,4 @@ export type { MealExplanation, Reason, ReasonCode } from "./explain.ts";
 export { applyChatPatch } from "./chat-patch.ts";
 export type { PatchedRequest } from "./chat-patch.ts";
 export { isVegetableOnly } from "./constraints.ts";
+export { describePatch, interpretMessage, mentionsAllergy } from "./chat-rules.ts";
