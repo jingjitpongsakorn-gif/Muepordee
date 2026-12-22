@@ -22,3 +22,5 @@ export type { FilterReport, FilterResult } from "./constraints.ts";
 export { ESTIMATE_LABEL_TH, formatBaht, formatGrams, shoppingLineText, shoppingListText } from "./shopping-text.ts";
 export { estimateMealSatang, explainPlan } from "./explain.ts";
 export type { MealExplanation, Reason, ReasonCode } from "./explain.ts";
+export { applyPatch } from "./patch.ts";
+export type { AppliedPatch } from "./patch.ts";
