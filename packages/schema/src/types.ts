@@ -119,3 +119,21 @@ export interface ShoppingList {
   /** Sum of line costs: what the budget is checked against. */
   total_thb: number;
 }
+
+/**
+ * A safe, allowlisted change the chat can propose. The engine applies it and
+ * recomputes the plan. Never contains health data (see PlanConstraints).
+ */
+export interface ConstraintsPatch {
+  /** Ingredients or proteins to drop (Thai or English, e.g. "หมู"). Mapped to dislikes. */
+  excludeIngredients?: string[];
+  /** Change to the total budget in THB (negative = reduce). */
+  budgetDelta?: number;
+  /** What to favour, e.g. "protein", "veg". Informational until the engine weights it. */
+  boost?: string[];
+}
+
+/** Untrusted chat output from the Worker, validated by parseChatResponse. */
+export type ChatResponse =
+  | { ok: true; patch: ConstraintsPatch; reply: string }
+  | { ok: false; reply: string };
