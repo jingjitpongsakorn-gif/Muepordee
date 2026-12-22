@@ -9,7 +9,7 @@ h2 { font-size: 20px; font-weight: 600; margin: 24px 0 8px; }
 .banner { background: var(--turmeric-l); border: 2px solid var(--turmeric); border-radius: var(--radius); padding: 10px 14px; font-weight: 600; }
 .field { display: block; margin: 12px 0; }
 .field > span { display: block; font-weight: 600; margin-bottom: 4px; }
-input, select { width: 100%; min-height: var(--touch); padding: 8px 12px; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--line); border-radius: 10px; }
+input, select { width: 100%; min-height: var(--touch); padding: 8px 12px; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--field-border); border-radius: 10px; }
 input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--enamel); outline-offset: 2px; }
 .row { display: flex; gap: 12px; }
 .row > * { flex: 1; }
