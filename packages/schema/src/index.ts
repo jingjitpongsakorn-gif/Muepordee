@@ -3,4 +3,3 @@ export const SCHEMA_VERSION = 1;
 
 export * from "./types.ts";
 export * from "./recipes.ts";
-export * from "./chat.ts";
