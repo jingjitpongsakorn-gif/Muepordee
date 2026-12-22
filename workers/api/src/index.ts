@@ -1,6 +1,7 @@
 import { CHAT_MAX_MESSAGE_CHARS, isEmptyPatch, parseChatPatch, type ChatReply } from "@muepordee/schema";
 import { createRateLimiter, type RateLimiter } from "./limiter.ts";
 import { interpretMessage } from "@muepordee/engine";
+import { aiInterpret } from "./ai.ts";
 
 export interface Env {
   MUEPORDEE_GEMINI_API_KEY?: string;
@@ -19,6 +20,8 @@ const DEFAULT_RATE_PER_MIN = 30;
 export interface Deps {
   limiter: RateLimiter;
   now: () => number;
+  /** For tests: replaces the network when the AI is asked. */
+  fetchFn?: typeof fetch;
 }
 
 const allowedOrigins = (env: Env): string[] =>
@@ -56,7 +59,7 @@ const fail = (status: number, error: string, origin: string | null, extra: Recor
  * Privacy: only the message text is accepted. Plans, allergies and other settings are rejected if sent,
  * and nothing about the message is logged or stored.
  */
-async function handleChat(request: Request, deps: Deps, origin: string | null): Promise<Response> {
+async function handleChat(request: Request, env: Env, deps: Deps, origin: string | null): Promise<Response> {
   if (request.method !== "POST") return fail(405, "method_not_allowed", origin, { allow: "POST, OPTIONS" });
 
   const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
@@ -87,21 +90,33 @@ async function handleChat(request: Request, deps: Deps, origin: string | null): 
   const trimmed = message.trim();
   if (trimmed === "" || trimmed.length > CHAT_MAX_MESSAGE_CHARS) return fail(400, "message_length", origin);
 
-  const reply = interpret(trimmed);
+  const reply = await interpret(trimmed, env, deps);
   return new Response(JSON.stringify(reply), { status: 200, headers: headers(origin) });
 }
 
 /**
- * Chat reading. Today the rule-based reader answers. The AI model will be asked first and this reader
- * stays as the fallback when AI is down or its answer fails the same validator.
+ * Chat reading. The rule-based reader goes first: it is instant, free and private. Only when it does not
+ * understand the message, and an AI key and model are set, the model gets one try. If the AI is off, slow,
+ * or its answer fails the validator, the rule-based answer ("not understood") is returned.
  */
-function interpret(message: string): ChatReply {
+async function interpret(message: string, env: Env, deps: Deps): Promise<ChatReply> {
   const reply = interpretMessage(message);
   const checked = parseChatPatch(reply.patch);
   if (!checked.ok || (reply.understood && isEmptyPatch(checked.patch))) {
-    return { ...reply, understood: false, patch: {} };
+    return withAi({ ...reply, understood: false, patch: {} }, message, env, deps);
   }
+  if (!reply.understood) return withAi({ ...reply, patch: checked.patch }, message, env, deps);
   return { ...reply, patch: checked.patch };
+}
+
+async function withAi(rules: ChatReply, message: string, env: Env, deps: Deps): Promise<ChatReply> {
+  if (!env.MUEPORDEE_GEMINI_API_KEY || !env.MUEPORDEE_GEMINI_MODEL) return rules;
+  const ai = await aiInterpret(message, {
+    apiKey: env.MUEPORDEE_GEMINI_API_KEY,
+    model: env.MUEPORDEE_GEMINI_MODEL,
+    ...(deps.fetchFn ? { fetchFn: deps.fetchFn } : {}),
+  });
+  return ai ?? rules;
 }
 
 export async function handle(request: Request, env: Env, deps: Deps): Promise<Response> {
@@ -112,7 +127,7 @@ export async function handle(request: Request, env: Env, deps: Deps): Promise<Re
     const origin = request.headers.get("origin");
     if (origin !== null && !allowedOrigins(env).includes(origin)) return fail(403, "origin_not_allowed", null);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headers(origin) });
-    return handleChat(request, deps, origin);
+    return handleChat(request, env, deps, origin);
   }
   return Response.json({ error: "not_found" }, { status: 404 });
 }

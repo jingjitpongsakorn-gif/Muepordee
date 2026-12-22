@@ -203,3 +203,38 @@ describe("POST /api/chat: rate limit", () => {
     expect(last).toBe(429);
   });
 });
+
+describe("AI help in /api/chat", () => {
+  const aiEnv: Env = { MUEPORDEE_GEMINI_API_KEY: "fake-test-key", MUEPORDEE_GEMINI_MODEL: "test-model-1" };
+  const model = (text: string): typeof fetch =>
+    (async () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }))) as typeof fetch;
+  const withFetch = (fetchFn: typeof fetch) => ({ ...deps(), fetchFn });
+
+  it("does not ask the AI when the rules already understand", async () => {
+    let calls = 0;
+    const fetchFn = (async () => { calls++; return new Response("{}"); }) as typeof fetch;
+    const res = await call(post({ message: "ไม่เอาหมู" }), aiEnv, withFetch(fetchFn));
+    expect(((await res.json()) as ChatReply).source).toBe("rules");
+    expect(calls).toBe(0);
+  });
+
+  it("asks the AI when the rules do not understand, and marks the answer as ai", async () => {
+    const res = await call(post({ message: "make it lighter please" }), aiEnv, withFetch(model(JSON.stringify({ diet: "vegetarian" }))));
+    const reply = (await res.json()) as ChatReply;
+    expect(reply).toMatchObject({ understood: true, source: "ai", patch: { diet: "vegetarian" } });
+  });
+
+  it("falls back to 'not understood' when the AI answer is invalid", async () => {
+    const res = await call(post({ message: "make it lighter please" }), aiEnv, withFetch(model(JSON.stringify({ allergies: ["x"] }))));
+    expect(await res.json()).toMatchObject({ understood: false, patch: {}, source: "rules" });
+  });
+
+  it("does nothing with AI when no key or model is set, and never sends allergy talk", async () => {
+    let calls = 0;
+    const fetchFn = (async () => { calls++; return new Response("{}"); }) as typeof fetch;
+    await call(post({ message: "make it lighter please" }), {}, withFetch(fetchFn));
+    await call(post({ message: "make it lighter please" }), { MUEPORDEE_GEMINI_API_KEY: "fake-test-key" }, withFetch(fetchFn));
+    await call(post({ message: "I am allergic to shrimp" }), aiEnv, withFetch(fetchFn));
+    expect(calls).toBe(0);
+  });
+});
