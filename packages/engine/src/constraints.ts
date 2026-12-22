@@ -51,6 +51,11 @@ export function fitsDiet(recipe: Recipe, diet: DietStyle): boolean {
   return true;
 }
 
+/** True when the recipe has no real protein source (only vegetables). Used for "more protein". */
+export function isVegetableOnly(recipe: Recipe): boolean {
+  return recipe.protein_source === "vegetable" || recipe.protein_source === "veg";
+}
+
 /** True when the recipe can be cooked with the gear the user has (any one of its appliances is enough). */
 export function fitsAppliances(recipe: Recipe, available: readonly Appliance[]): boolean {
   if (recipe.appliances.includes("no_cook")) return true;

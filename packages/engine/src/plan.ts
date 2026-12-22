@@ -1,6 +1,6 @@
 import type { MealType, PlanRequest, PlannedMeal, PriceBook, Recipe, ShoppingList } from "@muepordee/schema";
 import type { UnresolvedAllergen } from "./allergens.ts";
-import { applyConstraints, type FilterReport } from "./constraints.ts";
+import { applyConstraints, isVegetableOnly, type FilterReport } from "./constraints.ts";
 import { toSatang, toThb } from "./money.ts";
 import { createRng, randInt } from "./rng.ts";
 import { buildShoppingList, isPriced } from "./shopping.ts";
@@ -75,6 +75,7 @@ function validateConstraints(c: PlanRequest["constraints"]): string | null {
     if (!Array.isArray(list) || list.length > MAX_TERMS) return `${key} must be a list of at most ${MAX_TERMS} words`;
     if (list.some((t) => typeof t !== "string" || t.length > MAX_TERM_LENGTH)) return `${key} must be short text`;
   }
+  if (c.prefer_protein !== undefined && typeof c.prefer_protein !== "boolean") return "prefer_protein must be true or false";
   if (c.diet !== undefined && !DIETS.includes(c.diet)) return "diet must be any, vegetarian or no_pork";
   if (c.appliances !== undefined) {
     if (!Array.isArray(c.appliances) || c.appliances.some((a) => !APPLIANCES.includes(a))) {
@@ -95,6 +96,7 @@ export function planSlots(days: number, mealsPerDay: 1 | 2 | 3): { day: number; 
 const OVER_BUDGET_WEIGHT = 100; // per baht over budget
 const REPEAT_WEIGHT = 5; // per repeated recipe in the plan
 const ADJACENT_REPEAT_WEIGHT = 15; // same recipe in consecutive slots of the same type
+const VEGETABLE_ONLY_WEIGHT = 25; // per vegetable-only meal, only when the user asked for more protein
 
 /**
  * Plan search: seeded simulated annealing over one recipe per slot.
@@ -130,6 +132,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   }
 
   const budget = toSatang(req.budget_thb);
+  const preferProtein = req.constraints?.prefer_protein === true;
   const rng = createRng(req.seed);
   const poolOf = (i: number): Recipe[] => {
     const locked = lockedAt.get(i);
@@ -191,13 +194,15 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
       addRecipe(r, 1);
       counts.set(r.id, (counts.get(r.id) ?? 0) + 1);
     }
+    let vegOnly = state.filter(isVegetableOnly).length;
     let adjacent = 0;
     for (let i = 1; i < state.length; i++) if ((state[i] as Recipe).id === (state[i - 1] as Recipe).id) adjacent++;
 
     const energy = (): number => {
       const repeats = state.length - counts.size;
       const over = Math.max(0, cost - budget) / 100;
-      return over * OVER_BUDGET_WEIGHT + repeats * REPEAT_WEIGHT + adjacent * ADJACENT_REPEAT_WEIGHT;
+      const proteinPenalty = preferProtein ? vegOnly * VEGETABLE_ONLY_WEIGHT : 0;
+      return over * OVER_BUDGET_WEIGHT + repeats * REPEAT_WEIGHT + adjacent * ADJACENT_REPEAT_WEIGHT + proteinPenalty;
     };
     const neighbours = (i: number, id: string): number =>
       (i > 0 && (state[i - 1] as Recipe).id === id ? 1 : 0) +
@@ -205,6 +210,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
     const swap = (i: number, to: Recipe): void => {
       const from = state[i] as Recipe;
       adjacent += neighbours(i, to.id) - neighbours(i, from.id);
+      vegOnly += (isVegetableOnly(to) ? 1 : 0) - (isVegetableOnly(from) ? 1 : 0);
       addRecipe(from, -1);
       addRecipe(to, 1);
       const left = (counts.get(from.id) as number) - 1;
