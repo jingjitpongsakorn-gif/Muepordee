@@ -1,15 +1,19 @@
-import { useEffect, useState } from "preact/hooks";
-import { generatePlan, shoppingListText, type PlanResult } from "@muepordee/engine";
-import type { PlanRequest, Recipe } from "@muepordee/schema";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { generatePlan, portionsFor, shoppingListText, type PlanResult } from "@muepordee/engine";
+import type { PlanRequest } from "@muepordee/schema";
 import { COPY, type Lang } from "./copy.ts";
 import { demoPriceBook, RECIPES, USING_SAMPLE_PRICES } from "./demo-data.ts";
 import { clearState, loadState, restorePlan, saveState } from "./persist.ts";
 import { RecipeView } from "./RecipeView.tsx";
-import { PlanView } from "./PlanView.tsx";
+import { BudgetPanel, isPlanned, MenuView, PlanProblem } from "./PlanView.tsx";
+import { peopleText, StepPage } from "./StepPage.tsx";
+import { ShoppingChecklist } from "./ShoppingChecklist.tsx";
+import { Icon, Pinto } from "./art.tsx";
+import { nextStep, parseNav, previousStep, START, type Nav, type Step, type Tab } from "./nav.ts";
 import { swapMeal } from "./swap.ts";
 import { ChatBox, type ChatLine } from "./ChatBox.tsx";
 import { applyChat, readMessage } from "./chat.ts";
-import { buildRequest, DEFAULT_FORM, type FormErrors, type FormValues } from "./request.ts";
+import { buildRequest, DEFAULT_FORM, updateForm, type FormValues } from "./request.ts";
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
 const PRICES = demoPriceBook(RECIPES);
@@ -17,10 +21,12 @@ const PRICES = demoPriceBook(RECIPES);
 export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; chatApiUrl?: string | undefined }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [form, setForm] = useState<FormValues>(DEFAULT_FORM);
-  const [errors, setErrors] = useState<FormErrors>({});
+  /** Answers being edited. They replace `form` only when a new plan is made, so the plan on screen always matches `form`. */
+  const [draft, setDraft] = useState<FormValues>(DEFAULT_FORM);
+  const [nav, setNav] = useState<Nav>(START);
+  const [planning, setPlanning] = useState(false);
   const [result, setResult] = useState<{ plan: PlanResult; request: PlanRequest } | null>(null);
   const [locks, setLocks] = useState<ReadonlySet<string>>(new Set());
-  const [openId, setOpenId] = useState<string | null>(null);
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -28,22 +34,44 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
   const [chatBusy, setChatBusy] = useState(false);
   const t = COPY[lang];
 
+  const hasPlan = useRef(false);
+  hasPlan.current = result !== null;
+
+  // Every page is a history entry, so the phone's back button goes back one page.
+  const go = (patch: Partial<Nav>) => {
+    const next: Nav = { ...nav, edit: false, recipe: null, ...patch, depth: nav.depth + 1 };
+    window.history.pushState(next, "");
+    setNav(next);
+  };
+  const replaceNav = (next: Nav) => {
+    window.history.replaceState(next, "");
+    setNav(next);
+  };
+  useEffect(() => {
+    window.history.replaceState(START, "");
+    const onPop = (e: PopStateEvent) => setNav(parseNav(e.state, hasPlan.current));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
   // Restore the saved plan on this device (works offline).
   useEffect(() => {
     void loadState().then((saved) => {
       if (!saved) return;
       const plan = restorePlan(RECIPES, PRICES, saved);
-      if (plan.status !== "ok" && plan.status !== "insufficient_budget") return;
+      if (!isPlanned(plan)) return;
       setForm(saved.form);
+      setDraft(saved.form);
       setLocks(new Set(saved.locks));
       setChecked(new Set(saved.checked));
       setResult({ plan, request: saved.request });
+      replaceNav({ ...START, screen: "plan" });
     });
   }, []);
 
   // Save after every change. Allergy words stay on this device.
   useEffect(() => {
-    if (!result || (result.plan.status !== "ok" && result.plan.status !== "insufficient_budget")) return;
+    if (!result || !isPlanned(result.plan)) return;
     void saveState({
       version: 1,
       form,
@@ -54,33 +82,66 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
     }).catch(() => undefined);
   }, [result, locks, checked, form]);
 
+  // Messages at the bottom go away on their own.
+  useEffect(() => {
+    if (!notice) return;
+    const id = setTimeout(() => setNotice(null), 4000);
+    return () => clearTimeout(id);
+  }, [notice]);
+
   const startOver = () => {
     setResult(null);
-    setOpenId(null);
     setLocks(new Set());
     setChecked(new Set());
     setNotice(null);
     setChatLines([]);
+    setForm(DEFAULT_FORM);
+    setDraft(DEFAULT_FORM);
+    replaceNav(START);
+    window.scrollTo(0, 0);
     void clearState().catch(() => undefined);
   };
 
-  const set = (k: keyof FormValues) => (e: Event) =>
-    setForm({ ...form, [k]: (e.target as HTMLInputElement | HTMLSelectElement).value });
+  const editAnswer = (step: Step) => {
+    setDraft(form);
+    go({ screen: "steps", step });
+  };
 
-  const submit = (e: Event) => {
-    e.preventDefault();
-    const built = buildRequest(form);
+  const makePlan = () => {
+    const built = buildRequest(draft);
     if (!built.ok) {
-      setErrors(built.errors);
-      setResult(null);
+      go({ step: built.errors.people ? "people" : built.errors.days ? "days" : "budget", edit: true });
       return;
     }
-    setErrors({});
-    setLocks(new Set());
-    setChecked(new Set());
-    setOpenId(null);
-    setNotice(null);
-    setResult({ plan: generatePlan(RECIPES, PRICES, built.request), request: built.request });
+    setPlanning(true);
+    // Let the "planning" page show first: the search blocks a slow phone for a moment.
+    setTimeout(() => {
+      const plan = generatePlan(RECIPES, PRICES, built.request);
+      setForm(draft);
+      setLocks(new Set());
+      setChecked(new Set());
+      setCopied(false);
+      setNotice(null);
+      setChatLines([]);
+      setResult({ plan, request: built.request });
+      // The old saved plan does not match the new answers (it may hold a new allergy), so it must not come back.
+      if (!isPlanned(plan)) void clearState().catch(() => undefined);
+      setPlanning(false);
+      go({ screen: "plan", tab: "menu" });
+      window.scrollTo(0, 0);
+    }, 450);
+  };
+
+  const onNext = () => {
+    if (nav.edit) return onBack();
+    const next = nextStep(nav.step);
+    if (next) go({ step: next });
+    else makePlan();
+  };
+  const onBack = () => {
+    if (nav.depth > 0) return window.history.back();
+    const before = previousStep(nav.step);
+    if (before) replaceNav({ ...nav, step: before });
   };
 
   const toggleCheck = (id: string) => {
@@ -91,7 +152,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
   };
 
   const copyList = () => {
-    if (!result || (result.plan.status !== "ok" && result.plan.status !== "insufficient_budget")) return;
+    if (!result || !isPlanned(result.plan)) return;
     const text = shoppingListText(result.plan.shopping, checked);
     void navigator.clipboard
       ?.writeText(text)
@@ -107,7 +168,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
   };
 
   const swap = (day: number, slot: number) => {
-    if (!result || (result.plan.status !== "ok" && result.plan.status !== "insufficient_budget")) return;
+    if (!result || !isPlanned(result.plan)) return;
     const out = swapMeal(RECIPES, PRICES, result.request, result.plan, day, slot);
     if (out) {
       setNotice(null);
@@ -118,7 +179,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
   };
 
   const sendChat = async (message: string) => {
-    if (!result || (result.plan.status !== "ok" && result.plan.status !== "insufficient_budget")) return;
+    if (!result || !isPlanned(result.plan)) return;
     const th = lang === "th";
     setChatLines((l) => [...l, { from: "me", text: message }]);
     setChatBusy(true);
@@ -130,7 +191,6 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
         setResult({ plan: out.plan, request: out.request });
         setLocks(out.locks);
         setForm(out.form);
-        setOpenId(null);
         setNotice(null);
         text = `${text}. ${t.chatApplied}.${out.released > 0 ? ` ${t.chatReleased} ${out.released}` : ""}`;
       } else {
@@ -141,101 +201,129 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
     setChatBusy(false);
   };
 
+  const strip = USING_SAMPLE_PRICES && (
+    <p class="strip" role="note">
+      {t.samplePrices}
+    </p>
+  );
+
+  if (planning) {
+    return (
+      <main lang={lang} class="app planning">
+        <Pinto tiers={6} closed />
+        <p role="status">{t.loading}</p>
+      </main>
+    );
+  }
+
+  if (nav.screen === "steps" || !result) {
+    return (
+      <main lang={lang} class="app">
+        {strip}
+        <StepPage
+          step={nav.step}
+          form={draft}
+          lang={lang}
+          recipes={RECIPES}
+          edit={nav.edit}
+          canGoBack={nav.depth > 0 || previousStep(nav.step) !== null}
+          onChange={(patch) => setDraft((d) => updateForm(d, patch))}
+          onNext={onNext}
+          onBack={onBack}
+          onEdit={(step) => go({ step, edit: true })}
+          onToggleLang={() => setLang(lang === "th" ? "en" : "th")}
+        />
+      </main>
+    );
+  }
+
+  const plan = result.plan;
+  const recipe = nav.recipe ? BY_ID.get(nav.recipe) : undefined;
+  if (recipe) {
+    return (
+      <main lang={lang} class="app">
+        <RecipeView key={recipe.id} recipe={recipe} lang={lang} initialPortions={portionsFor(result.request)} onBack={onBack} />
+      </main>
+    );
+  }
+
+  const tabs: [Tab, string][] = [
+    ["menu", t.tabMenu],
+    ["shop", t.tabShop],
+    ["chat", t.tabChat],
+  ];
   return (
-    <main lang={lang}>
-      <button class="btn" type="button" onClick={() => setLang(lang === "th" ? "en" : "th")}>
-        {t.langSwitch}
-      </button>
-      <h1>{t.appName}</h1>
-      <p class="sub">{t.tagline}</p>
-      {USING_SAMPLE_PRICES && (
-        <p class="banner" role="note">
-          {t.samplePrices}
-        </p>
-      )}
-      <h2>{t.formTitle}</h2>
-      <form class="card" onSubmit={submit} noValidate>
-        <label class="field">
-          <span>{t.budget}</span>
-          <input inputMode="decimal" value={form.budget} onInput={set("budget")} aria-invalid={errors.budget === true} />
-          {errors.budget && <p class="error">{t.errBudget}</p>}
-          <small class="sub">{t.perPersonHint}</small>
-        </label>
-        <div class="row">
-          <label class="field">
-            <span>{t.people}</span>
-            <input inputMode="numeric" value={form.people} onInput={set("people")} aria-invalid={errors.people === true} />
-            {errors.people && <p class="error">{t.errPeople}</p>}
-          </label>
-          <label class="field">
-            <span>{t.days}</span>
-            <input inputMode="numeric" value={form.days} onInput={set("days")} aria-invalid={errors.days === true} />
-            {errors.days && <p class="error">{t.errDays}</p>}
-          </label>
+    <main lang={lang} class="app plan" data-tab={nav.tab}>
+      {strip}
+      <header class="plan-top">
+        <div class="topbar">
+          <span class="brand">{t.appName}</span>
+          <button type="button" class="lang" onClick={() => setLang(lang === "th" ? "en" : "th")}>
+            {t.langSwitch}
+          </button>
         </div>
-        <label class="field">
-          <span>{t.meals}</span>
-          <select value={form.meals} onChange={set("meals")}>
-            {([1, 2, 3] as const).map((n) => (
-              <option key={n} value={String(n)}>
-                {t.mealsOpt[n]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label class="field">
-          <span>{t.allergies}</span>
-          <input value={form.allergies} onInput={set("allergies")} placeholder={t.allergiesPlaceholder} />
-        </label>
-        <p class="sub">{t.allergiesKnown}</p>
-        <p class="sub">{t.allergiesUnknownHelp}</p>
-        <p class="sub">{t.privacy}</p>
-        <label class="field">
-          <span>{t.dislikes}</span>
-          <input value={form.dislikes} onInput={set("dislikes")} placeholder={t.dislikesPlaceholder} />
-        </label>
-        <label class="field">
-          <span>{t.kitTitle}</span>
-          <select value={form.kit} onChange={set("kit")}>
-            <option value="dorm">{t.kitDorm}</option>
-            <option value="full">{t.kitFull}</option>
-          </select>
-          <small class="sub">{t.kitHint}</small>
-        </label>
-        <label class="field">
-          <span>{t.dietTitle}</span>
-          <select value={form.diet} onChange={set("diet")}>
-            <option value="any">{t.dietNone}</option>
-            <option value="vegetarian">{t.dietVeg}</option>
-            <option value="no_pork">{t.dietNoPork}</option>
-          </select>
-        </label>
-        <button class="btn" type="submit">
-          {t.submit}
+        <h1>{t.planTitle}</h1>
+        <button type="button" class="answers" onClick={() => editAnswer("summary")}>
+          <span>{`${peopleText(form, t)} · ${form.days} ${t.daysUnit}`}</span>
+          <b>
+            <Icon name="edit" />
+            {t.editPlan}
+          </b>
         </button>
-      </form>
-      {result && (
-        <button class="btn ghost" type="button" onClick={startOver}>
+        {isPlanned(plan) && <BudgetPanel result={plan} budget={result.request.budget_thb} lang={lang} onEdit={editAnswer} />}
+      </header>
+      <div class="plan-body">
+        {!isPlanned(plan) && <PlanProblem result={plan} lang={lang} onEdit={editAnswer} />}
+        {isPlanned(plan) && nav.tab === "menu" && (
+          <MenuView
+            result={plan}
+            recipesById={BY_ID}
+            lang={lang}
+            locks={locks}
+            onSwap={swap}
+            onToggleLock={toggleLock}
+            onOpenRecipe={(id) => {
+              go({ recipe: id });
+              window.scrollTo(0, 0);
+            }}
+          />
+        )}
+        {isPlanned(plan) && nav.tab === "shop" && (
+          <ShoppingChecklist list={plan.shopping} checked={checked} lang={lang} onToggle={toggleCheck} onCopy={copyList} copied={copied} />
+        )}
+        {isPlanned(plan) && nav.tab === "chat" && <ChatBox lang={lang} lines={chatLines} busy={chatBusy} onSend={(m) => void sendChat(m)} />}
+        <details class="legal">
+          <summary>{t.disclaimerTitle}</summary>
+          <ul class="plain">
+            <li>{t.disclaimerHealth}</li>
+            <li>{t.disclaimerPrice}</li>
+            <li>{t.disclaimerRecipe}</li>
+            <li>{t.disclaimerAi}</li>
+          </ul>
+        </details>
+        <p class="note">{t.disclaimerAllergy}</p>
+        <button type="button" class="again" onClick={startOver}>
           {t.newPlan}
         </button>
+      </div>
+      {notice && (
+        <p class="toast" role="status">
+          {notice}
+        </p>
       )}
-      {openId && BY_ID.get(openId) && result && (
-        <RecipeView recipe={BY_ID.get(openId) as Recipe} lang={lang} initialPeople={result.request.people} onBack={() => setOpenId(null)} />
+      {isPlanned(plan) && (
+        <nav class="tabs">
+          {tabs.map(([tab, label]) => (
+            <button key={tab} type="button" aria-current={nav.tab === tab ? "page" : undefined} onClick={() => {
+              replaceNav({ ...nav, tab });
+              window.scrollTo(0, 0);
+            }}>
+              <Icon name={tab} />
+              {label}
+            </button>
+          ))}
+        </nav>
       )}
-      {result && !openId && (result.plan.status === "ok" || result.plan.status === "insufficient_budget") && (
-        <ChatBox lang={lang} lines={chatLines} busy={chatBusy} onSend={(m) => void sendChat(m)} />
-      )}
-      {result && !openId && <PlanView result={result.plan} recipesById={BY_ID} budget={result.request.budget_thb} lang={lang} locks={locks} onSwap={swap} onToggleLock={toggleLock} notice={notice} onOpenRecipe={setOpenId} checked={checked} onToggleCheck={toggleCheck} onCopy={copyList} copied={copied} />}
-      <footer class="card">
-        <h2>{t.disclaimerTitle}</h2>
-        <ul class="plain">
-          <li>{t.disclaimerAllergy}</li>
-          <li>{t.disclaimerHealth}</li>
-          <li>{t.disclaimerPrice}</li>
-          <li>{t.disclaimerRecipe}</li>
-          <li>{t.disclaimerAi}</li>
-        </ul>
-      </footer>
     </main>
   );
 }

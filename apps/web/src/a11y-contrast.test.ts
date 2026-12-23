@@ -52,6 +52,10 @@ const TEXT: [string, string, number, string][] = [
   ["chili-d", "cream", 4.5, "error text"],
   ["chili-d", "paper", 4.5, "error text in cards, time-up message"],
   ["chili-d", "white", 4.5, "time-up message in timer"],
+  ["ink", "turmeric", 4.5, "question page top, picked day"],
+  ["ink", "lime", 4.5, "question page top"],
+  ["ink", "enamel-l", 4.5, "question page top, picked answer, chat bubble"],
+  ["turmeric-l", "ink", 4.5, "sample-price strip"],
   // The h1 is 28px bold, which WCAG counts as large text (3:1).
   ["chili", "cream", 3, "page title (large text)"],
 ];
@@ -62,6 +66,10 @@ const UI: [string, string, string][] = [
   ["field-border", "paper", "input border inside a card"],
   ["enamel", "paper", "focus ring in cards"],
   ["enamel", "cream", "focus ring on the page"],
+  ["ink", "turmeric", "focus ring on the question page top"],
+  ["white", "chili", "focus ring on the summary page top"],
+  ["turmeric", "enamel", "focus ring on the plan page top"],
+  ["enamel", "enamel-l", "edge of a picked answer"],
 ];
 
 describe("design tokens meet WCAG AA", () => {

@@ -41,6 +41,17 @@ describe("saved plan", () => {
   });
 });
 
+describe("plans saved by the first version", () => {
+  it("reads the old people number as adults and keeps the allergies", () => {
+    const { adults: _a, children: _c, ...rest } = state.form;
+    void _a;
+    void _c;
+    const old = decodeState({ ...state, form: { ...rest, people: "3" } });
+    expect(old?.form).toMatchObject({ adults: "3", children: "0", allergies: "ไข่" });
+    expect(old?.form).not.toHaveProperty("people");
+  });
+});
+
 describe("IndexedDB store", () => {
   it("saves, loads and clears", async () => {
     expect(await loadState()).toBeNull();

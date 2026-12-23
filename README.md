@@ -16,15 +16,15 @@ Status is updated at every milestone. Allowed values: ✅ works · 🟡 partial 
 
 | Feature | Status | Notes |
 |---|---|---|
-| Budget/people/days → meal plan within budget | 🟡 | engine + CLI only (`npm run plan`), no UI yet. SAMPLE prices |
-| Shopping list with pack rounding | 🟡 | engine + copy-as-text, no UI yet |
-| Recipes (serving scaler, timers) | ❌ | |
-| Allergy hard filter (on-device) | 🟡 | engine done and tested (fails closed); no UI yet |
-| Offline PWA | ❌ | |
+| Adults/children/days/budget → meal plan within budget | 🟡 | works in the app, one question per page. SAMPLE prices, not real |
+| Shopping list with pack rounding | 🟡 | works, tick off and copy. SAMPLE prices |
+| Recipes (serving scaler, timers) | 🟡 | works; recipes not all cooked by the team yet |
+| Allergy hard filter (on-device) | ✅ | fails closed: an unknown allergy word gives no plan |
+| Offline PWA | 🟡 | built and saved on the device; not deployed yet |
 | Fridge photo → ingredients → plan | ❌ | needs network |
 | Receipt photo → on-device price book | ❌ | needs network |
-| Chat → constraints patch | ❌ | needs network |
-| English / Thai UI | ❌ | |
+| Chat → constraints patch | 🟡 | rule-based on the device; AI helper written but never called live |
+| English / Thai UI | 🟡 | all screens; ingredient names and recipe steps are Thai only |
 
 ## How it works (planned architecture)
 1. **Plan engine** (`packages/engine`): deterministic, seeded, no AI. Hard allergen filter fails closed.

@@ -6,7 +6,7 @@ describe("ChatBox", () => {
   const noop = () => {};
   it("shows the hint that allergies are set elsewhere, the examples and a labelled input", () => {
     const html = renderToString(<ChatBox lang="th" lines={[]} onSend={noop} />);
-    expect(html).toContain("เรื่องแพ้อาหารให้ตั้งในช่องแพ้อาหารด้านบน");
+    expect(html).toContain("เรื่องแพ้อาหารให้ตั้งในหน้าแพ้อาหาร");
     expect(html).toContain("ไม่เอาหมู");
     expect(html).toContain('maxlength="300"');
     expect(html).toContain("<label");

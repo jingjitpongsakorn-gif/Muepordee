@@ -27,23 +27,23 @@ export function ChatBox({ lang, lines, busy = false, onSend }: Props) {
     setText("");
   };
   return (
-    <section class="card chat" aria-labelledby="chat-title">
+    <section class="chat" aria-labelledby="chat-title">
       <h2 id="chat-title">{t.chatTitle}</h2>
-      <p class="sub">{t.chatHint}</p>
+      <p class="note">{t.chatHint}</p>
       <div class="chat-log" role="log" aria-live="polite">
         {lines.map((l, i) => (
           <p key={i} class={l.from === "me" ? "bubble me" : "bubble bot"}>
-            <strong>{l.from === "me" ? t.chatYou : t.chatBot}: </strong>
+            <strong class="sr">{l.from === "me" ? t.chatYou : t.chatBot}: </strong>
             {l.text}
-            {l.ai && <small class="sub"> ({t.chatAiNote})</small>}
+            {l.ai && <small> ({t.chatAiNote})</small>}
           </p>
         ))}
         {busy && <p class="bubble bot">{t.chatBusy}</p>}
       </div>
-      <p class="sub">{t.chatExamples}</p>
-      <div class="chat-examples">
+      <p class="note">{t.chatExamples}</p>
+      <div class="picks">
         {[t.chatExample1, t.chatExample2, t.chatExample3].map((ex) => (
-          <button key={ex} class="btn ghost" type="button" disabled={busy} onClick={() => send(ex)}>
+          <button key={ex} class="pick" type="button" disabled={busy} onClick={() => send(ex)}>
             {ex}
           </button>
         ))}

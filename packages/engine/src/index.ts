@@ -20,6 +20,7 @@ export type { AllergenResolution, UnresolvedAllergen } from "./allergens.ts";
 export { DORM_KIT, applyConstraints, fitsAppliances, fitsDiet, matchesDislike } from "./constraints.ts";
 export type { FilterReport, FilterResult } from "./constraints.ts";
 export { ESTIMATE_LABEL_TH, formatBaht, formatGrams, shoppingLineText, shoppingListText } from "./shopping-text.ts";
+export { CHILD_PORTION, portionsFor } from "./portions.ts";
 export { estimateMealSatang, explainPlan } from "./explain.ts";
 export type { MealExplanation, Reason, ReasonCode } from "./explain.ts";
 export { applyChatPatch } from "./chat-patch.ts";

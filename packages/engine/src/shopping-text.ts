@@ -13,7 +13,8 @@ export function formatGrams(grams: number): string {
 }
 
 /** Baht with no trailing .00: 45 or 45.5. */
-export const formatBaht = (n: number): string => `${Number.isInteger(n) ? n : n.toFixed(2)}`;
+export const formatBaht = (n: number): string =>
+  n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 
 /** One line of the list: what to buy, how many packs, estimated cost. */
 export function shoppingLineText(line: ShoppingLine): string {

@@ -1,30 +1,24 @@
+import { useState } from "preact/hooks";
 import type { PlanResult } from "@muepordee/engine";
-import { shoppingListText, formatBaht } from "@muepordee/engine";
-import type { MealType, Recipe } from "@muepordee/schema";
-import type { Lang } from "./copy.ts";
-import { COPY } from "./copy.ts";
-import { ShoppingChecklist } from "./ShoppingChecklist.tsx";
+import { formatBaht } from "@muepordee/engine";
+import type { PlannedMeal, Recipe } from "@muepordee/schema";
+import { FoodArt, Icon } from "./art.tsx";
+import { COPY, type CopyText, type Lang } from "./copy.ts";
+import type { Step } from "./nav.ts";
 
-interface Props {
-  result: PlanResult;
-  recipesById: ReadonlyMap<string, Recipe>;
-  budget: number;
-  lang: Lang;
-  /** Keys "day/slot" of kept meals. */
-  locks?: ReadonlySet<string>;
-  onSwap?: (day: number, slot: number) => void;
-  onToggleLock?: (day: number, slot: number) => void;
-  notice?: string | null;
-  onOpenRecipe?: (recipeId: string) => void;
-  checked?: ReadonlySet<string>;
-  onToggleCheck?: (itemId: string) => void;
-  onCopy?: () => void;
-  copied?: boolean;
-}
+export type Planned = Extract<PlanResult, { status: "ok" | "insufficient_budget" }>;
 
-export function PlanView({ result, recipesById, budget, lang, locks, onSwap, onToggleLock, notice, onOpenRecipe, checked, onToggleCheck, onCopy, copied }: Props) {
+export const isPlanned = (r: PlanResult): r is Planned => r.status === "ok" || r.status === "insufficient_budget";
+
+/** No plan could be made. Says why and opens the answer that has to change. */
+export function PlanProblem({ result, lang, onEdit }: { result: Exclude<PlanResult, Planned>; lang: Lang; onEdit?: (step: Step) => void }) {
   const t = COPY[lang];
-  const mealLabel: Record<MealType, string> = { breakfast: t.mealBreakfast, main: t.mealMain, snack: t.mealSnack };
+  const fix = (step: Step, label: string) =>
+    onEdit && (
+      <button type="button" class="btn big" onClick={() => onEdit(step)}>
+        {label}
+      </button>
+    );
   if (result.status === "unresolved_allergen") {
     return (
       <section class="card" role="alert">
@@ -36,104 +30,128 @@ export function PlanView({ result, recipesById, budget, lang, locks, onSwap, onT
         </ul>
         <p>{t.allergiesUnknownHelp}</p>
         <p>{t.unresolvedHint}</p>
+        {fix("allergies", t.fixAllergies)}
       </section>
     );
   }
-  if (result.status === "no_recipes") {
-    return (
-      <p class="card error" role="alert">
-        {result.meal_type === "breakfast" ? t.noBreakfast : t.noRecipesAllergy}
-      </p>
-    );
-  }
-  if (result.status === "invalid_request") return <p class="card error">{t.genericError}</p>;
-
-  const total = result.status === "ok" ? result.total_thb : result.shopping.total_thb;
-  const pct = Math.min(100, Math.max(0, Math.round((total / budget) * 100)));
-  const days = [...new Set(result.meals.map((m) => m.day))];
   return (
-    <div>
-      <h2>{t.planTitle}</h2>
-      {notice && (
-        <p class="card error" role="status">
-          {notice}
-        </p>
-      )}
-      {result.status === "insufficient_budget" ? (
-        <p class="card error" role="alert">
-          {t.overBudget}: {t.short} {formatBaht(result.shortfall_thb)}
-        </p>
-      ) : (
-        <p class="card">
-          <span class="chip">{t.withinBudget}</span> {t.left} {formatBaht(result.budget_left_thb)}
-        </p>
-      )}
+    <section class="card" role="alert">
+      <p class="error">
+        {result.status === "invalid_request" ? t.genericError : result.meal_type === "breakfast" ? t.noBreakfast : t.noRecipesAllergy}
+      </p>
+      {fix("summary", t.fixLimits)}
+    </section>
+  );
+}
+
+/** Spent against the budget, in one glance. */
+export function BudgetPanel({ result, budget, lang, onEdit }: { result: Planned; budget: number; lang: Lang; onEdit?: (step: Step) => void }) {
+  const t = COPY[lang];
+  const over = result.status === "insufficient_budget";
+  const total = over ? result.shopping.total_thb : result.total_thb;
+  const pct = Math.min(100, Math.max(0, Math.round((total / budget) * 100)));
+  return (
+    <section class="spend" data-over={over}>
+      <p class="spend-total">
+        <b>{formatBaht(total)}</b> <span>{`${t.outOf} ${formatBaht(budget)} ${t.baht}`}</span>
+      </p>
       <div class="meter" role="img" aria-label={`${pct}%`}>
         <i style={{ width: `${pct}%` }} />
       </div>
-      <p class="sub">
-        {t.totalLabel} {formatBaht(total)} · {t.approxPrice}
-      </p>
-      <h2>{t.menu}</h2>
-      {result.meals.some((m) => recipesById.get(m.recipe_id)?.tested_in_kitchen === false) && (
-        <p class="sub">{t.notCookedYet}</p>
+      {over ? (
+        <p role="alert" class="spend-line">
+          <b>{t.overBudget}</b> {t.short} {formatBaht(result.shortfall_thb)} {t.baht}
+        </p>
+      ) : (
+        <p class="spend-line">
+          <b>{t.withinBudget}</b> {t.left} {formatBaht(result.budget_left_thb)} {t.baht}
+        </p>
       )}
-      {days.map((d) => (
-        <section class="card" key={d}>
-          <h3>
-            {t.day} {d + 1}
-          </h3>
-          <ul class="plain">
-            {result.meals
-              .filter((m) => m.day === d)
-              .map((m) => {
-                const r = recipesById.get(m.recipe_id);
-                const kept = locks?.has(`${m.day}/${m.slot}`) === true;
-                return (
-                  <li key={`${m.day}-${m.slot}`}>
-                    <span class="chip">{mealLabel[m.meal_type]}</span> {r ? (lang === "th" ? r.name_th : r.name_en) : m.recipe_id}
-                    {(onSwap || onToggleLock || onOpenRecipe) && (
-                      <span class="actions">
-                        {onOpenRecipe && (
-                          <button type="button" class="btn ghost" onClick={() => onOpenRecipe(m.recipe_id)}>
-                            {t.openRecipe}
-                          </button>
-                        )}
-                        {onToggleLock && (
-                          <button type="button" class="btn ghost" aria-pressed={kept} onClick={() => onToggleLock(m.day, m.slot)}>
-                            {kept ? t.unlockMeal : t.lockMeal}
-                          </button>
-                        )}
-                        {onSwap && !kept && (
-                          <button type="button" class="btn ghost" onClick={() => onSwap(m.day, m.slot)}>
-                            {t.reroll}
-                          </button>
-                        )}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-          </ul>
-        </section>
-      ))}
-      <h2>{t.shopping}</h2>
-      <section class="card">
-        {onToggleCheck && onCopy ? (
-          <ShoppingChecklist
-            list={result.shopping}
-            checked={checked ?? new Set()}
-            lang={lang}
-            onToggle={onToggleCheck}
-            onCopy={onCopy}
-            {...(copied === undefined ? {} : { copied })}
-          />
-        ) : (
-          <pre class="list">{shoppingListText(result.shopping)}</pre>
-        )}
-        <p class="sub">{t.approxPrice}</p>
-        <p class="sub">{t.allergyLabelWarn}</p>
-      </section>
-    </div>
+      <p class="spend-note">{t.approxPrice}</p>
+      {over && onEdit && (
+        <button type="button" class="btn light" onClick={() => onEdit("budget")}>
+          {t.fixBudget}
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** Lunch and dinner by name when a day has two main meals. */
+export function mealLabel(meal: PlannedMeal, dayMeals: readonly PlannedMeal[], t: CopyText): string {
+  if (meal.meal_type === "breakfast") return t.mealBreakfast;
+  if (meal.meal_type === "snack") return t.mealSnack;
+  const mains = dayMeals.filter((m) => m.meal_type === "main").sort((a, b) => a.slot - b.slot);
+  if (mains.length !== 2) return t.mealMain;
+  return mains[0] === meal ? t.mealLunch : t.mealDinner;
+}
+
+interface MenuProps {
+  result: Planned;
+  recipesById: ReadonlyMap<string, Recipe>;
+  lang: Lang;
+  /** Keys "day/slot" of kept meals. */
+  locks: ReadonlySet<string>;
+  onSwap: (day: number, slot: number) => void;
+  onToggleLock: (day: number, slot: number) => void;
+  onOpenRecipe: (recipeId: string) => void;
+  initialDay?: number;
+}
+
+/** The menu, one day at a time. */
+export function MenuView({ result, recipesById, lang, locks, onSwap, onToggleLock, onOpenRecipe, initialDay = 0 }: MenuProps) {
+  const t = COPY[lang];
+  const days = [...new Set(result.meals.map((m) => m.day))];
+  const [picked, setPicked] = useState(initialDay);
+  const day = days.includes(picked) ? picked : 0;
+  const meals = result.meals.filter((m) => m.day === day);
+  return (
+    <section>
+      <h2 class="sr">{t.menu}</h2>
+      {days.length > 1 && (
+        <div class="days">
+          {days.map((d) => (
+            <button key={d} type="button" aria-pressed={d === day} onClick={() => setPicked(d)}>
+              <small>{t.day}</small>
+              {d + 1}
+            </button>
+          ))}
+        </div>
+      )}
+      {meals.map((m) => {
+        const r = recipesById.get(m.recipe_id);
+        const kept = locks.has(`${m.day}/${m.slot}`);
+        if (!r) return null;
+        return (
+          <article class="meal" key={`${m.day}-${m.slot}-${m.recipe_id}`}>
+            <button type="button" class="meal-open" onClick={() => onOpenRecipe(m.recipe_id)}>
+              <FoodArt recipe={r} />
+              <span>
+                <small>{mealLabel(m, meals, t)}</small>
+                <b>{lang === "th" ? r.name_th : r.name_en}</b>
+                <span class="meal-meta">
+                  <Icon name="clock" />
+                  {r.time_minutes.total} {t.minutesUnit}
+                  <span class="link">{t.openRecipe}</span>
+                </span>
+              </span>
+            </button>
+            <div class="meal-actions">
+              <button type="button" aria-pressed={kept} onClick={() => onToggleLock(m.day, m.slot)}>
+                <Icon name="heart" fill={kept} />
+                {kept ? t.unlockMeal : t.lockMeal}
+              </button>
+              {!kept && (
+                <button type="button" onClick={() => onSwap(m.day, m.slot)}>
+                  <Icon name="swap" />
+                  {t.reroll}
+                </button>
+              )}
+            </div>
+          </article>
+        );
+      })}
+      {result.meals.some((m) => recipesById.get(m.recipe_id)?.tested_in_kitchen === false) && <p class="note">{t.notCookedYet}</p>}
+    </section>
   );
 }

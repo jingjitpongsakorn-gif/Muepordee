@@ -1,0 +1,327 @@
+import { useEffect, useRef, useState } from "preact/hooks";
+import type { DietStyle, Recipe } from "@muepordee/schema";
+import { Icon, Pinto } from "./art.tsx";
+import { Choices, Pick, Stepper } from "./controls.tsx";
+import { COPY, type CopyText, type Lang } from "./copy.ts";
+import { stepNumber, STEPS, type Step } from "./nav.ts";
+import { buildRequest, joinPicks, MAX_DAYS, MAX_PEOPLE, splitPicks, suggestBudget, unknownAllergies, type FormValues } from "./request.ts";
+
+/** The five allergy groups the data covers. The Thai word is what the engine reads. */
+export const ALLERGY_PICKS = ["ไข่", "กลูเตน", "ถั่วเหลือง", "ปลา", "กุ้ง"] as const;
+export const DISLIKE_PICKS = ["ผักชี", "เห็ด", "มะเขือเทศ", "หอมหัวใหญ่", "พริกขี้หนู", "กุ้ง", "ปลา", "เต้าหู้", "ขิง"] as const;
+
+interface Props {
+  step: Step;
+  form: FormValues;
+  lang: Lang;
+  recipes: readonly Recipe[];
+  /** Opened from the summary to change one answer: the button goes back there. */
+  edit?: boolean;
+  canGoBack?: boolean;
+  onChange: (patch: Partial<FormValues>) => void;
+  onNext: () => void;
+  onBack: () => void;
+  onEdit: (step: Step) => void;
+  onToggleLang: () => void;
+}
+
+/** One question per page. The coloured top asks, the white sheet answers, the button moves on. */
+export function StepPage(props: Props) {
+  const { step, form, lang, recipes, edit = false, canGoBack = false, onNext, onBack, onToggleLang } = props;
+  const t = COPY[lang];
+  const [error, setError] = useState<string | null>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const problemBox = useRef<HTMLParagraphElement>(null);
+  const first = useRef(true);
+  const number = stepNumber(step);
+
+  // A new page starts at the top and is read out by screen readers.
+  useEffect(() => {
+    setError(null);
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    window.scrollTo(0, 0);
+    title.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  // The button is at the bottom of a phone screen, so bring the reason into view.
+  useEffect(() => {
+    if (error) problemBox.current?.scrollIntoView({ block: "center" });
+  }, [error]);
+
+  const next = (e: Event) => {
+    e.preventDefault();
+    const problem = stepProblem(step, form, recipes, t);
+    setError(problem);
+    if (!problem) onNext();
+  };
+
+  const noAllergy = step === "allergies" && form.allergies.trim() === "";
+  const button = step === "summary" ? t.submit : edit ? t.stepSave : noAllergy ? t.stepNoAllergy : t.stepNext;
+  const [heading, sub] = t.steps[step];
+
+  return (
+    <form class="steps" data-step={step} onSubmit={next} noValidate>
+      <header class="hero">
+        <div class="topbar">
+          {canGoBack ? (
+            <button type="button" class="round" aria-label={t.back} onClick={onBack}>
+              <Icon name="back" />
+            </button>
+          ) : (
+            <span class="brand">{t.appName}</span>
+          )}
+          <button type="button" class="lang" onClick={onToggleLang}>
+            {t.langSwitch}
+          </button>
+        </div>
+        <div class="ask">
+          <div>
+            <p class="count">
+              {number}/{STEPS.length}
+            </p>
+            <h1 ref={title} tabIndex={-1}>
+              {heading}
+            </h1>
+            <p>{sub}</p>
+          </div>
+          <Pinto tiers={number - 1} closed={step === "summary"} />
+        </div>
+      </header>
+      <div class="sheet" key={step}>
+        {error && (
+          <p ref={problemBox} class="error" role="alert">
+            {error}
+          </p>
+        )}
+        <Answer {...props} t={t} />
+      </div>
+      <footer class="dock">
+        <button class="btn big" type="submit">
+          {button}
+          <Icon name={edit && step !== "summary" ? "check" : "next"} />
+        </button>
+      </footer>
+    </form>
+  );
+}
+
+/** Why this page cannot be left yet, or null. */
+export function stepProblem(step: Step, form: FormValues, recipes: readonly Recipe[], t: CopyText): string | null {
+  const built = buildRequest(form);
+  if (!built.ok) {
+    if (step === "people" && built.errors.people) return t.errPeople;
+    if (step === "days" && built.errors.days) return t.errDays;
+    if (step === "budget" && built.errors.budget) return t.errBudget;
+  }
+  if (step === "allergies") {
+    const unknown = unknownAllergies(form.allergies, recipes);
+    if (unknown.length > 0) return `${t.unresolved} ${unknown.join(", ")}. ${t.allergiesUnknownHelp}`;
+  }
+  return null;
+}
+
+function Answer({ step, form, lang, t, onChange, onEdit }: Props & { t: CopyText }) {
+  const adults = Number(form.adults);
+  const children = Number(form.children);
+  const days = Number(form.days);
+
+  if (step === "people") {
+    return (
+      <>
+        <Stepper t={t} label={t.adults} hint={t.adultsHint} value={adults} min={1} max={MAX_PEOPLE - children} onChange={(n) => onChange({ adults: String(n) })} />
+        <Stepper t={t} label={t.children} hint={t.childrenHint} value={children} min={0} max={MAX_PEOPLE - adults} onChange={(n) => onChange({ children: String(n) })} />
+        <p class="note">{t.childrenNote}</p>
+      </>
+    );
+  }
+  if (step === "days") {
+    return (
+      <>
+        <Stepper t={t} label={t.daysLabel} value={days} min={1} max={MAX_DAYS} onChange={(n) => onChange({ days: String(n) })} />
+        <div class="picks">
+          {[3, 5, 7, 14].map((n) => (
+            <Pick key={n} on={days === n} onClick={() => onChange({ days: String(n) })}>
+              {n} {t.daysUnit}
+            </Pick>
+          ))}
+        </div>
+        <Choices
+          name="meals"
+          legend={t.meals}
+          value={form.meals}
+          onChange={(meals) => onChange({ meals })}
+          options={(["1", "2", "3"] as const).map((n) => ({ value: n as string, title: t.mealsPick[n][0], hint: t.mealsPick[n][1] }))}
+        />
+      </>
+    );
+  }
+  if (step === "budget") {
+    const budget = Number(form.budget);
+    const move = (by: number) => onChange({ budget: String(Math.max(50, (Number.isFinite(budget) ? budget : 0) + by)) });
+    const quick = [...new Set([70, 100, 150].map((perDay) => String(suggestBudget(form, perDay))))];
+    return (
+      <>
+        <div class="money">
+          <button type="button" class="round" aria-label={`${t.less} 50`} onClick={() => move(-50)}>
+            <Icon name="minus" />
+          </button>
+          <label>
+            <input inputMode="decimal" autoComplete="off" maxLength={7} value={form.budget} aria-label={t.budget} onInput={(e) => onChange({ budget: (e.target as HTMLInputElement).value })} />
+            <span>{t.baht}</span>
+          </label>
+          <button type="button" class="round" aria-label={`${t.more} 50`} onClick={() => move(50)}>
+            <Icon name="plus" />
+          </button>
+        </div>
+        <div class="picks center">
+          {quick.map((q) => (
+            <Pick key={q} on={form.budget === q} onClick={() => onChange({ budget: q })}>
+              {Number(q).toLocaleString("en-US")}
+            </Pick>
+          ))}
+        </div>
+        {budget > 0 && days > 0 && (
+          <p class="note center">
+            {t.perDayBefore} <b>{Math.round(budget / days).toLocaleString("en-US")}</b> {t.perDayAfter}
+          </p>
+        )}
+      </>
+    );
+  }
+  if (step === "kitchen") {
+    return (
+      <Choices
+        name="kit"
+        legend={t.kitTitle}
+        value={form.kit}
+        onChange={(kit) => onChange({ kit })}
+        options={[
+          { value: "dorm", title: t.kitDormTitle, hint: t.kitDormHint },
+          { value: "full", title: t.kitFullTitle, hint: t.kitFullHint },
+        ]}
+      />
+    );
+  }
+  if (step === "diet") {
+    return (
+      <>
+        <Choices<DietStyle>
+          name="diet"
+          legend={t.dietTitle}
+          value={form.diet}
+          onChange={(diet) => onChange({ diet })}
+          options={[
+            { value: "any", title: t.dietNone },
+            { value: "no_pork", title: t.dietNoPork },
+            { value: "vegetarian", title: t.dietVeg },
+          ]}
+        />
+        <PickList key="dislikes" title={t.dislikesTitle} known={DISLIKE_PICKS} names={t.dislikeNames} value={form.dislikes} label={t.dislikesOther} placeholder={t.dislikesPlaceholder} onChange={(dislikes) => onChange({ dislikes })} />
+      </>
+    );
+  }
+  if (step === "allergies") {
+    return (
+      <>
+        <PickList key="allergies" title={t.allergiesPick} known={ALLERGY_PICKS} names={t.allergyNames} value={form.allergies} label={t.allergiesOther} placeholder={t.allergiesPlaceholder} onChange={(allergies) => onChange({ allergies })} />
+        <p class="note">{t.allergiesUnknownHelp}</p>
+        <p class="note lock">{t.privacy}</p>
+        <p class="note">{t.disclaimerAllergy}</p>
+      </>
+    );
+  }
+  return <Summary form={form} lang={lang} onEdit={onEdit} />;
+}
+
+/** Buttons for the common words plus a box for anything else. Both end up in one comma separated text. */
+function PickList({ title, known, names, value, label, placeholder, onChange }: {
+  title: string;
+  known: readonly string[];
+  names: readonly string[];
+  value: string;
+  label: string;
+  placeholder: string;
+  onChange: (text: string) => void;
+}) {
+  const [start] = useState(() => splitPicks(value, known));
+  const [picked, setPicked] = useState<readonly string[]>(start.picked);
+  const [typed, setTyped] = useState(start.typed);
+  const toggle = (word: string) => {
+    const next = picked.includes(word) ? picked.filter((w) => w !== word) : [...picked, word];
+    setPicked(next);
+    onChange(joinPicks(next, typed));
+  };
+  return (
+    <fieldset class="choices">
+      <legend>{title}</legend>
+      <div class="picks">
+        {known.map((w, i) => (
+          <Pick key={w} on={picked.includes(w)} onClick={() => toggle(w)}>
+            {names[i]}
+          </Pick>
+        ))}
+      </div>
+      <label class="field">
+        <span>{label}</span>
+        <input
+          value={typed}
+          placeholder={placeholder}
+          autoComplete="off"
+          onInput={(e) => {
+            const text = (e.target as HTMLInputElement).value;
+            setTyped(text);
+            onChange(joinPicks(picked, text));
+          }}
+        />
+      </label>
+    </fieldset>
+  );
+}
+
+/** Words as people read them: a button word is shown in the current language, a typed word as typed. */
+function wordsFor(text: string, known: readonly string[], names: readonly string[]): string {
+  const s = splitPicks(text, known);
+  return [...s.picked.map((w) => names[known.indexOf(w)] ?? w), ...(s.typed ? [s.typed] : [])].join(", ");
+}
+
+/** "2 ผู้ใหญ่ 1 เด็ก": used on the summary and on the plan page. */
+export function peopleText(form: Pick<FormValues, "adults" | "children">, t: CopyText): string {
+  const kids = Number(form.children);
+  return `${t.adults} ${form.adults}${kids > 0 ? ` · ${t.children} ${kids}` : ""}`;
+}
+
+function Summary({ form, lang, onEdit }: { form: FormValues; lang: Lang; onEdit: (s: Step) => void }) {
+  const t = COPY[lang];
+  const meals = form.meals === "1" || form.meals === "3" ? form.meals : "2";
+  const diet = { any: t.dietNone, no_pork: t.dietNoPork, vegetarian: t.dietVeg }[form.diet];
+  const dislikes = wordsFor(form.dislikes, DISLIKE_PICKS, t.dislikeNames);
+  const rows: [Step, string, string][] = [
+    ["people", t.people, peopleText(form, t)],
+    ["days", t.daysLabel, `${form.days} ${t.daysUnit} · ${t.mealsPick[meals][0]}`],
+    ["budget", t.budgetShort, `${Number(form.budget).toLocaleString("en-US")} ${t.baht}`],
+    ["kitchen", t.kitTitle, form.kit === "full" ? t.kitFullTitle : t.kitDormTitle],
+    ["diet", t.dietTitle, dislikes ? `${diet} · ${t.dislikes} ${dislikes}` : diet],
+    ["allergies", t.allergyShort, wordsFor(form.allergies, ALLERGY_PICKS, t.allergyNames) || t.noneWord],
+  ];
+  return (
+    <>
+      <ul class="summary">
+        {rows.map(([step, label, value]) => (
+          <li key={step}>
+            <button type="button" onClick={() => onEdit(step)}>
+              <span>
+                <small>{label}</small>
+                <b>{value}</b>
+              </span>
+              <span class="change">{t.change}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p class="note">{t.disclaimerAllergy}</p>
+    </>
+  );
+}

@@ -118,8 +118,8 @@ const NOT_UNDERSTOOD: Pick<ChatReply, "reply_th" | "reply_en"> = {
   reply_en: 'Sorry, I did not get that. Try something short like "no pork", "lower budget by 100" or "more protein".',
 };
 const ALLERGY_REPLY: Pick<ChatReply, "reply_th" | "reply_en"> = {
-  reply_th: "เรื่องแพ้อาหาร ให้ตั้งในช่องแพ้อาหารบนเครื่องคุณ ข้อมูลนี้ไม่ส่งผ่านแชต",
-  reply_en: "Set allergies in the allergy field on your device. That information is never sent through chat.",
+  reply_th: "เรื่องแพ้อาหาร ให้ตั้งในหน้าแพ้อาหารบนเครื่องคุณ ข้อมูลนี้ไม่ส่งผ่านแชต",
+  reply_en: "Set allergies on the allergy page on your device. That information is never sent through chat.",
 };
 
 const empty = (): ChatPatch => ({});

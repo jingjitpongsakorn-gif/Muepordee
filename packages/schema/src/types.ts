@@ -80,7 +80,10 @@ export interface PlanConstraints {
 
 export interface PlanRequest {
   budget_thb: number;
+  /** Everyone who eats, adults and children together. */
   people: number;
+  /** How many of `people` are children (smaller portions). At least one person must be an adult. */
+  children?: number;
   days: number;
   /** 1 = lunch; 2 = lunch + dinner; 3 = breakfast + lunch + dinner. */
   meals_per_day: 1 | 2 | 3;

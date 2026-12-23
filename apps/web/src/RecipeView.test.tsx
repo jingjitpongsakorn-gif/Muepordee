@@ -22,8 +22,12 @@ describe("RecipeView", () => {
     expect(html).toContain("ต้มน้ำให้เดือด");
     expect(html).toContain("20 นาที");
   });
-  it("starts with the number of people from the plan", () => {
-    const html = renderToString(<RecipeView recipe={recipe} lang="th" initialPeople={3} />);
+  it("shows half portions, for a plan with one child", () => {
+    const html = renderToString(<RecipeView recipe={recipe} lang="th" initialPortions={1.5} />);
+    expect(html).toContain("60 ก."); // 40 g rice x 1.5
+  });
+  it("starts with the portions from the plan", () => {
+    const html = renderToString(<RecipeView recipe={recipe} lang="th" initialPortions={3} />);
     expect(html).toContain("120 ก."); // 40 g rice x 3
   });
   it("warns that the recipe has not been cooked yet", () => {

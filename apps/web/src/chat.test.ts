@@ -38,7 +38,7 @@ describe("readMessage", () => {
     const fetchFn = vi.fn() as unknown as typeof fetch;
     const r = await readMessage("ฉันแพ้ถั่ว", { apiUrl: "https://api.example.test", fetchFn });
     expect(r.understood).toBe(false);
-    expect(r.reply_th).toContain("ช่องแพ้อาหาร");
+    expect(r.reply_th).toContain("หน้าแพ้อาหาร");
     expect(fetchFn).not.toHaveBeenCalled();
   });
 

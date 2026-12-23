@@ -17,6 +17,7 @@ describe("formatBaht", () => {
   it("drops trailing zeros on whole baht and keeps two digits otherwise", () => {
     expect(formatBaht(45)).toBe("45");
     expect(formatBaht(45.5)).toBe("45.50");
+    expect(formatBaht(1451)).toBe("1,451");
   });
 });
 

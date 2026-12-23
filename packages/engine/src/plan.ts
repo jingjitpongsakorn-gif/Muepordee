@@ -2,6 +2,7 @@ import type { MealType, PlanRequest, PlannedMeal, PriceBook, Recipe, ShoppingLis
 import type { UnresolvedAllergen } from "./allergens.ts";
 import { applyConstraints, isVegetableOnly, type FilterReport } from "./constraints.ts";
 import { toSatang, toThb } from "./money.ts";
+import { portionsFor } from "./portions.ts";
 import { createRng, randInt } from "./rng.ts";
 import { buildShoppingList, isPriced } from "./shopping.ts";
 
@@ -38,6 +39,9 @@ const SLOT_TYPES: Record<1 | 2 | 3, MealType[]> = {
 export function validateRequest(req: PlanRequest): string | null {
   if (!Number.isFinite(req.budget_thb) || req.budget_thb <= 0) return "budget_thb must be a positive number";
   if (!Number.isInteger(req.people) || req.people < 1 || req.people > 20) return "people must be an integer from 1 to 20";
+  if (req.children !== undefined && (!Number.isInteger(req.children) || req.children < 0 || req.children >= req.people)) {
+    return "children must be a whole number smaller than people (at least one adult)";
+  }
   if (!Number.isInteger(req.days) || req.days < 1 || req.days > 14) return "days must be an integer from 1 to 14";
   if (![1, 2, 3].includes(req.meals_per_day)) return "meals_per_day must be 1, 2 or 3";
   if (!Number.isInteger(req.seed)) return "seed must be an integer";
@@ -132,6 +136,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   }
 
   const budget = toSatang(req.budget_thb);
+  const portions = portionsFor(req);
   const preferProtein = req.constraints?.prefer_protein === true;
   const rng = createRng(req.seed);
   const poolOf = (i: number): Recipe[] => {
@@ -159,7 +164,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
             packMg.push(Math.round(p.pack_grams * 1000));
             priceSat.push(toSatang(p.price_thb));
           }
-          return { k, mg: Math.round(i.grams * req.people * 1000) };
+          return { k, mg: Math.round(i.grams * portions * 1000) };
         }),
       );
     }
@@ -245,7 +250,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   const chosen = best as { state: Recipe[]; cost: number; energy: number };
   const meals: PlannedMeal[] = slots.map((s, i) => ({ ...s, recipe_id: (chosen.state[i] as Recipe).id }));
   const byId = new Map(chosen.state.map((r) => [r.id, r]));
-  const shopping = buildShoppingList(meals, byId, req.people, prices);
+  const shopping = buildShoppingList(meals, byId, portions, prices);
 
   if (toSatang(shopping.total_thb) > budget) {
     return {

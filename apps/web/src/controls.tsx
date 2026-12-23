@@ -1,0 +1,75 @@
+import type { ComponentChildren } from "preact";
+import { Icon } from "./art.tsx";
+import type { CopyText } from "./copy.ts";
+
+/** Big minus / number / plus. The buttons stop at the limits, so a wrong number cannot be picked. */
+export function Stepper({ t, label, hint, value, min, max, step = 1, onChange }: {
+  t: CopyText;
+  label: string;
+  hint?: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (n: number) => void;
+}) {
+  return (
+    <div class="stepper" role="group" aria-label={label}>
+      <div class="stepper-text">
+        <b>{label}</b>
+        {hint && <small>{hint}</small>}
+      </div>
+      <button type="button" class="round" aria-label={`${t.less} ${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>
+        <Icon name="minus" />
+      </button>
+      <output aria-live="polite">{value}</output>
+      <button type="button" class="round" aria-label={`${t.more} ${label}`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>
+        <Icon name="plus" />
+      </button>
+    </div>
+  );
+}
+
+export interface Choice<T extends string> {
+  value: T;
+  title: string;
+  hint?: string;
+}
+
+/** One answer out of a few, as big cards (real radio buttons underneath). */
+export function Choices<T extends string>({ name, legend, options, value, onChange, row = false }: {
+  name: string;
+  legend: string;
+  options: readonly Choice<T>[];
+  value: T;
+  onChange: (v: T) => void;
+  row?: boolean;
+}) {
+  return (
+    <fieldset class={row ? "choices in-row" : "choices"}>
+      <legend>{legend}</legend>
+      {options.map((o) => (
+        <label key={o.value} class="choice">
+          <input type="radio" name={name} value={o.value} checked={o.value === value} onChange={() => onChange(o.value)} />
+          <span class="choice-text">
+            <b>{o.title}</b>
+            {o.hint && <small>{o.hint}</small>}
+          </span>
+          <span class="tick">
+            <Icon name="check" />
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+/** A small on/off button. */
+export function Pick({ on, onClick, children }: { on: boolean; onClick: () => void; children: ComponentChildren }) {
+  return (
+    <button type="button" class="pick" aria-pressed={on} onClick={onClick}>
+      {on && <Icon name="check" />}
+      {children}
+    </button>
+  );
+}

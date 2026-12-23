@@ -79,7 +79,7 @@ describe("interpretMessage: allergies never go through chat", () => {
     const r = interpretMessage(message);
     expect(r.understood).toBe(false);
     expect(r.patch).toEqual({});
-    expect(r.reply_th).toContain("ช่องแพ้อาหาร");
+    expect(r.reply_th).toContain("หน้าแพ้อาหาร");
   });
 });
 

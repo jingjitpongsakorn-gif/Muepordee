@@ -40,3 +40,11 @@ Short log of choices, with the reason. Newest last.
 - **Applying a change keeps what the user kept.** Kept meals stay unless the new limits break them (then they are released and the user is told how many). If no plan can be made, nothing changes. The form on screen is synced (budget, dislikes, diet) so it never disagrees with the plan. "More protein" is not a form field: it holds until the user presses "Plan my meals" again.
 - **AI helper (`workers/api/src/ai.ts`)** uses Gemini with JSON-only output and a fixed schema. The message is sent as data, the answer must pass `parseChatPatch` (extra keys such as `allergies` fail it), and the words shown to the user are written by our code from the checked patch, not copied from the model. The model name comes from `MUEPORDEE_GEMINI_MODEL`; no model is guessed. Not yet tried against the live API (no deploy, no spend); it is covered by tests with a fake network only.
 - **Before turning the AI on:** set a daily spending cap on the key at the provider. The per-instance rate limit is not a global quota.
+
+## 2026-12-23: phone-first, one question per page
+- **Seven short pages instead of one long form:** people, days and meals, budget, kitchen, food style, allergies, summary. Each answer adds one tier to a tiffin carrier (pinto) and the summary closes the lid, so progress is visible without a progress bar.
+- **Adults and children are asked separately.** A child counts as half an adult portion (`CHILD_PORTION` in the engine) for ingredients and the suggested budget. This is a rough team estimate, not nutrition advice; the page says so and the recipe page lets people change it.
+- **Every page is a browser history entry**, so the phone's back button goes back one page.
+- **Answers are edited in a draft.** The plan on screen only changes when a new plan is made, so an old menu is never shown next to a new allergy. If the new answers give no plan, the old saved plan is deleted too.
+- **An unknown allergy word stops on the allergy page**, and the engine still refuses it as a second check.
+- **The result has three tabs** (menu one day at a time, shopping, chat). Food pictures are drawn in code from the main protein, so there are no photos to license and they work offline.

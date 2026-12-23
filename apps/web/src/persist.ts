@@ -18,19 +18,27 @@ export interface SavedState {
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 
+/** Plans saved before children were counted have one "people" number: they were all adults. */
+function upgradeForm(form: unknown): unknown {
+  if (!isObj(form) || typeof form["people"] !== "string" || form["adults"] !== undefined) return form;
+  const { people, ...rest } = form;
+  return { ...rest, adults: people, children: "0" };
+}
+
 /** Checks data read back from storage. Anything odd returns null (start fresh). */
 export function decodeState(v: unknown): SavedState | null {
   if (!isObj(v) || v["version"] !== 1) return null;
-  const { form, request, meals, locks, checked } = v;
+  const { request, meals, locks, checked } = v;
+  const form = upgradeForm(v["form"]);
   if (!isObj(form) || !isObj(request) || !Array.isArray(meals) || !isStrList(locks) || !isStrList(checked)) return null;
-  for (const k of ["budget", "people", "days", "meals", "allergies", "dislikes", "kit", "diet"]) {
+  for (const k of ["budget", "adults", "children", "days", "meals", "allergies", "dislikes", "kit", "diet"]) {
     if (typeof form[k] !== "string") return null;
   }
   const okMeals = meals.every(
     (m) => isObj(m) && Number.isInteger(m["day"]) && Number.isInteger(m["slot"]) && typeof m["recipe_id"] === "string",
   );
   if (!okMeals) return null;
-  return v as unknown as SavedState;
+  return { ...v, form } as unknown as SavedState;
 }
 
 /** Rebuilds the plan from saved meals. The engine re-checks every limit, so a bad file cannot sneak in an allergen. */
