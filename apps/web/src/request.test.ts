@@ -74,6 +74,12 @@ describe("buildRequest", () => {
     const odd = buildRequest({ ...DEFAULT_FORM, diet: "keto" as never });
     expect(odd.ok && odd.request.constraints?.diet).toBe("any");
   });
+  it("takes one to five meals a day", () => {
+    for (const n of [1, 2, 3, 4, 5]) {
+      const r = buildRequest({ ...DEFAULT_FORM, meals: String(n) });
+      expect(r.ok && r.request.meals_per_day).toBe(n);
+    }
+  });
   it("falls back to 2 meals for odd values", () => {
     const r = buildRequest({ ...DEFAULT_FORM, meals: "9" });
     expect(r.ok && r.request.meals_per_day).toBe(2);
@@ -88,9 +94,14 @@ describe("suggested budget", () => {
     const own = updateForm(family, { budget: "1234" });
     expect(updateForm(own, { days: "3" }).budget).toBe("1234");
   });
+  it("adds a little for snacks only", () => {
+    expect(updateForm(DEFAULT_FORM, { meals: "3" }).budget).toBe("700");
+    expect(updateForm(DEFAULT_FORM, { meals: "4" }).budget).toBe("750");
+    expect(updateForm(DEFAULT_FORM, { meals: "5" }).budget).toBe("850");
+  });
   it("is never zero", () => {
-    expect(suggestBudget({ adults: "1", children: "0", days: "1" }, 1)).toBe(50);
-    expect(suggestBudget({ adults: "x", children: "0", days: "1" })).toBe(700);
+    expect(suggestBudget({ adults: "1", children: "0", days: "1", meals: "2" }, 1)).toBe(50);
+    expect(suggestBudget({ adults: "x", children: "0", days: "1", meals: "2" })).toBe(700);
   });
 });
 

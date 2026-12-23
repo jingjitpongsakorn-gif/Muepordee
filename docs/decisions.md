@@ -65,3 +65,8 @@ Short log of choices, with the reason. Newest last.
 - **New page, cooking style:** a bit of everything, one pot, mostly soup, or cook once and eat for days. A style never overrides allergies, diet, tools or the budget.
 - **Big pot: at most 3 days**, only stews, curries and soups. Not seafood, salads, fried food, or rice and noodles cooked into the dish. The app says: fridge within 1 hour, boil before every meal, finish within 3 days, fresh rice every day. This is stricter than USDA FSIS, which says 2 hours (1 hour above 32 C) and 3 to 4 days: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety
 - **Swapping a big-pot meal swaps the whole pot**, except days the user kept.
+
+## 2026-12-23: up to five meals a day
+- **Asked by the user.** Four meals = breakfast, lunch, afternoon snack, dinner. Five adds a morning snack. The extra meals are light dishes from the 11 snack recipes, not more full meals.
+- **Suggested budget** goes up by a tenth per daily snack. This is a rough team estimate to edit, not a price claim.
+- **A snack between lunch and dinner does not hide a repeat:** the search still avoids the same dish at both, and the same snack twice in a row. Plans with one to three meals come out the same as before.

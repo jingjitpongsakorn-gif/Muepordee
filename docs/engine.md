@@ -16,7 +16,7 @@ Prices in the CLI are **SAMPLE** (synthetic, for tests). Real prices come later 
 ## What it does
 | Step | Where | Notes |
 |---|---|---|
-| Validate request | `plan.ts` `validateRequest` | budget, people 1-20, days 1-14, meals 1-3, constraint shapes |
+| Validate request | `plan.ts` `validateRequest` | budget, people 1-20, days 1-14, meals 1-5 (4 and 5 add one or two snacks), constraint shapes |
 | Personal limits | `constraints.ts`, `allergens.ts` | allergies (hard, fails closed), diet, dislikes, kitchen tools |
 | Tools and styles | `kitchen.ts` | what each recipe needs, one-pot / soup / big-pot lists, cooking rounds |
 | Search | `plan.ts` `generatePlan` | seeded simulated annealing, 4 restarts, incremental cost |

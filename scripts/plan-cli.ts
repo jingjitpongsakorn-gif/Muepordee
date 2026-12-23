@@ -6,7 +6,7 @@
  */
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { parseRecipes, type CookStyle, type DietStyle, type KitchenTool, type PlanConstraints, type PriceBook, type Recipe } from "@muepordee/schema";
+import { parseRecipes, type CookStyle, type DietStyle, type KitchenTool, type MealsPerDay, type PlanConstraints, type PriceBook, type Recipe } from "@muepordee/schema";
 import {
   ESTIMATE_LABEL_TH,
   explainPlan,
@@ -36,7 +36,7 @@ const { values } = parseArgs({
 });
 
 if (values.help) {
-  console.log(`ใช้: npm run plan -- --budget 700 --people 1 --days 7 [--meals 1|2|3] [--seed N]
+  console.log(`ใช้: npm run plan -- --budget 700 --people 1 --days 7 [--meals 1|2|3|4|5] [--seed N]
   [--allergy "กะปิ,egg"] [--dislike "หมู,เห็ด"] [--diet any|vegetarian|no_pork]
   [--kit dorm|full|pan,pot,rice_cooker,microwave,kettle] [--style any|one_pot|soup|batch] [--prices file.json] [--why]
 dorm = ไมโครเวฟ + หม้อหุงข้าว (ค่าเริ่มต้น), full = ทุกอย่าง, หรือเลือกเองคั่นด้วยจุลภาค
@@ -70,7 +70,7 @@ const result = generatePlan(recipes, prices, {
   budget_thb: budget,
   people,
   days: Number(values.days),
-  meals_per_day: Number(values.meals) as 1 | 2 | 3,
+  meals_per_day: Number(values.meals) as MealsPerDay,
   seed: Number(values.seed),
   constraints,
 });
@@ -98,6 +98,8 @@ const MEAL_NAMES: Record<number, string[]> = {
   1: ["กลางวัน"],
   2: ["กลางวัน", "เย็น"],
   3: ["เช้า", "กลางวัน", "เย็น"],
+  4: ["เช้า", "กลางวัน", "ของว่างบ่าย", "เย็น"],
+  5: ["เช้า", "ของว่างสาย", "กลางวัน", "ของว่างบ่าย", "เย็น"],
 };
 const mealNames = MEAL_NAMES[Number(values.meals)] ?? [];
 console.log(`งบ ${formatBaht(budget)} บาท · ${people} คน · ${values.days} วัน · ${values.meals} มื้อ/วัน · seed ${values.seed}`);

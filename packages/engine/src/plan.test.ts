@@ -32,7 +32,8 @@ describe("validateRequest", () => {
     expect(validateRequest(req({ people: 0 }))).toMatch(/people/);
     expect(validateRequest(req({ people: 1.5 }))).toMatch(/people/);
     expect(validateRequest(req({ days: 15 }))).toMatch(/days/);
-    expect(validateRequest(req({ meals_per_day: 4 as 3 }))).toMatch(/meals_per_day/);
+    for (const n of [0, 6, 2.5]) expect(validateRequest(req({ meals_per_day: n as 3 }))).toMatch(/meals_per_day/);
+    for (const n of [1, 2, 3, 4, 5] as const) expect(validateRequest(req({ meals_per_day: n }))).toBeNull();
     expect(validateRequest(req())).toBeNull();
   });
   it("generatePlan returns invalid_request instead of throwing", () => {
@@ -131,5 +132,44 @@ describe("recipe pool rules", () => {
     const res = generatePlan(recipes, prices, req({ days: 7, meals_per_day: 1, budget_thb: 9999 }));
     if (res.status !== "ok") throw new Error("expected ok");
     for (let i = 1; i < res.meals.length; i++) expect(res.meals[i]!.recipe_id).not.toBe(res.meals[i - 1]!.recipe_id);
+  });
+});
+
+describe("four and five meals a day", () => {
+  const typeOf = new Map(recipes.map((r) => [r.id, r.meal_type]));
+  it("adds snacks between the main meals, in the order they are eaten", () => {
+    const day = (n: 4 | 5) => {
+      const res = generatePlan(recipes, prices, req({ days: 7, meals_per_day: n, budget_thb: 9999 }));
+      if (res.status !== "ok") throw new Error(res.status);
+      expect(res.meals).toHaveLength(7 * n);
+      for (const m of res.meals) expect(typeOf.get(m.recipe_id)).toBe(m.meal_type);
+      return res.meals.filter((m) => m.day === 3).sort((a, b) => a.slot - b.slot).map((m) => m.meal_type);
+    };
+    expect(day(4)).toEqual(["breakfast", "main", "snack", "main"]);
+    expect(day(5)).toEqual(["breakfast", "snack", "main", "snack", "main"]);
+  });
+  it("does not serve the same dish at lunch and dinner, or the same snack twice in a row", () => {
+    for (let seed = 0; seed < 15; seed++) {
+      const res = generatePlan(recipes, prices, req({ seed, days: 7, meals_per_day: 5, budget_thb: 9999 }));
+      if (res.status !== "ok") throw new Error(res.status);
+      const snacks = res.meals.filter((m) => m.meal_type === "snack");
+      const mains = res.meals.filter((m) => m.meal_type === "main");
+      for (const list of [snacks, mains]) list.slice(1).forEach((m, i) => expect(m.recipe_id).not.toBe(list[i]?.recipe_id));
+    }
+  });
+  it("counts the snacks in the budget", () => {
+    for (let seed = 0; seed < 15; seed++) {
+      const res = generatePlan(recipes, prices, req({ seed, days: 5, meals_per_day: 5, budget_thb: 900 }));
+      if (res.status === "ok") expect(res.shopping.total_thb).toBeLessThanOrEqual(900);
+      else if (res.status === "insufficient_budget") expect(res.shortfall_thb).toBeGreaterThan(0);
+      else throw new Error(res.status);
+    }
+  });
+  it("keeps allergens out of the snacks too", () => {
+    const res = generatePlan(recipes, prices, req({ days: 14, meals_per_day: 5, budget_thb: 9999, constraints: { allergies: ["soy", "egg"] } }));
+    if (res.status !== "ok") throw new Error(res.status);
+    for (const m of res.meals.filter((x) => x.meal_type === "snack")) {
+      expect(["s_egg", "s_soy", "s_tofu", "s_tunacuc", "s_oatsoy", "s_nc_bananabread"]).not.toContain(m.recipe_id);
+    }
   });
 });

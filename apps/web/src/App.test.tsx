@@ -53,6 +53,15 @@ describe("App", () => {
 });
 
 describe("StepPage", () => {
+  it("offers one to five meals a day", () => {
+    const html = page("days");
+    for (const n of [1, 2, 3, 4, 5]) expect(html).toContain(`วันละ ${n} มื้อ`);
+    expect(page("summary", { meals: "5" })).toContain("วันละ 5 มื้อ");
+  });
+  it("counts snacks in the kitchen only when the plan has them", () => {
+    expect(cookable(KIT_PRESETS.full, RECIPES, true).total).toBe(RECIPES.length);
+    expect(page("kitchen", { meals: "5" })).toContain(`<b>${cookable(KIT_PRESETS.dorm, RECIPES, true).dishes}</b>`);
+  });
   it("lists every kitchen tool with the ones the user has ticked", () => {
     const html = page("kitchen");
     expect((html.match(/type="checkbox"/g) ?? []).length).toBe(5);
@@ -139,6 +148,24 @@ describe("plan page", () => {
     const html = menu(planned({ ...DEFAULT_FORM, meals: "3" }));
     expect(html).toContain(COPY.th.mealLunch);
     expect(html).toContain(COPY.th.mealDinner);
+  });
+  it("names all five meals of a day, and one snack is the afternoon one", () => {
+    const five = planned(updateForm(DEFAULT_FORM, { meals: "5" }));
+    expect(five.status).toBe("ok");
+    const html = menu(five);
+    expect(articles(html)).toBe(5);
+    const order = ["เช้า", "ของว่างสาย", "กลางวัน", "ของว่างบ่าย", "เย็น"].map((name) => html.indexOf(`>${name}<`));
+    expect(order.every((at, i) => at > (order[i - 1] ?? 0))).toBe(true);
+    const four = menu(planned(updateForm(DEFAULT_FORM, { meals: "4" })));
+    expect(four).toContain("ของว่างบ่าย");
+    expect(four).not.toContain("ของว่างสาย");
+  });
+  it("does not count snacks as meals that should follow the style", () => {
+    const plan = planned({ ...DEFAULT_FORM, meals: "5", budget: "3000", style: "soup" });
+    expect(styleText(plan, COPY.th)).toContain(`จาก 21 มื้อ ${COPY.th.withoutSnacks}`);
+  });
+  it("says so when the limits leave no snack", () => {
+    expect(renderToString(<PlanProblem result={{ status: "no_recipes", meal_type: "snack" }} lang="th" />)).toContain("ไม่เหลือของว่าง");
   });
   it("shows no swap button on a kept meal", () => {
     const plan = planned(DEFAULT_FORM);

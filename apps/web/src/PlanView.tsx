@@ -37,7 +37,7 @@ export function PlanProblem({ result, lang, onEdit }: { result: Exclude<PlanResu
   return (
     <section class="card" role="alert">
       <p class="error">
-        {result.status === "invalid_request" ? t.genericError : result.meal_type === "breakfast" ? t.noBreakfast : t.noRecipesAllergy}
+        {result.status === "invalid_request" ? t.genericError : { breakfast: t.noBreakfast, snack: t.noSnack, main: t.noRecipesAllergy }[result.meal_type]}
       </p>
       {fix("summary", t.fixLimits)}
     </section>
@@ -75,10 +75,13 @@ export function BudgetPanel({ result, budget, lang, onEdit }: { result: Planned;
   );
 }
 
-/** Lunch and dinner by name when a day has two main meals. */
+/** Lunch and dinner by name when a day has two main meals, and which snack it is. */
 export function mealLabel(meal: PlannedMeal, dayMeals: readonly PlannedMeal[], t: CopyText): string {
   if (meal.meal_type === "breakfast") return t.mealBreakfast;
-  if (meal.meal_type === "snack") return t.mealSnack;
+  if (meal.meal_type === "snack") {
+    // With one snack a day it is the afternoon one.
+    return dayMeals.some((m) => m.meal_type === "snack" && m.slot > meal.slot) ? t.mealSnackMorning : t.mealSnackAfternoon;
+  }
   const mains = dayMeals.filter((m) => m.meal_type === "main").sort((a, b) => a.slot - b.slot);
   if (mains.length !== 2) return t.mealMain;
   return mains[0] === meal ? t.mealLunch : t.mealDinner;
@@ -89,7 +92,8 @@ export function styleText({ style, meals }: Pick<Planned, "style" | "meals">, t:
   if (!style) return "";
   const name = t.styles[style.id][0];
   if (style.matched === 0) return `${name}: ${t.styleNone}`;
-  return `${name} ${style.matched} ${t.outOfMeals} ${meals.length} ${t.mealsUnit}`;
+  const count = meals.filter((m) => m.meal_type !== "snack").length;
+  return `${name} ${style.matched} ${t.outOfMeals} ${count} ${t.mealsUnit}${count < meals.length ? ` ${t.withoutSnacks}` : ""}`;
 }
 
 interface MenuProps {

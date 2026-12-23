@@ -1,5 +1,5 @@
 import { COOK_STYLES, KITCHEN_TOOLS, portionsFor, resolveAllergies } from "@muepordee/engine";
-import type { CookStyle, DietStyle, KitchenTool, PlanConstraints, PlanRequest, Recipe } from "@muepordee/schema";
+import type { CookStyle, DietStyle, KitchenTool, MealsPerDay, PlanConstraints, PlanRequest, Recipe } from "@muepordee/schema";
 
 export interface FormValues {
   budget: string;
@@ -36,6 +36,10 @@ export function styleOf(v: Pick<FormValues, "style" | "days">): CookStyle | "any
   const style = COOK_STYLES.find((s) => s === v.style) ?? "any";
   return style === "batch" && Number(v.days) < 2 ? "any" : style;
 }
+
+export const MEAL_COUNTS: readonly MealsPerDay[] = [1, 2, 3, 4, 5];
+
+export const mealsOf = (v: Pick<FormValues, "meals">): MealsPerDay => MEAL_COUNTS.find((n) => String(n) === v.meals) ?? 2;
 
 export const DEFAULT_FORM: FormValues = {
   budget: "700",
@@ -74,7 +78,6 @@ export function buildRequest(
   if (!(adults >= 1 && children >= 0 && adults + children <= MAX_PEOPLE)) errors.people = true;
   if (!(days >= 1 && days <= MAX_DAYS)) errors.days = true;
   if (errors.budget || errors.people || errors.days) return { ok: false, errors };
-  const meals = Number(v.meals);
   const style = styleOf(v);
   const constraints: PlanConstraints = {
     allergies: splitTerms(v.allergies),
@@ -90,23 +93,26 @@ export function buildRequest(
       people: adults + children,
       ...(children > 0 ? { children } : {}),
       days,
-      meals_per_day: meals === 1 || meals === 3 ? meals : 2,
+      meals_per_day: mealsOf(v),
       seed,
       constraints,
     },
   };
 }
 
-/** Starting budget: 100 baht per adult portion per day. A starting point to edit, not a price claim. */
-export function suggestBudget(v: Pick<FormValues, "adults" | "children" | "days">, perDay = 100): number {
+/**
+ * Starting budget: 100 baht per adult portion per day, and a tenth more for each daily snack
+ * (the fourth and fifth meal). A starting point to edit, not a price claim.
+ */
+export function suggestBudget(v: Pick<FormValues, "adults" | "children" | "days" | "meals">, perDay = 100): number {
   const adults = int(v.adults);
   const children = int(v.children);
   const days = int(v.days);
   if (!(adults >= 1) || !(children >= 0) || !(days >= 1)) return 700;
-  return Math.max(50, Math.round((portionsFor({ people: adults + children, children }) * days * perDay) / 50) * 50);
+  return Math.max(50, Math.round((portionsFor({ people: adults + children, children }) * days * perDay * (1 + Math.max(0, mealsOf(v) - 3) / 10)) / 50) * 50);
 }
 
-/** Changes the form. The budget follows people and days until the user sets their own number. */
+/** Changes the form. The budget follows people, days and meals until the user sets their own number. */
 export function updateForm(form: FormValues, patch: Partial<FormValues>): FormValues {
   const next = { ...form, ...patch };
   const untouched = form.budget === String(suggestBudget(form));

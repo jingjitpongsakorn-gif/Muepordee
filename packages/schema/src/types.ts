@@ -1,4 +1,6 @@
 export type MealType = "breakfast" | "main" | "snack";
+/** 4 and 5 are the three meals of the day plus one or two snacks. */
+export type MealsPerDay = 1 | 2 | 3 | 4 | 5;
 
 export type Appliance =
   | "stove"
@@ -99,7 +101,7 @@ export interface PlanRequest {
   children?: number;
   days: number;
   /** 1 = lunch; 2 = lunch + dinner; 3 = breakfast + lunch + dinner. */
-  meals_per_day: 1 | 2 | 3;
+  meals_per_day: MealsPerDay;
   /** Same seed and inputs give the same plan. */
   seed: number;
   constraints?: PlanConstraints;

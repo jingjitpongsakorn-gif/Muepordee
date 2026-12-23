@@ -5,7 +5,7 @@ import { Icon, Pinto, Plates, StyleArt, ToolArt } from "./art.tsx";
 import { Checks, Choices, Pick, Stepper } from "./controls.tsx";
 import { COPY, type CopyText, type Lang } from "./copy.ts";
 import { stepNumber, STEPS, type Step } from "./nav.ts";
-import { buildRequest, joinPicks, KIT_PRESETS, kitTools, MAX_DAYS, MAX_PEOPLE, splitPicks, styleOf, suggestBudget, toggleTool, unknownAllergies, type FormValues } from "./request.ts";
+import { buildRequest, joinPicks, KIT_PRESETS, kitTools, MAX_DAYS, MAX_PEOPLE, MEAL_COUNTS, mealsOf, splitPicks, styleOf, suggestBudget, toggleTool, unknownAllergies, type FormValues } from "./request.ts";
 
 /** The five allergy groups the data covers. The Thai word is what the engine reads. */
 export const ALLERGY_PICKS = ["ไข่", "กลูเตน", "ถั่วเหลือง", "ปลา", "กุ้ง"] as const;
@@ -126,10 +126,10 @@ export function stepProblem(step: Step, form: FormValues, recipes: readonly Reci
 /** Below this many main dishes the same food comes back often, so the kitchen page says so. */
 const FEW_MAINS = 7;
 
-/** How many planned dishes (breakfasts and mains) this kitchen can make. */
-export function cookable(kit: string, recipes: readonly Recipe[]): { dishes: number; mains: number; total: number } {
+/** How many dishes this kitchen can make. Snacks only count when the plan has them. */
+export function cookable(kit: string, recipes: readonly Recipe[], snacks = false): { dishes: number; mains: number; total: number } {
   const tools = kitTools(kit);
-  const planned = recipes.filter((r) => r.meal_type !== "snack");
+  const planned = recipes.filter((r) => snacks || r.meal_type !== "snack");
   const fits = planned.filter((r) => fitsTools(r, tools));
   return { dishes: fits.length, mains: fits.filter((r) => r.meal_type === "main").length, total: planned.length };
 }
@@ -165,7 +165,7 @@ function Answer({ step, form, lang, recipes, t, onChange, onEdit }: Props & { t:
           legend={t.meals}
           value={form.meals}
           onChange={(meals) => onChange({ meals })}
-          options={(["1", "2", "3"] as const).map((n) => ({ value: n as string, title: t.mealsPick[n][0], hint: t.mealsPick[n][1] }))}
+          options={MEAL_COUNTS.map((n) => ({ value: String(n), title: t.mealsPick[n][0], hint: t.mealsPick[n][1] }))}
         />
       </>
     );
@@ -204,7 +204,7 @@ function Answer({ step, form, lang, recipes, t, onChange, onEdit }: Props & { t:
     );
   }
   if (step === "kitchen") {
-    const can = cookable(form.kit, recipes);
+    const can = cookable(form.kit, recipes, mealsOf(form) > 3);
     return (
       <>
         <div class="picks">
@@ -335,13 +335,12 @@ export function peopleText(form: Pick<FormValues, "adults" | "children">, t: Cop
 
 function Summary({ form, lang, onEdit }: { form: FormValues; lang: Lang; onEdit: (s: Step) => void }) {
   const t = COPY[lang];
-  const meals = form.meals === "1" || form.meals === "3" ? form.meals : "2";
   const diet = { any: t.dietNone, no_pork: t.dietNoPork, vegetarian: t.dietVeg }[form.diet];
   const dislikes = wordsFor(form.dislikes, DISLIKE_PICKS, t.dislikeNames);
   const kit = form.kit === KIT_PRESETS.full ? t.kitFullTitle : kitTools(form.kit).map((x) => t.toolNames[x]).join(", ") || t.kitNone;
   const rows: [Step, string, string][] = [
     ["people", t.people, peopleText(form, t)],
-    ["days", t.daysLabel, `${form.days} ${t.daysUnit} · ${t.mealsPick[meals][0]}`],
+    ["days", t.daysLabel, `${form.days} ${t.daysUnit} · ${t.mealsPick[mealsOf(form)][0]}`],
     ["budget", t.budgetShort, `${Number(form.budget).toLocaleString("en-US")} ${t.baht}`],
     ["kitchen", t.kitTitle, kit],
     ["style", t.styleTitle, t.styles[styleOf(form)][0]],

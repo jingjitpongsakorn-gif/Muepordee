@@ -1,4 +1,4 @@
-import type { CookStyle, MealType, PlanRequest, PlannedMeal, PriceBook, Recipe, ShoppingList } from "@muepordee/schema";
+import type { CookStyle, MealsPerDay, MealType, PlanRequest, PlannedMeal, PriceBook, Recipe, ShoppingList } from "@muepordee/schema";
 import type { UnresolvedAllergen } from "./allergens.ts";
 import { applyConstraints, isVegetableOnly, type FilterReport } from "./constraints.ts";
 import { batchRounds, COOK_STYLES, KITCHEN_TOOLS, matchesStyle } from "./kitchen.ts";
@@ -39,10 +39,13 @@ export interface StyleReport {
   matched: number;
 }
 
-const SLOT_TYPES: Record<1 | 2 | 3, MealType[]> = {
+/** In the order they are eaten. The fourth meal is an afternoon snack, the fifth a morning one. */
+const SLOT_TYPES: Record<MealsPerDay, MealType[]> = {
   1: ["main"],
   2: ["main", "main"],
   3: ["breakfast", "main", "main"],
+  4: ["breakfast", "main", "snack", "main"],
+  5: ["breakfast", "snack", "main", "snack", "main"],
 };
 
 export function validateRequest(req: PlanRequest): string | null {
@@ -52,7 +55,7 @@ export function validateRequest(req: PlanRequest): string | null {
     return "children must be a whole number smaller than people (at least one adult)";
   }
   if (!Number.isInteger(req.days) || req.days < 1 || req.days > 14) return "days must be an integer from 1 to 14";
-  if (![1, 2, 3].includes(req.meals_per_day)) return "meals_per_day must be 1, 2 or 3";
+  if (![1, 2, 3, 4, 5].includes(req.meals_per_day)) return "meals_per_day must be a whole number from 1 to 5";
   if (!Number.isInteger(req.seed)) return "seed must be an integer";
   if (req.locked !== undefined) {
     if (!Array.isArray(req.locked) || req.locked.length > 200) return "locked must be a short list";
@@ -103,7 +106,7 @@ function validateConstraints(c: PlanRequest["constraints"]): string | null {
 }
 
 /** Meal slots for the whole plan, in day order. */
-export function planSlots(days: number, mealsPerDay: 1 | 2 | 3): { day: number; slot: number; meal_type: MealType }[] {
+export function planSlots(days: number, mealsPerDay: MealsPerDay): { day: number; slot: number; meal_type: MealType }[] {
   const types = SLOT_TYPES[mealsPerDay];
   const out: { day: number; slot: number; meal_type: MealType }[] = [];
   for (let day = 0; day < days; day++) types.forEach((meal_type, slot) => out.push({ day, slot, meal_type }));
@@ -183,6 +186,18 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
     const unit = roundUnit.get(`${rounds[s.day]}/${s.slot}`);
     if (unit && keeping.includes(recipe)) unit.pool = [recipe];
   }
+  // The neighbours of a unit, for "not the same dish twice in a row". A snack in between does not
+  // separate lunch from dinner, and a snack is compared with the snack before it.
+  const isSnack = (u: number): boolean => slots[(units[u] as { at: number[] }).at[0] as number]?.meal_type === "snack";
+  const before = units.map((_, u) => {
+    let p = u - 1;
+    while (p >= 0 && isSnack(p) !== isSnack(u)) p--;
+    return p;
+  });
+  const after = new Array<number>(units.length).fill(-1);
+  before.forEach((p, u) => {
+    if (p >= 0) after[p] = u;
+  });
   const poolOf = (u: number): Recipe[] => (units[u] as { pool: Recipe[] }).pool;
 
   const follows = (r: Recipe): boolean => style !== undefined && matchesStyle(r, style);
@@ -253,7 +268,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
     let styled = state.filter(follows).length;
     let vegOnly = state.filter(isVegetableOnly).length;
     let adjacent = 0;
-    for (let i = 1; i < state.length; i++) if ((state[i] as Recipe).id === (state[i - 1] as Recipe).id) adjacent++;
+    for (let i = 1; i < state.length; i++) if (state[before[i] as number]?.id === (state[i] as Recipe).id) adjacent++;
 
     const energy = (): number => {
       const repeats = state.length - counts.size;
@@ -262,8 +277,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
       return over * OVER_BUDGET_WEIGHT + repeats * REPEAT_WEIGHT + adjacent * ADJACENT_REPEAT_WEIGHT + proteinPenalty + Math.max(0, styleTarget - styled) * STYLE_WEIGHT;
     };
     const neighbours = (i: number, id: string): number =>
-      (i > 0 && (state[i - 1] as Recipe).id === id ? 1 : 0) +
-      (i < state.length - 1 && (state[i + 1] as Recipe).id === id ? 1 : 0);
+      (state[before[i] as number]?.id === id ? 1 : 0) + (state[after[i] as number]?.id === id ? 1 : 0);
     const swap = (i: number, to: Recipe): void => {
       const from = state[i] as Recipe;
       adjacent += neighbours(i, to.id) - neighbours(i, from.id);
