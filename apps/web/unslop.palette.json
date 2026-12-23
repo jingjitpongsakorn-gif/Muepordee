@@ -1,0 +1,22 @@
+{
+  // Colours of the MuePordee brand board: fresh market, enamel ware, baht coin.
+  "name": "MuePordee",
+  "colors": {
+    "cream": "#fff4dc",
+    "paper": "#fffbf1",
+    "ink": "#3a2418",
+    "ink-2": "#7a5b48",
+    "chili": "#d63b22",
+    "chili-d": "#b02f1a",
+    "turmeric": "#f6b93b",
+    "turmeric-l": "#fce3a4",
+    "enamel": "#1c6b78",
+    "enamel-l": "#cfe6e8",
+    "lime": "#c9e265",
+    "line": "#e9d9b8",
+    "field-border": "#907460"
+  },
+  "tolerance": { "hue": 6, "sat": 10, "light": 6 },
+  "neutralsAlwaysAllowed": true,
+  "allowOffPaletteDecoration": false
+}

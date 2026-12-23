@@ -8,7 +8,7 @@ import { RecipeView } from "./RecipeView.tsx";
 import { BudgetPanel, isPlanned, MenuView, PlanProblem } from "./PlanView.tsx";
 import { peopleText, StepPage } from "./StepPage.tsx";
 import { ShoppingChecklist } from "./ShoppingChecklist.tsx";
-import { Icon, Pinto } from "./art.tsx";
+import { Pinto, TabArt } from "./art.tsx";
 import { nextStep, parseNav, previousStep, START, type Nav, type Step, type Tab } from "./nav.ts";
 import { swapMeal } from "./swap.ts";
 import { ChatBox, type ChatLine } from "./ChatBox.tsx";
@@ -266,7 +266,6 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
         <button type="button" class="answers" onClick={() => editAnswer("summary")}>
           <span>{`${peopleText(form, t)} · ${form.days} ${t.daysUnit}`}</span>
           <b>
-            <Icon name="edit" />
             {t.editPlan}
           </b>
         </button>
@@ -318,7 +317,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
               replaceNav({ ...nav, tab });
               window.scrollTo(0, 0);
             }}>
-              <Icon name={tab} />
+              <TabArt tab={tab} />
               {label}
             </button>
           ))}

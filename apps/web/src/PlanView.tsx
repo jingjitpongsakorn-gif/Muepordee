@@ -2,7 +2,7 @@ import { useState } from "preact/hooks";
 import type { PlanResult } from "@muepordee/engine";
 import { formatBaht } from "@muepordee/engine";
 import type { PlannedMeal, Recipe } from "@muepordee/schema";
-import { FoodArt, Icon } from "./art.tsx";
+import { BowlMeter, FoodArt, Icon } from "./art.tsx";
 import { COPY, type CopyText, type Lang } from "./copy.ts";
 import type { Step } from "./nav.ts";
 
@@ -44,27 +44,25 @@ export function PlanProblem({ result, lang, onEdit }: { result: Exclude<PlanResu
   );
 }
 
-/** Spent against the budget, in one glance. */
+/** Spent against the budget, in one glance: the bowl fills up as the money is used. */
 export function BudgetPanel({ result, budget, lang, onEdit }: { result: Planned; budget: number; lang: Lang; onEdit?: (step: Step) => void }) {
   const t = COPY[lang];
   const over = result.status === "insufficient_budget";
   const total = over ? result.shopping.total_thb : result.total_thb;
-  const pct = Math.min(100, Math.max(0, Math.round((total / budget) * 100)));
+  const pct = Math.max(0, Math.round((total / budget) * 100));
   return (
     <section class="spend" data-over={over}>
+      <BowlMeter percent={pct} />
       <p class="spend-total">
         <b>{formatBaht(total)}</b> <span>{`${t.outOf} ${formatBaht(budget)} ${t.baht}`}</span>
       </p>
-      <div class="meter" role="img" aria-label={`${pct}%`}>
-        <i style={{ width: `${pct}%` }} />
-      </div>
       {over ? (
         <p role="alert" class="spend-line">
-          <b>{t.overBudget}</b> {t.short} {formatBaht(result.shortfall_thb)} {t.baht}
+          {t.short} {formatBaht(result.shortfall_thb)} {t.baht}
         </p>
       ) : (
         <p class="spend-line">
-          <b>{t.withinBudget}</b> {t.left} {formatBaht(result.budget_left_thb)} {t.baht}
+          {t.left} {formatBaht(result.budget_left_thb)} {t.baht}
         </p>
       )}
       <p class="spend-note">{t.approxPrice}</p>
@@ -130,7 +128,6 @@ export function MenuView({ result, recipesById, lang, locks, onSwap, onToggleLoc
                 <small>{mealLabel(m, meals, t)}</small>
                 <b>{lang === "th" ? r.name_th : r.name_en}</b>
                 <span class="meal-meta">
-                  <Icon name="clock" />
                   {r.time_minutes.total} {t.minutesUnit}
                   <span class="link">{t.openRecipe}</span>
                 </span>
@@ -138,7 +135,6 @@ export function MenuView({ result, recipesById, lang, locks, onSwap, onToggleLoc
             </button>
             <div class="meal-actions">
               <button type="button" aria-pressed={kept} onClick={() => onToggleLock(m.day, m.slot)}>
-                <Icon name="heart" fill={kept} />
                 {kept ? t.unlockMeal : t.lockMeal}
               </button>
               {!kept && (

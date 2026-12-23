@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { DietStyle, Recipe } from "@muepordee/schema";
-import { Icon, Pinto } from "./art.tsx";
+import { Icon, Pinto, Plates } from "./art.tsx";
 import { Choices, Pick, Stepper } from "./controls.tsx";
 import { COPY, type CopyText, type Lang } from "./copy.ts";
 import { stepNumber, STEPS, type Step } from "./nav.ts";
@@ -25,7 +25,7 @@ interface Props {
   onToggleLang: () => void;
 }
 
-/** One question per page. The coloured top asks, the white sheet answers, the button moves on. */
+/** One question per page. The coloured top asks, the part below answers, the button moves on. */
 export function StepPage(props: Props) {
   const { step, form, lang, recipes, edit = false, canGoBack = false, onNext, onBack, onToggleLang } = props;
   const t = COPY[lang];
@@ -101,7 +101,6 @@ export function StepPage(props: Props) {
       <footer class="dock">
         <button class="btn big" type="submit">
           {button}
-          <Icon name={edit && step !== "summary" ? "check" : "next"} />
         </button>
       </footer>
     </form>
@@ -133,6 +132,7 @@ function Answer({ step, form, lang, t, onChange, onEdit }: Props & { t: CopyText
       <>
         <Stepper t={t} label={t.adults} hint={t.adultsHint} value={adults} min={1} max={MAX_PEOPLE - children} onChange={(n) => onChange({ adults: String(n) })} />
         <Stepper t={t} label={t.children} hint={t.childrenHint} value={children} min={0} max={MAX_PEOPLE - adults} onChange={(n) => onChange({ children: String(n) })} />
+        <Plates adults={adults} children={children} />
         <p class="note">{t.childrenNote}</p>
       </>
     );

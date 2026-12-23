@@ -23,7 +23,7 @@ export function ShoppingChecklist({ list, checked, lang, onToggle, onCopy, copie
           {t.bought} {done}/{list.lines.length}
         </span>
       </div>
-      <ul class="card plain">
+      <ul class="plain ledger">
         {list.lines.map((l) => {
           const have = checked.has(l.item_id);
           return (

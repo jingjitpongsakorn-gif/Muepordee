@@ -48,3 +48,12 @@ Short log of choices, with the reason. Newest last.
 - **Answers are edited in a draft.** The plan on screen only changes when a new plan is made, so an old menu is never shown next to a new allergy. If the new answers give no plan, the old saved plan is deleted too.
 - **An unknown allergy word stops on the allergy page**, and the engine still refuses it as a second check.
 - **The result has three tabs** (menu one day at a time, shopping, chat). Food pictures are drawn in code from the main protein, so there are no photos to license and they work offline.
+
+## 2026-12-23: look and feel tied to the brand board
+- **Why:** the first phone version worked but looked like any template: pale rounded cards everywhere, a rounded sheet over a pastel top, a plain progress bar, an arrow in every button.
+- **One picture carries the pages:** each question has a colour, the page top uses it, and the same colour becomes the next tier of the tiffin carrier, which stands on the edge of the page top.
+- **The budget is a bowl that fills up** (from the brand board). It shows the real percentage when a plan is over budget.
+- **Boxes only for things you press** (dark outline, hard lower edge, goes down when pressed). Lists are ruled like a market bill. Corners are 4px or 12px, everything else is square.
+- **Plates on the first page** show the group: a small plate for a child, because a child counts as half a portion.
+- **Motion:** only the new tier drops in. No fade on every element and no bounce.
+- `design.test.tsx` checks the corner sizes, the palette in the food pictures and the bowl. `apps/web/unslop.*.json` declare the same choices for the design scanner.

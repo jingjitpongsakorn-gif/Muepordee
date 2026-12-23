@@ -29,14 +29,18 @@ export function RecipeView({ recipe, lang, initialPortions = 1, onBack }: Props)
             <Icon name="back" />
           </button>
         )}
-        <FoodArt recipe={recipe} />
-        <h1>{lang === "th" ? recipe.name_th : recipe.name_en}</h1>
-        <p>{`${recipe.time_minutes.total} ${t.minutesUnit}`}</p>
+        <div class="ask">
+          <div>
+            <h1>{lang === "th" ? recipe.name_th : recipe.name_en}</h1>
+            <p>{`${recipe.time_minutes.total} ${t.minutesUnit}`}</p>
+          </div>
+          <FoodArt recipe={recipe} />
+        </div>
       </header>
       <div class="sheet">
         <Stepper t={t} label={t.portions} hint={t.portionsHint} value={portions} min={0.5} max={20} step={0.5} onChange={setPortions} />
         <h2>{t.ingredientsTitle}</h2>
-        <ul class="card plain ingredients">
+        <ul class="plain ledger ingredients">
           {items.map((i) => (
             <li key={i.item_id}>
               <span>{i.name_th}</span> <b>{formatGrams(scaleGrams(i.grams, portions))}</b>

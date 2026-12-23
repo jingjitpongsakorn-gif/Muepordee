@@ -1,0 +1,11 @@
+{
+  // 0 = surfaces and lists, 4 = small parts and inputs, 12 = things you press.
+  "radius": { "policy": "scale", "scale": [0, 4, 12], "tolerance": 0 },
+  "shadow": { "policy": "neutral" },
+  "glass": { "allow": false },
+  "gradients": { "allow": false },
+  "fonts": { "display": ["Prompt"], "body": ["Sarabun"], "allowSystemStack": true },
+  "motion": { "requireReducedMotion": true, "allowBounce": false, "allowUniformReveal": false },
+  "icons": { "allowEmoji": false, "allowSparkles": false },
+  "copy": { "allowArrowsInCta": false, "allowGenericCta": false }
+}

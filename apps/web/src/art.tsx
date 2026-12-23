@@ -1,53 +1,77 @@
 import type { ComponentChildren } from "preact";
 import type { Recipe } from "@muepordee/schema";
+import type { Tab } from "./nav.ts";
 
-/* Every picture here is drawn in code for this app: no image files, so it works offline. */
+/* Every picture here is drawn in code for this app: no image files, so it works offline.
+   Only palette colours, one ink outline: enamel tableware from a market stall. */
 
 const ICONS = {
   back: "M15 5l-7 7 7 7",
-  next: "M9 5l7 7-7 7",
   plus: "M12 5v14M5 12h14",
   minus: "M5 12h14",
   check: "M5 12.5l4.5 4.5L19 7.5",
-  menu: "M5 11h14c0 5-3 8-7 8s-7-3-7-8zM9 4v3M12 3v4M15 4v3",
-  shop: "M4 9h16l-1.6 10H5.6L4 9zM8.5 9l2-5M15.5 9l-2-5",
-  chat: "M4 5h16v11h-8l-4 4v-4H4z",
-  edit: "M5 19h4L19 9l-4-4L5 15z",
   swap: "M5 9h13l-3-3M19 15H6l3 3",
-  heart: "M12 19s-7-4.4-7-9.3A3.8 3.8 0 0 1 12 7.6a3.8 3.8 0 0 1 7 2.1C19 14.6 12 19 12 19z",
-  clock: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.5l3 1.5",
 } as const;
 
-export function Icon({ name, fill = false }: { name: keyof typeof ICONS; fill?: boolean }) {
+export function Icon({ name }: { name: keyof typeof ICONS }) {
   return (
-    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill={fill ? "currentColor" : "none"} stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter">
       <path d={ICONS[name]} />
     </svg>
   );
 }
 
-const TIERS = ["var(--chili)", "var(--turmeric)", "var(--enamel)", "var(--lime)", "var(--paper)", "var(--chili)"];
+/** Pictures for the bottom bar. The class "tint" gets its colour when the tab is open. */
+export function TabArt({ tab }: { tab: Tab }) {
+  return (
+    <svg class="tab-art" viewBox="0 0 32 32" aria-hidden="true" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round">
+      {tab === "menu" && (
+        <>
+          <path d="M5 28V11Q5 3 16 3t11 8v17" fill="none" />
+          <path class="tint" d="M8 12h16v5H8z" />
+          <path d="M8 17h16v5H8z" />
+          <path class="tint" d="M8 22h16v6H8z" />
+        </>
+      )}
+      {tab === "shop" && (
+        <>
+          <path d="M9 14Q9 4 16 4t7 10" fill="none" />
+          <path class="tint" d="M3 13h26l-4 15H7z" />
+          <path d="M11 17l1 7M16 17v7M21 17l-1 7" />
+        </>
+      )}
+      {tab === "chat" && (
+        <>
+          <path class="tint" d="M3 5h26v17H15l-7 6v-6H3z" />
+          <path d="M9 11h14M9 16h9" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** One colour per question. The page top uses the same colour, so each page fills "its" tier. */
+const TIERS = ["var(--turmeric)", "var(--lime)", "var(--enamel)", "var(--enamel-l)", "var(--turmeric)", "var(--chili)"];
+const DARK = ["var(--enamel)", "var(--chili)"];
 const TIER_H = 27;
 
 /** A tiffin carrier (ปิ่นโต): one tier is added for every answered question, and the lid closes at the end. */
 export function Pinto({ tiers, closed = false }: { tiers: number; closed?: boolean }) {
   const top = 212 - TIERS.length * TIER_H;
   return (
-    <svg class="pinto" viewBox="0 0 150 226" aria-hidden="true">
-      <g fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-        <path d={`M17 214V${top - 8}Q17 12 75 12T133 ${top - 8}V214`} />
-      </g>
-      <rect x="52" y="4" width="46" height="15" rx="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" />
-      <path d="M12 216h126" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" />
+    <svg class="pinto" viewBox="0 0 150 220" aria-hidden="true">
+      <path d={`M17 216V${top - 8}Q17 12 75 12T133 ${top - 8}V216`} fill="none" stroke="var(--ink)" stroke-width="5" />
+      <rect x="52" y="4" width="46" height="15" rx="4" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" />
+      <path d="M10 216h130" stroke="var(--ink)" stroke-width="8" />
       {TIERS.map((color, i) => {
         const y = 212 - (i + 1) * TIER_H;
         if (i >= tiers) {
-          return <rect key={i} x="27" y={y + 2} width="96" height={TIER_H - 5} rx="7" fill="var(--paper)" opacity=".34" />;
+          return <rect key={i} x="28" y={y + 2} width="94" height={TIER_H - 4} rx="4" fill="var(--paper)" fill-opacity=".3" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 5" />;
         }
-        const petal = color === "var(--paper)" || color === "var(--turmeric)" || color === "var(--lime)" ? "var(--chili)" : "var(--paper)";
+        const petal = DARK.includes(color) ? "var(--paper)" : "var(--chili)";
         return (
-          <g key={i} class={i === tiers - 1 ? "tier drop" : "tier"}>
-            <rect x="25" y={y} width="100" height={TIER_H} rx="7" fill={color} stroke="var(--ink)" stroke-width="4" />
+          <g key={i} class={i === tiers - 1 && !closed ? "tier drop" : "tier"}>
+            <rect x="25" y={y} width="100" height={TIER_H} rx="4" fill={color} stroke="var(--ink)" stroke-width="4" />
             {[0, 72, 144, 216, 288].map((a) => (
               <circle key={a} cx="75" cy={y + 9} r="3" fill={petal} transform={`rotate(${a} 75 ${y + 13.5})`} />
             ))}
@@ -64,61 +88,100 @@ export function Pinto({ tiers, closed = false }: { tiers: number; closed?: boole
   );
 }
 
+/** The table for this group: one plate each, and a small one for a child, who eats about half. */
+export function Plates({ adults, children }: { adults: number; children: number }) {
+  const plate = (key: string, rim: string, kid: boolean) => (
+    <svg key={key} class={kid ? "plate kid" : "plate"} viewBox="0 0 64 64" stroke="var(--ink)">
+      <circle cx="32" cy="32" r="29" fill={rim} stroke-width={kid ? 5 : 3} />
+      <circle cx="32" cy="32" r="20" fill="var(--paper)" stroke-width={kid ? 4 : 2.5} />
+    </svg>
+  );
+  return (
+    <div class="plates" aria-hidden="true">
+      {Array.from({ length: adults }, (_, i) => plate(`a${i}`, "var(--enamel)", false))}
+      {Array.from({ length: children }, (_, i) => plate(`c${i}`, "var(--turmeric)", true))}
+    </div>
+  );
+}
+
+/** The money meter: an enamel bowl that fills up as the budget is used. Over budget it is full to the rim. */
+export function BowlMeter({ percent }: { percent: number }) {
+  const full = Math.min(100, Math.max(0, percent));
+  const level = 88 - full * 0.7;
+  return (
+    <svg class="bowl" viewBox="0 0 132 98" role="img" aria-label={`${percent}%`}>
+      <clipPath id="bowl-inside">
+        <path d="M14 16h104c0 46-20 72-52 72S14 62 14 16z" />
+      </clipPath>
+      <g clip-path="url(#bowl-inside)">
+        <path d="M0 0h132v98H0z" fill="var(--paper)" />
+        <g class="bowl-fill" style={{ transform: `translateY(${level}px)` }}>
+          <path d="M-4 0h140v100H-4z" fill="var(--turmeric)" stroke="var(--ink)" stroke-width="3" />
+        </g>
+      </g>
+      <path d="M14 16h104c0 46-20 72-52 72S14 62 14 16z" fill="none" stroke="var(--ink)" stroke-width="4" />
+      <path d="M44 93h44" stroke="var(--ink)" stroke-width="7" />
+      <rect x="4" y="7" width="124" height="13" rx="4" fill="var(--turmeric-l)" stroke="var(--ink)" stroke-width="4" />
+      <text x="66" y="60" text-anchor="middle">{percent}%</text>
+    </svg>
+  );
+}
+
 const TOPPING: Record<string, ComponentChildren> = {
   egg: (
     <>
-      <path d="M33 47c-6-7 1-16 9-14 4-7 17-6 18 2 8 1 9 11 2 14-3 7-13 6-16 2-5 3-11 1-13-4z" fill="#fff" stroke="var(--ink)" stroke-width="2.5" />
+      <path d="M33 47c-6-7 1-16 9-14 4-7 17-6 18 2 8 1 9 11 2 14-3 7-13 6-16 2-5 3-11 1-13-4z" fill="#fff" />
       <circle cx="48" cy="43" r="7" fill="var(--turmeric)" />
     </>
   ),
   chicken: (
-    <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+    <>
       <path d="M58 52l8 8" stroke-width="7" stroke-linecap="round" />
-      <path d="M59 53l6 6" stroke="#fff" stroke-width="3.5" stroke-linecap="round" />
-      <path d="M33 40c0-9 9-14 17-10 9 4 13 14 9 22-7 5-26 4-26-12z" fill="#c9782f" />
-      <path d="M39 38c1-3 4-5 7-4" fill="none" stroke="#fce3a4" stroke-linecap="round" />
-    </g>
+      <path d="M59 53l6 6" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+      <path d="M33 40c0-9 9-14 17-10 9 4 13 14 9 22-7 5-26 4-26-12z" fill="var(--turmeric)" />
+      <path d="M39 38c1-3 4-5 7-4M44 46h1M51 42h1" fill="none" stroke-linecap="round" />
+    </>
   ),
   pork: (
-    <g stroke="var(--ink)" stroke-width="2.5">
+    <>
       {[0, 11, 22].map((x) => (
         <g key={x} transform={`rotate(-14 48 45) translate(${x} 0)`}>
-          <rect x="28" y="33" width="14" height="24" rx="6" fill="#e58a76" />
-          <path d="M33 37v16" stroke="#fff4dc" stroke-linecap="round" />
+          <rect x="28" y="33" width="14" height="24" rx="4" fill="var(--chili)" />
+          <path d="M35 36v18" stroke="var(--turmeric-l)" stroke-width="3" />
         </g>
       ))}
-    </g>
+    </>
   ),
   fish_seafood: (
-    <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+    <>
       <path d="M59 45l12-8v16z" fill="var(--enamel)" />
-      <path d="M26 45c8-14 27-14 35 0-8 14-27 14-35 0z" fill="#7fbac2" />
+      <path d="M26 45c8-14 27-14 35 0-8 14-27 14-35 0z" fill="var(--enamel-l)" />
       <circle cx="35" cy="42" r="2" fill="var(--ink)" stroke="none" />
       <path d="M44 38c4 4 4 10 0 14" fill="none" stroke-linecap="round" />
-    </g>
+    </>
   ),
   tofu: (
-    <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
-      <rect x="30" y="41" width="17" height="15" rx="3" fill="#fff" />
-      <rect x="49" y="41" width="17" height="15" rx="3" fill="#fff" />
-      <rect x="39" y="28" width="17" height="15" rx="3" fill="#fce3a4" />
-    </g>
+    <>
+      <path d="M30 41h17v15H30zM49 41h17v15H49z" fill="#fff" />
+      <path d="M39 27h17v14H39z" fill="var(--turmeric-l)" />
+    </>
   ),
   vegetable: (
-    <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
-      <path d="M46 57c-16-3-19-17-13-26 11 2 18 12 13 26z" fill="#7fae3c" />
+    <>
+      <path d="M46 57c-16-3-19-17-13-26 11 2 18 12 13 26z" fill="var(--enamel)" />
       <path d="M49 57c-3-14 5-24 17-25 4 12-3 24-17 25z" fill="var(--lime)" />
-      <path d="M47 56c-2-8-5-13-9-18M50 56c2-7 6-13 10-17" fill="none" stroke-linecap="round" />
-    </g>
+      <path d="M50 56c2-7 6-13 10-17" fill="none" stroke-linecap="round" />
+    </>
   ),
 };
 
-const TILE: Record<string, string> = {
-  egg: "var(--turmeric-l)",
-  chicken: "var(--lime)",
-  pork: "var(--enamel-l)",
-  fish_seafood: "var(--turmeric-l)",
-  tofu: "var(--enamel-l)",
+/** Rim colour of the enamel plate. */
+const RIM: Record<string, string> = {
+  egg: "var(--enamel)",
+  chicken: "var(--chili)",
+  pork: "var(--lime)",
+  fish_seafood: "var(--turmeric)",
+  tofu: "var(--enamel)",
   vegetable: "var(--turmeric)",
 };
 
@@ -126,20 +189,22 @@ const TILE: Record<string, string> = {
 export function FoodArt({ recipe }: { recipe: Recipe }) {
   const kind = recipe.protein_source === "veg" ? "vegetable" : recipe.protein_source;
   const soup = /ต้ม|แกง|ซุป|โจ๊ก|ตุ๋น/.test(recipe.name_th) && !/ไข่ต้ม|ต้มสุก/.test(recipe.name_th);
+  const rim = RIM[kind] ?? "var(--enamel)";
+  const topping = TOPPING[kind] ?? TOPPING["vegetable"];
   return (
-    <svg class="food" viewBox="0 0 96 96" aria-hidden="true">
-      <rect width="96" height="96" rx="22" fill={TILE[kind] ?? "var(--turmeric-l)"} />
+    <svg class="food" viewBox="2 8 92 80" aria-hidden="true" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
       {soup ? (
         <>
-          <g transform="translate(0 -1)">{TOPPING[kind] ?? TOPPING["vegetable"]}</g>
-          <path d="M14 51h68c0 19-13 30-34 30S14 70 14 51z" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" />
-          <path d="M20 60c7 4 13-3 20 0s12 4 18 0 11-2 17 1" fill="none" stroke="var(--chili)" stroke-width="3" stroke-linecap="round" />
+          <g transform="translate(0 -1)">{topping}</g>
+          <path d="M12 54h72c0 18-13 28-36 28S12 72 12 54z" fill="var(--paper)" stroke-width="3" />
+          <path d="M8 48h80v8H8z" fill={rim} stroke-width="3" />
+          <path d="M34 84h28" stroke-width="5" />
         </>
       ) : (
         <>
-          <ellipse cx="48" cy="52" rx="39" ry="31" fill="var(--paper)" stroke="var(--ink)" stroke-width="3" />
-          <ellipse cx="48" cy="50" rx="29" ry="21" fill="none" stroke="var(--line)" stroke-width="3" />
-          <g transform="translate(0 4)">{TOPPING[kind] ?? TOPPING["vegetable"]}</g>
+          <ellipse cx="48" cy="52" rx="43" ry="33" fill={rim} stroke-width="3" />
+          <ellipse cx="48" cy="50" rx="35" ry="26" fill="var(--paper)" />
+          <g transform="translate(0 6)">{topping}</g>
         </>
       )}
     </svg>

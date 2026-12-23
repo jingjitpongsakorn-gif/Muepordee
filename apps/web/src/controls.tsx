@@ -36,30 +36,31 @@ export interface Choice<T extends string> {
   hint?: string;
 }
 
-/** One answer out of a few, as big cards (real radio buttons underneath). */
-export function Choices<T extends string>({ name, legend, options, value, onChange, row = false }: {
+/** One answer out of a few, as rows of one list (real radio buttons underneath). */
+export function Choices<T extends string>({ name, legend, options, value, onChange }: {
   name: string;
   legend: string;
   options: readonly Choice<T>[];
   value: T;
   onChange: (v: T) => void;
-  row?: boolean;
 }) {
   return (
-    <fieldset class={row ? "choices in-row" : "choices"}>
+    <fieldset class="choices">
       <legend>{legend}</legend>
-      {options.map((o) => (
-        <label key={o.value} class="choice">
-          <input type="radio" name={name} value={o.value} checked={o.value === value} onChange={() => onChange(o.value)} />
-          <span class="choice-text">
-            <b>{o.title}</b>
-            {o.hint && <small>{o.hint}</small>}
-          </span>
-          <span class="tick">
-            <Icon name="check" />
-          </span>
-        </label>
-      ))}
+      <div class="choice-list">
+        {options.map((o) => (
+          <label key={o.value} class="choice">
+            <input type="radio" name={name} value={o.value} checked={o.value === value} onChange={() => onChange(o.value)} />
+            <span class="tick">
+              <Icon name="check" />
+            </span>
+            <span class="choice-text">
+              <b>{o.title}</b>
+              {o.hint && <small>{o.hint}</small>}
+            </span>
+          </label>
+        ))}
+      </div>
     </fieldset>
   );
 }
