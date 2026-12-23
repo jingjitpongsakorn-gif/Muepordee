@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import type { Recipe } from "@muepordee/schema";
+import type { CookStyle, KitchenTool, Recipe } from "@muepordee/schema";
 import type { Tab } from "./nav.ts";
 
 /* Every picture here is drawn in code for this app: no image files, so it works offline.
@@ -50,13 +50,93 @@ export function TabArt({ tab }: { tab: Tab }) {
   );
 }
 
+/** Small drawings for the kitchen page. */
+export function ToolArt({ tool }: { tool: KitchenTool }) {
+  return (
+    <svg class="row-art" viewBox="0 0 48 40" aria-hidden="true" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      {tool === "pan" && (
+        <>
+          <path d="M31 21h14" stroke-width="6" />
+          <path d="M3 17h30l-4 12H7z" fill="var(--enamel)" />
+          <path d="M3 17q4-6 9-3 3-6 8-1 8-3 13 4z" fill="#fff" />
+          <circle cx="18" cy="15" r="3" fill="var(--turmeric)" stroke-width="2" />
+        </>
+      )}
+      {tool === "pot" && (
+        <>
+          <path d="M9 21H4M39 21h5" stroke-width="5" />
+          <path d="M9 14h30v18q0 4-4 4H13q-4 0-4-4z" fill="var(--chili)" />
+          <path d="M7 14q3-7 17-7t17 7z" fill="var(--enamel-l)" />
+          <path d="M22 5h4" stroke-width="4" />
+        </>
+      )}
+      {tool === "rice_cooker" && (
+        <>
+          <path d="M8 16h32v14q0 7-7 7H15q-7 0-7-7z" fill="#fff" />
+          <path d="M7 16Q9 5 24 5t17 11z" fill="var(--lime)" />
+          <path d="M8 21h32" />
+          <circle cx="24" cy="29" r="3" fill="var(--chili)" stroke-width="2" />
+        </>
+      )}
+      {tool === "microwave" && (
+        <>
+          <path d="M3 8h42v25H3z" fill="var(--enamel-l)" />
+          <path d="M8 13h22v15H8z" fill="var(--turmeric)" />
+          <path d="M37 14v0M37 20v0M37 27v0" stroke-width="4" />
+          <path d="M9 33v3M39 33v3" />
+        </>
+      )}
+      {tool === "kettle" && (
+        <>
+          <path d="M34 13q9 0 9 8t-8 8" fill="none" stroke-width="3" />
+          <path d="M14 17L4 13l7 14" fill="var(--turmeric)" />
+          <path d="M14 11h20l3 25H10z" fill="var(--turmeric)" />
+          <path d="M14 11q10-8 20 0z" fill="var(--paper)" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/** Small drawings for the cooking style page. */
+export function StyleArt({ style }: { style: CookStyle | "any" }) {
+  if (style === "one_pot") return <ToolArt tool="pot" />;
+  return (
+    <svg class="row-art" viewBox="0 0 48 40" aria-hidden="true" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      {style === "any" && (
+        <>
+          <circle cx="15" cy="16" r="12" fill="var(--lime)" />
+          <circle cx="15" cy="16" r="6" />
+          <circle cx="33" cy="24" r="12" fill="var(--chili)" />
+          <circle cx="33" cy="24" r="6" />
+        </>
+      )}
+      {style === "soup" && (
+        <>
+          <path d="M17 4q-4 4 0 8M27 4q-4 4 0 8" fill="none" />
+          <path d="M6 19h34c0 11-7 17-17 17S6 30 6 19z" fill="var(--enamel)" />
+          <path d="M3 16h40v5H3z" fill="var(--turmeric-l)" />
+        </>
+      )}
+      {style === "batch" && (
+        <>
+          <path d="M9 27h30v10H9z" fill="var(--chili)" />
+          <path d="M9 17h30v10H9z" fill="var(--turmeric)" />
+          <path d="M9 7h30v10H9z" fill="var(--lime)" />
+          <path d="M7 7h34M7 17h34M7 27h34" stroke-width="4" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 /** One colour per question. The page top uses the same colour, so each page fills "its" tier. */
-const TIERS = ["var(--turmeric)", "var(--lime)", "var(--enamel)", "var(--enamel-l)", "var(--turmeric)", "var(--chili)"];
+const TIERS = ["var(--turmeric)", "var(--lime)", "var(--enamel)", "var(--enamel-l)", "var(--lime)", "var(--turmeric)", "var(--chili)"];
 const DARK = ["var(--enamel)", "var(--chili)"];
-const TIER_H = 27;
+const TIER_H = 24;
 
 /** A tiffin carrier (ปิ่นโต): one tier is added for every answered question, and the lid closes at the end. */
-export function Pinto({ tiers, closed = false }: { tiers: number; closed?: boolean }) {
+export function Pinto({ tiers = TIERS.length, closed = false }: { tiers?: number; closed?: boolean }) {
   const top = 212 - TIERS.length * TIER_H;
   return (
     <svg class="pinto" viewBox="0 0 150 220" aria-hidden="true">
@@ -73,9 +153,9 @@ export function Pinto({ tiers, closed = false }: { tiers: number; closed?: boole
           <g key={i} class={i === tiers - 1 && !closed ? "tier drop" : "tier"}>
             <rect x="25" y={y} width="100" height={TIER_H} rx="4" fill={color} stroke="var(--ink)" stroke-width="4" />
             {[0, 72, 144, 216, 288].map((a) => (
-              <circle key={a} cx="75" cy={y + 9} r="3" fill={petal} transform={`rotate(${a} 75 ${y + 13.5})`} />
+              <circle key={a} cx="75" cy={y + 7.5} r="3" fill={petal} transform={`rotate(${a} 75 ${y + TIER_H / 2})`} />
             ))}
-            <circle cx="75" cy={y + 13.5} r="2" fill="var(--turmeric-l)" />
+            <circle cx="75" cy={y + TIER_H / 2} r="2" fill="var(--turmeric-l)" />
           </g>
         );
       })}

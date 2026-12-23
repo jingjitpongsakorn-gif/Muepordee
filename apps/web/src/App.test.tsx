@@ -5,9 +5,10 @@ import { App } from "./App.tsx";
 import { COPY, type Lang } from "./copy.ts";
 import { demoPriceBook, RECIPES } from "./demo-data.ts";
 import type { Step } from "./nav.ts";
-import { BudgetPanel, isPlanned, MenuView, PlanProblem, type Planned } from "./PlanView.tsx";
-import { buildRequest, DEFAULT_FORM, updateForm, type FormValues } from "./request.ts";
-import { peopleText, StepPage, stepProblem } from "./StepPage.tsx";
+import { BudgetPanel, isPlanned, MenuView, PlanProblem, styleText, type Planned } from "./PlanView.tsx";
+import { RecipeView } from "./RecipeView.tsx";
+import { buildRequest, DEFAULT_FORM, KIT_PRESETS, updateForm, type FormValues } from "./request.ts";
+import { cookable, peopleText, StepPage, stepProblem } from "./StepPage.tsx";
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
 const noop = () => {};
@@ -52,6 +53,33 @@ describe("App", () => {
 });
 
 describe("StepPage", () => {
+  it("lists every kitchen tool with the ones the user has ticked", () => {
+    const html = page("kitchen");
+    expect((html.match(/type="checkbox"/g) ?? []).length).toBe(5);
+    expect((html.match(/checked/g) ?? []).length).toBe(2);
+    for (const name of Object.values(COPY.th.toolNames)) expect(html).toContain(name);
+  });
+  it("counts the dishes this kitchen can make and warns when there are few", () => {
+    const dorm = cookable(KIT_PRESETS.dorm, RECIPES);
+    const full = cookable(KIT_PRESETS.full, RECIPES);
+    expect(full.dishes).toBe(full.total);
+    expect(dorm.dishes).toBeLessThan(full.dishes);
+    expect(page("kitchen")).toContain(`<b>${dorm.dishes}</b>`);
+    expect(page("kitchen")).not.toContain(COPY.th.kitFew);
+    expect(page("kitchen", { kit: "pan" })).toContain(COPY.th.kitNoRice);
+  });
+  it("offers the cooking styles, and the big pot only for two days or more", () => {
+    const html = page("style");
+    for (const s of ["any", "one_pot", "soup", "batch"]) expect(html).toContain(`value="${s}"`);
+    expect(page("style", { days: "1" })).not.toContain('value="batch"');
+  });
+  it("shows tools and style on the summary", () => {
+    const html = page("summary", { kit: "pan,kettle", style: "soup" });
+    expect(html).toContain("กระทะ, กาต้มน้ำ");
+    expect(html).toContain("เน้นซุป");
+    expect(page("summary", { kit: KIT_PRESETS.full })).toContain("ครัวเต็ม");
+    expect(page("summary", { kit: "" })).toContain(COPY.th.kitNone);
+  });
   it("offers a no-pork choice on the food page", () => {
     expect(page("diet")).toContain('value="no_pork"');
   });
@@ -121,6 +149,27 @@ describe("plan page", () => {
     const kept = menu(plan, new Set(["0/0"]));
     expect(swaps(kept)).toBe(swaps(open) - 1);
     expect(kept).toContain("เลิกเก็บ");
+  });
+  it("says which day the big pot is cooked and which days it is reheated", () => {
+    const plan = planned({ ...DEFAULT_FORM, budget: "2500", style: "batch" });
+    const day = (n: number) => renderToString(<MenuView result={plan} recipesById={BY_ID} lang="th" locks={new Set()} batch onSwap={noop} onToggleLock={noop} onOpenRecipe={noop} initialDay={n} />);
+    expect(day(0)).toContain("ทำหม้อใหญ่ กินถึงวัน 3");
+    expect(day(1)).toContain("อุ่นจากที่ทำไว้วัน 1");
+    expect(day(0)).toContain(COPY.th.potSafety);
+    expect(menu(planned(DEFAULT_FORM))).not.toContain(COPY.th.potSafety);
+  });
+  it("is honest when no dish fits the wanted style", () => {
+    const plan = planned({ ...DEFAULT_FORM, budget: "2500", style: "one_pot", kit: "pan" });
+    expect(styleText(plan, COPY.th)).toContain(COPY.th.styleNone);
+    expect(styleText(planned({ ...DEFAULT_FORM, budget: "2500", style: "soup" }), COPY.th)).toMatch(/^เน้นซุป \d+ จาก 14 มื้อ$/);
+  });
+  it("opens a big-pot recipe at the full amount and lists the tools", () => {
+    const html = renderToString(<RecipeView recipe={BY_ID.get("m_tofusoup")!} lang="th" initialPortions={30} potDays={3} onBack={noop} />);
+    expect(html).toContain("กินได้ 3 วัน");
+    expect(html).toContain("30");
+    expect(html).toContain(COPY.th.toolsTitle);
+    expect(html).toContain("ทำอาหาร: หม้อ หรือ หม้อหุงข้าว");
+    expect(html).toContain("หุงข้าว: หม้อหุงข้าว หรือ หม้อ");
   });
   it("shows the total against the budget with the estimate label", () => {
     const html = renderToString(<BudgetPanel result={planned(DEFAULT_FORM)} budget={700} lang="th" />);

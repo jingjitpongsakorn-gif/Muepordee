@@ -6,13 +6,13 @@
  */
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { parseRecipes, type DietStyle, type PlanConstraints, type PriceBook, type Recipe } from "@muepordee/schema";
+import { parseRecipes, type CookStyle, type DietStyle, type KitchenTool, type PlanConstraints, type PriceBook, type Recipe } from "@muepordee/schema";
 import {
-  DORM_KIT,
   ESTIMATE_LABEL_TH,
   explainPlan,
   formatBaht,
   generatePlan,
+  KITCHEN_TOOLS,
   shoppingListText,
 } from "@muepordee/engine";
 import { samplePriceBook } from "../packages/engine/src/test-fixtures.ts";
@@ -28,6 +28,7 @@ const { values } = parseArgs({
     dislike: { type: "string", default: "" },
     diet: { type: "string", default: "any" },
     kit: { type: "string", default: "dorm" },
+    style: { type: "string", default: "any" },
     prices: { type: "string" },
     why: { type: "boolean", default: false },
     help: { type: "boolean", default: false },
@@ -37,8 +38,9 @@ const { values } = parseArgs({
 if (values.help) {
   console.log(`ใช้: npm run plan -- --budget 700 --people 1 --days 7 [--meals 1|2|3] [--seed N]
   [--allergy "กะปิ,egg"] [--dislike "หมู,เห็ด"] [--diet any|vegetarian|no_pork]
-  [--kit dorm|full] [--prices file.json] [--why]
-dorm = ไมโครเวฟ + หม้อหุงข้าว (ค่าเริ่มต้น), full = ทุกสูตร`);
+  [--kit dorm|full|pan,pot,rice_cooker,microwave,kettle] [--style any|one_pot|soup|batch] [--prices file.json] [--why]
+dorm = ไมโครเวฟ + หม้อหุงข้าว (ค่าเริ่มต้น), full = ทุกอย่าง, หรือเลือกเองคั่นด้วยจุลภาค
+batch = ทำทีเดียว กินหลายวัน`);
   process.exit(0);
 }
 
@@ -51,11 +53,15 @@ const prices: PriceBook = usingSample
   ? samplePriceBook(recipes)
   : (JSON.parse(readFileSync(values.prices as string, "utf8")) as PriceBook);
 
+const KITS: Record<string, readonly KitchenTool[]> = { dorm: ["rice_cooker", "microwave"], full: KITCHEN_TOOLS };
+const kit = values.kit as string;
+
 const constraints: PlanConstraints = {
   allergies: split(values.allergy as string),
   dislikes: split(values.dislike as string),
   diet: values.diet as DietStyle,
-  ...(values.kit === "full" ? {} : { appliances: [...DORM_KIT] }),
+  tools: [...(KITS[kit] ?? (split(kit) as KitchenTool[]))],
+  ...(values.style === "any" ? {} : { cook_style: values.style as CookStyle }),
 };
 
 const budget = Number(values.budget);

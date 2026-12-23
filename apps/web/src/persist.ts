@@ -1,6 +1,6 @@
 import { generatePlan, type PlanResult } from "@muepordee/engine";
 import type { LockedMeal, PlanRequest, PriceBook, Recipe } from "@muepordee/schema";
-import type { FormValues } from "./request.ts";
+import { KIT_PRESETS, type FormValues } from "./request.ts";
 
 /**
  * What is saved on THIS device so the plan survives a reload and works offline.
@@ -18,11 +18,17 @@ export interface SavedState {
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
 
-/** Plans saved before children were counted have one "people" number: they were all adults. */
+/**
+ * Answers saved by an older version of the app, in today's shape.
+ * "people" was one number (all adults), the kitchen was "dorm" or "full", and there was no cooking style.
+ */
 function upgradeForm(form: unknown): unknown {
-  if (!isObj(form) || typeof form["people"] !== "string" || form["adults"] !== undefined) return form;
+  if (!isObj(form)) return form;
   const { people, ...rest } = form;
-  return { ...rest, adults: people, children: "0" };
+  const out: Record<string, unknown> = typeof people === "string" && form["adults"] === undefined ? { ...rest, adults: people, children: "0" } : { ...form };
+  if (out["kit"] === "dorm" || out["kit"] === "full") out["kit"] = KIT_PRESETS[out["kit"]];
+  if (out["style"] === undefined) out["style"] = "any";
+  return out;
 }
 
 /** Checks data read back from storage. Anything odd returns null (start fresh). */
@@ -31,7 +37,7 @@ export function decodeState(v: unknown): SavedState | null {
   const { request, meals, locks, checked } = v;
   const form = upgradeForm(v["form"]);
   if (!isObj(form) || !isObj(request) || !Array.isArray(meals) || !isStrList(locks) || !isStrList(checked)) return null;
-  for (const k of ["budget", "adults", "children", "days", "meals", "allergies", "dislikes", "kit", "diet"]) {
+  for (const k of ["budget", "adults", "children", "days", "meals", "allergies", "dislikes", "kit", "style", "diet"]) {
     if (typeof form[k] !== "string") return null;
   }
   const okMeals = meals.every(

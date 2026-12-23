@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
-import { formatGrams } from "@muepordee/engine";
-import type { Recipe } from "@muepordee/schema";
+import { formatGrams, toolNeeds } from "@muepordee/engine";
+import type { KitchenTool, Recipe } from "@muepordee/schema";
 import { FoodArt, Icon } from "./art.tsx";
 import { Stepper } from "./controls.tsx";
 import { COPY, type Lang } from "./copy.ts";
@@ -14,12 +14,21 @@ interface Props {
   lang: Lang;
   /** Adult-size portions. A child counts as half, so this can be 1.5. */
   initialPortions?: number;
+  /** How many days one cooking covers ("cook once, eat for days"). */
+  potDays?: number;
   onBack?: () => void;
 }
 
-export function RecipeView({ recipe, lang, initialPortions = 1, onBack }: Props) {
+export function RecipeView({ recipe, lang, initialPortions = 1, potDays = 1, onBack }: Props) {
   const t = COPY[lang];
-  const [portions, setPortions] = useState(Math.min(20, Math.max(0.5, initialPortions)));
+  const most = Math.max(20, initialPortions);
+  const names = (group: readonly KitchenTool[]) => group.map((tool) => t.toolNames[tool]).join(` ${t.or} `);
+  const needs = toolNeeds(recipe);
+  const last = needs.at(-1);
+  // The rice group comes last, after what the dish itself needs. On its own it is rice for a no-heat dish.
+  const rice = last?.join() === "rice_cooker,pot" && (needs.length > 1 || recipe.appliances.includes("no_cook")) ? last : null;
+  const dish = rice ? needs.slice(0, -1) : needs;
+  const [portions, setPortions] = useState(Math.max(0.5, initialPortions));
   const items = [...recipe.ingredients, ...recipe.serve_with];
   return (
     <article class="recipe">
@@ -38,7 +47,22 @@ export function RecipeView({ recipe, lang, initialPortions = 1, onBack }: Props)
         </div>
       </header>
       <div class="sheet">
-        <Stepper t={t} label={t.portions} hint={t.portionsHint} value={portions} min={0.5} max={20} step={0.5} onChange={setPortions} />
+        <Stepper t={t} label={t.portions} hint={t.portionsHint} value={portions} min={0.5} max={most} step={0.5} onChange={setPortions} />
+        {potDays > 1 && (
+          <p class="note lock">
+            {`${t.potSize[0]} ${potDays} ${t.potSize[1]}`} {t.potSafety}
+          </p>
+        )}
+        <h2>{t.toolsTitle}</h2>
+        <p>
+          {t.toolsDish}: {dish.map(names).join(" + ") || t.kitNone}
+          {rice && (
+            <>
+              <br />
+              {t.toolsRice}: {names(rice)}
+            </>
+          )}
+        </p>
         <h2>{t.ingredientsTitle}</h2>
         <ul class="plain ledger ingredients">
           {items.map((i) => (

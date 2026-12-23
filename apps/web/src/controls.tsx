@@ -34,6 +34,45 @@ export interface Choice<T extends string> {
   value: T;
   title: string;
   hint?: string;
+  /** Small drawing at the end of the row. */
+  art?: ComponentChildren;
+}
+
+function RowText({ title, hint, art }: Pick<Choice<string>, "title" | "hint" | "art">) {
+  return (
+    <>
+      <span class="choice-text">
+        <b>{title}</b>
+        {hint && <small>{hint}</small>}
+      </span>
+      {art}
+    </>
+  );
+}
+
+/** Any number of answers, as rows of one list (real checkboxes underneath). */
+export function Checks<T extends string>({ legend, options, values, onToggle }: {
+  legend: string;
+  options: readonly Choice<T>[];
+  values: readonly T[];
+  onToggle: (v: T) => void;
+}) {
+  return (
+    <fieldset class="choices">
+      <legend>{legend}</legend>
+      <div class="choice-list">
+        {options.map((o) => (
+          <label key={o.value} class="choice">
+            <input type="checkbox" value={o.value} checked={values.includes(o.value)} onChange={() => onToggle(o.value)} />
+            <span class="tick box">
+              <Icon name="check" />
+            </span>
+            <RowText {...o} />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 }
 
 /** One answer out of a few, as rows of one list (real radio buttons underneath). */
@@ -54,10 +93,7 @@ export function Choices<T extends string>({ name, legend, options, value, onChan
             <span class="tick">
               <Icon name="check" />
             </span>
-            <span class="choice-text">
-              <b>{o.title}</b>
-              {o.hint && <small>{o.hint}</small>}
-            </span>
+            <RowText {...o} />
           </label>
         ))}
       </div>

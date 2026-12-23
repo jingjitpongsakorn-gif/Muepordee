@@ -1,5 +1,6 @@
 import type { Appliance, DietStyle, PlanConstraints, Recipe } from "@muepordee/schema";
 import { normalizeTerm, resolveAllergies, violatesAllergies, type UnresolvedAllergen } from "./allergens.ts";
+import { fitsTools } from "./kitchen.ts";
 
 /** Default dorm kit: microwave + rice cooker. Recipes that need no heat are always allowed. */
 export const DORM_KIT: readonly Appliance[] = ["microwave", "rice_cooker"];
@@ -82,6 +83,7 @@ export function applyConstraints(recipes: readonly Recipe[], constraints?: PlanC
   const dislikes = (constraints?.dislikes ?? []).filter((d) => normalizeTerm(d) !== "");
   const diet = constraints?.diet ?? "any";
   const appliances = constraints?.appliances;
+  const tools = constraints?.tools;
   const excluded = { allergy: 0, diet: 0, dislike: 0, appliance: 0 };
   const kept: Recipe[] = [];
 
@@ -89,7 +91,7 @@ export function applyConstraints(recipes: readonly Recipe[], constraints?: PlanC
     if (violatesAllergies(r, resolution)) excluded.allergy++;
     else if (!fitsDiet(r, diet)) excluded.diet++;
     else if (dislikes.some((d) => matchesDislike(r, d))) excluded.dislike++;
-    else if (appliances && !fitsAppliances(r, appliances)) excluded.appliance++;
+    else if ((appliances && !fitsAppliances(r, appliances)) || (tools && !fitsTools(r, tools))) excluded.appliance++;
     else kept.push(r);
   }
   return { ok: true, recipes: kept, report: { total: recipes.length, kept: kept.length, excluded } };

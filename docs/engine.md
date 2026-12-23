@@ -8,6 +8,7 @@ npm ci
 npm run plan -- --budget 700 --people 1 --days 7          # dorm kit: microwave + rice cooker
 npm run plan -- --budget 1500 --people 2 --days 7 --kit full --why
 npm run plan -- --allergy "กะปิ,egg" --dislike "หมู" --diet no_pork
+npm run plan -- --kit pan,rice_cooker --style batch      # pick tools, cook once and eat for days
 npm run plan -- --help
 ```
 Prices in the CLI are **SAMPLE** (synthetic, for tests). Real prices come later from our own receipts. Use `--prices file.json` (`{ "item_id": { "pack_grams": 500, "price_thb": 40 } }`) to try another price book. Exit code: 0 ok, 1 refused (bad input or unresolved allergy), 2 budget too low.
@@ -16,7 +17,8 @@ Prices in the CLI are **SAMPLE** (synthetic, for tests). Real prices come later 
 | Step | Where | Notes |
 |---|---|---|
 | Validate request | `plan.ts` `validateRequest` | budget, people 1-20, days 1-14, meals 1-3, constraint shapes |
-| Personal limits | `constraints.ts`, `allergens.ts` | allergies (hard, fails closed), diet, dislikes, appliances |
+| Personal limits | `constraints.ts`, `allergens.ts` | allergies (hard, fails closed), diet, dislikes, kitchen tools |
+| Tools and styles | `kitchen.ts` | what each recipe needs, one-pot / soup / big-pot lists, cooking rounds |
 | Search | `plan.ts` `generatePlan` | seeded simulated annealing, 4 restarts, incremental cost |
 | Shopping list | `shopping.ts` | amounts added up, rounded UP to whole packs; the budget is checked on this list |
 | Text for LINE/notes | `shopping-text.ts` | every price says "ราคาประมาณ" |
@@ -33,10 +35,11 @@ Prices in the CLI are **SAMPLE** (synthetic, for tests). Real prices come later 
 - **Allergies**: Thai or English words map to the 5 tracked groups (egg, gluten, soy, fish, shellfish). กะปิ = shellfish. อาหารทะเล = fish + shellfish. ปลาหมึก = both (safe side). A named ingredient (e.g. มะเขือยาว) blocks that ingredient.
 - **Diet**: `vegetarian` uses the recipe's `vegetarian` flag (eggs allowed). `no_pork` drops pork protein and any pork ingredient.
 - **Dislikes**: Thai or English word, matched against recipe name, ingredient names and protein. "spicy" matches the `spicy` tag.
-- **Appliances**: a recipe is usable if it needs at least one appliance the user has, or no heat. Dorm kit = microwave + rice cooker (`DORM_KIT`). `appliances` left out = no filter.
+- **Kitchen tools** (`tools`): pan, pot, rice cooker, microwave, kettle. A recipe is usable only if everything it needs is there, including something to cook the rice it is served with. The data only says "stove", so pan or pot is read from the steps. `tools` left out = no filter. The older `appliances` limit still works for plans saved before 23 Dec.
+- **Cooking style** (`cook_style`): `one_pot` and `soup` are soft wishes (all meals / about 70%, each dish counted at most twice). `batch` cooks one big pot per round of up to 3 days. `result.style.matched` says how many meals follow it; when nothing fits, a normal plan is made and the app says so.
 
 ## Known limits (honest list)
-- Dorm kit leaves 29 of 117 recipes (14 mains, 8 breakfasts). The data says rice-cooker/kettle tags were not checked recipe by recipe, so some recipes may be missing from the kit. Fix is in the data, not the engine.
+- A dorm kitchen (rice cooker + microwave) can make 53 of the 119 breakfasts and mains (32 mains, 21 breakfasts). Pan or pot, one-pot, soup and "keeps for days" were decided by reading the recipe steps. Nobody has test-cooked them.
 - All data is "may contain"; read the label. This is not medical advice.
 - No real price book yet. SAMPLE prices only.
 - Not built yet: pantry-aware pricing, swap/lock a meal, unit conversion to pieces (eggs by the dozen).

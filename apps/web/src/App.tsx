@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { generatePlan, portionsFor, shoppingListText, type PlanResult } from "@muepordee/engine";
+import { batchDays, generatePlan, portionsFor, shoppingListText, type PlanResult } from "@muepordee/engine";
 import type { PlanRequest } from "@muepordee/schema";
 import { COPY, type Lang } from "./copy.ts";
 import { demoPriceBook, RECIPES, USING_SAMPLE_PRICES } from "./demo-data.ts";
@@ -169,7 +169,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
 
   const swap = (day: number, slot: number) => {
     if (!result || !isPlanned(result.plan)) return;
-    const out = swapMeal(RECIPES, PRICES, result.request, result.plan, day, slot);
+    const out = swapMeal(RECIPES, PRICES, result.request, result.plan, day, slot, locks);
     if (out) {
       setNotice(null);
       setResult(out);
@@ -210,7 +210,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
   if (planning) {
     return (
       <main lang={lang} class="app planning">
-        <Pinto tiers={6} closed />
+        <Pinto closed />
         <p role="status">{t.loading}</p>
       </main>
     );
@@ -240,9 +240,12 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
   const plan = result.plan;
   const recipe = nav.recipe ? BY_ID.get(nav.recipe) : undefined;
   if (recipe) {
+    // A big pot is cooked once for all its days, so the recipe opens at that size.
+    const batch = result.request.constraints?.cook_style === "batch" && isPlanned(plan);
+    const potDays = batch ? Math.max(1, ...plan.meals.filter((m) => m.recipe_id === recipe.id).map((m) => batchDays(plan.meals, m)).map((d) => d.last - d.first + 1)) : 1;
     return (
       <main lang={lang} class="app">
-        <RecipeView key={recipe.id} recipe={recipe} lang={lang} initialPortions={portionsFor(result.request)} onBack={onBack} />
+        <RecipeView key={recipe.id} recipe={recipe} lang={lang} initialPortions={portionsFor(result.request) * potDays} potDays={potDays} onBack={onBack} />
       </main>
     );
   }
@@ -279,6 +282,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
             recipesById={BY_ID}
             lang={lang}
             locks={locks}
+            batch={result.request.constraints?.cook_style === "batch"}
             onSwap={swap}
             onToggleLock={toggleLock}
             onOpenRecipe={(id) => {

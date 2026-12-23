@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RECIPES } from "./demo-data.ts";
-import { buildRequest, DEFAULT_FORM, joinPicks, splitPicks, suggestBudget, unknownAllergies, updateForm } from "./request.ts";
+import { buildRequest, DEFAULT_FORM, joinPicks, KIT_PRESETS, splitPicks, styleOf, suggestBudget, toggleTool, unknownAllergies, updateForm } from "./request.ts";
 
 describe("buildRequest", () => {
   it("builds a request from the defaults", () => {
@@ -39,11 +39,32 @@ describe("buildRequest", () => {
     const none = buildRequest(DEFAULT_FORM);
     expect(none.ok && "children" in none.request).toBe(false);
   });
-  it("uses the dorm kit by default and no appliance limit for a full kitchen", () => {
-    const dorm = buildRequest(DEFAULT_FORM);
-    expect(dorm.ok && dorm.request.constraints?.appliances).toEqual(["microwave", "rice_cooker"]);
-    const full = buildRequest({ ...DEFAULT_FORM, kit: "full" });
-    expect(full.ok && full.request.constraints?.appliances).toBeUndefined();
+  it("sends exactly the kitchen tools that are ticked", () => {
+    const tools = (kit: string) => {
+      const r = buildRequest({ ...DEFAULT_FORM, kit });
+      return r.ok && r.request.constraints?.tools;
+    };
+    expect(tools(DEFAULT_FORM.kit)).toEqual(["rice_cooker", "microwave"]);
+    expect(tools(KIT_PRESETS.full)).toEqual(["pan", "pot", "rice_cooker", "microwave", "kettle"]);
+    expect(tools("")).toEqual([]);
+    expect(tools("wok,pan")).toEqual(["pan"]);
+  });
+  it("adds and removes one tool, and reaches a preset by hand", () => {
+    const pan = toggleTool(KIT_PRESETS.dorm, "pan");
+    expect(pan).toBe("pan,rice_cooker,microwave");
+    expect(toggleTool(pan, "pan")).toBe(KIT_PRESETS.dorm);
+    expect(toggleTool(toggleTool(pan, "kettle"), "pot")).toBe(KIT_PRESETS.full);
+  });
+  it("sends the cooking style only when one is picked", () => {
+    const soup = buildRequest({ ...DEFAULT_FORM, style: "soup" });
+    expect(soup.ok && soup.request.constraints?.cook_style).toBe("soup");
+    const any = buildRequest(DEFAULT_FORM);
+    expect(any.ok && any.request.constraints).not.toHaveProperty("cook_style");
+    expect(styleOf({ style: "odd" as never, days: "7" })).toBe("any");
+  });
+  it("ignores cook once, eat for days in a plan for one day", () => {
+    expect(styleOf({ style: "batch", days: "1" })).toBe("any");
+    expect(styleOf({ style: "batch", days: "2" })).toBe("batch");
   });
   it("passes the vegetarian choice and ignores unknown diets", () => {
     const veg = buildRequest({ ...DEFAULT_FORM, diet: "vegetarian" });

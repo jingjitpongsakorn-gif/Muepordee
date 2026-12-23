@@ -1,6 +1,7 @@
-import type { MealType, PlanRequest, PlannedMeal, PriceBook, Recipe, ShoppingList } from "@muepordee/schema";
+import type { CookStyle, MealType, PlanRequest, PlannedMeal, PriceBook, Recipe, ShoppingList } from "@muepordee/schema";
 import type { UnresolvedAllergen } from "./allergens.ts";
 import { applyConstraints, isVegetableOnly, type FilterReport } from "./constraints.ts";
+import { batchRounds, COOK_STYLES, KITCHEN_TOOLS, matchesStyle } from "./kitchen.ts";
 import { toSatang, toThb } from "./money.ts";
 import { portionsFor } from "./portions.ts";
 import { createRng, randInt } from "./rng.ts";
@@ -15,6 +16,7 @@ export type PlanResult =
       budget_left_thb: number;
       /** How many recipes each personal limit removed (for "why so few choices"). */
       filter: FilterReport;
+      style?: StyleReport;
     }
   | {
       /** Budget too low. Never shown as a pass: this is the cheapest plan the search found. */
@@ -24,11 +26,18 @@ export type PlanResult =
       meals: PlannedMeal[];
       shopping: ShoppingList;
       filter: FilterReport;
+      style?: StyleReport;
     }
   | { status: "invalid_request"; reason: string }
   /** An allergy the engine cannot resolve. No plan is made: it never guesses about allergies. */
   | { status: "unresolved_allergen"; unresolved: UnresolvedAllergen[] }
   | { status: "no_recipes"; meal_type: MealType };
+
+/** Only when the user asked for a cooking style: how many of the meals follow it. */
+export interface StyleReport {
+  id: CookStyle;
+  matched: number;
+}
 
 const SLOT_TYPES: Record<1 | 2 | 3, MealType[]> = {
   1: ["main"],
@@ -86,6 +95,10 @@ function validateConstraints(c: PlanRequest["constraints"]): string | null {
       return "appliances must be a list of known appliances";
     }
   }
+  if (c.tools !== undefined && (!Array.isArray(c.tools) || c.tools.some((x) => !KITCHEN_TOOLS.includes(x)))) {
+    return "tools must be a list of known kitchen tools";
+  }
+  if (c.cook_style !== undefined && !COOK_STYLES.includes(c.cook_style)) return "cook_style must be one_pot, soup or batch";
   return null;
 }
 
@@ -101,6 +114,11 @@ const OVER_BUDGET_WEIGHT = 100; // per baht over budget
 const REPEAT_WEIGHT = 5; // per repeated recipe in the plan
 const ADJACENT_REPEAT_WEIGHT = 15; // same recipe in consecutive slots of the same type
 const VEGETABLE_ONLY_WEIGHT = 25; // per vegetable-only meal, only when the user asked for more protein
+const STYLE_WEIGHT = 25; // per meal short of the wanted cooking style
+/** How much of the plan should follow a style. "Soup" means mostly soup, not only soup. */
+const STYLE_SHARE = { one_pot: 1, soup: 0.7 } as const;
+/** A few matching dishes must not fill a whole week: each one counts at most this often. */
+const STYLE_REPEATS = 2;
 
 /**
  * Plan search: seeded simulated annealing over one recipe per slot.
@@ -139,10 +157,42 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   const portions = portionsFor(req);
   const preferProtein = req.constraints?.prefer_protein === true;
   const rng = createRng(req.seed);
-  const poolOf = (i: number): Recipe[] => {
+
+  // One unit = one cooking. Normally that is one meal; a big pot covers the same meal on several days.
+  const style = req.constraints?.cook_style;
+  const units: { at: number[]; pool: Recipe[] }[] = [];
+  const keeping = style === "batch" ? (pools.get("main") as Recipe[]).filter((r) => matchesStyle(r, "batch")) : [];
+  const rounds = batchRounds(req.days);
+  const roundUnit = new Map<string, { at: number[]; pool: Recipe[] }>();
+  slots.forEach((s, i) => {
     const locked = lockedAt.get(i);
-    return locked ? [locked] : (pools.get((slots[i] as { meal_type: MealType }).meal_type) as Recipe[]);
-  };
+    const batch = !locked && keeping.length > 0 && s.meal_type === "main";
+    const key = `${rounds[s.day]}/${s.slot}`;
+    const open = batch ? roundUnit.get(key) : undefined;
+    if (open) {
+      open.at.push(i);
+      return;
+    }
+    const unit = { at: [i], pool: locked ? [locked] : batch ? keeping : (pools.get(s.meal_type) as Recipe[]) };
+    units.push(unit);
+    if (batch) roundUnit.set(key, unit);
+  });
+  // A kept meal decides what the rest of its big pot is.
+  for (const [i, recipe] of lockedAt) {
+    const s = slots[i] as { day: number; slot: number };
+    const unit = roundUnit.get(`${rounds[s.day]}/${s.slot}`);
+    if (unit && keeping.includes(recipe)) unit.pool = [recipe];
+  }
+  const poolOf = (u: number): Recipe[] => (units[u] as { pool: Recipe[] }).pool;
+
+  const follows = (r: Recipe): boolean => style !== undefined && matchesStyle(r, style);
+  let styleTarget = 0;
+  if (style === "one_pot" || style === "soup") {
+    for (const [type, pool] of pools) {
+      const wanted = Math.ceil(slots.filter((s) => s.meal_type === type).length * STYLE_SHARE[style]);
+      styleTarget += Math.min(wanted, STYLE_REPEATS * pool.filter(follows).length);
+    }
+  }
 
   // Incremental cost model. Grams are integer milligrams, so adding and removing never drifts.
   // A swap touches only the items of two recipes, not the whole plan.
@@ -172,7 +222,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   const mgNeeded = new Array<number>(itemIndex.size).fill(0);
   const itemCost = new Array<number>(itemIndex.size).fill(0);
   let cost = 0;
-  const addRecipe = (r: Recipe, sign: 1 | -1): void => {
+  const addRecipe = (r: Recipe, sign: number): void => {
     for (const { k, mg } of compact.get(r.id) as { k: number; mg: number }[]) {
       mgNeeded[k] = (mgNeeded[k] as number) + sign * mg;
       const next = Math.ceil((mgNeeded[k] as number) / (packMg[k] as number)) * (priceSat[k] as number);
@@ -182,23 +232,25 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   };
 
   const RESTARTS = 4;
-  const ITERATIONS = 2500 + 250 * slots.length;
+  const ITERATIONS = 2500 + 250 * units.length;
   let best: { state: Recipe[]; cost: number; energy: number } | null = null;
 
   for (let restart = 0; restart < RESTARTS; restart++) {
     mgNeeded.fill(0);
     itemCost.fill(0);
     cost = 0;
-    const state = slots.map((_, i) => {
+    const state = units.map((_, i) => {
       const pool = poolOf(i);
       return pool[randInt(rng, pool.length)] as Recipe;
     });
     // counts of each recipe and of equal neighbours, kept up to date on every swap
     const counts = new Map<string, number>();
-    for (const r of state) {
-      addRecipe(r, 1);
+    const times = (i: number): number => (units[i] as { at: number[] }).at.length;
+    state.forEach((r, i) => {
+      addRecipe(r, times(i));
       counts.set(r.id, (counts.get(r.id) ?? 0) + 1);
-    }
+    });
+    let styled = state.filter(follows).length;
     let vegOnly = state.filter(isVegetableOnly).length;
     let adjacent = 0;
     for (let i = 1; i < state.length; i++) if ((state[i] as Recipe).id === (state[i - 1] as Recipe).id) adjacent++;
@@ -207,7 +259,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
       const repeats = state.length - counts.size;
       const over = Math.max(0, cost - budget) / 100;
       const proteinPenalty = preferProtein ? vegOnly * VEGETABLE_ONLY_WEIGHT : 0;
-      return over * OVER_BUDGET_WEIGHT + repeats * REPEAT_WEIGHT + adjacent * ADJACENT_REPEAT_WEIGHT + proteinPenalty;
+      return over * OVER_BUDGET_WEIGHT + repeats * REPEAT_WEIGHT + adjacent * ADJACENT_REPEAT_WEIGHT + proteinPenalty + Math.max(0, styleTarget - styled) * STYLE_WEIGHT;
     };
     const neighbours = (i: number, id: string): number =>
       (i > 0 && (state[i - 1] as Recipe).id === id ? 1 : 0) +
@@ -216,8 +268,9 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
       const from = state[i] as Recipe;
       adjacent += neighbours(i, to.id) - neighbours(i, from.id);
       vegOnly += (isVegetableOnly(to) ? 1 : 0) - (isVegetableOnly(from) ? 1 : 0);
-      addRecipe(from, -1);
-      addRecipe(to, 1);
+      styled += (follows(to) ? 1 : 0) - (follows(from) ? 1 : 0);
+      addRecipe(from, -times(i));
+      addRecipe(to, times(i));
       const left = (counts.get(from.id) as number) - 1;
       if (left === 0) counts.delete(from.id);
       else counts.set(from.id, left);
@@ -230,7 +283,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
 
     for (let it = 0; it < ITERATIONS; it++) {
       const temp = 20 * (1 - it / ITERATIONS) + 0.05;
-      const i = randInt(rng, slots.length);
+      const i = randInt(rng, units.length);
       const pool = poolOf(i);
       const candidate = pool[randInt(rng, pool.length)] as Recipe;
       const previous = state[i] as Recipe;
@@ -248,9 +301,13 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   }
 
   const chosen = best as { state: Recipe[]; cost: number; energy: number };
-  const meals: PlannedMeal[] = slots.map((s, i) => ({ ...s, recipe_id: (chosen.state[i] as Recipe).id }));
+  const recipeAt: string[] = [];
+  units.forEach((u, i) => u.at.forEach((slot) => (recipeAt[slot] = (chosen.state[i] as Recipe).id)));
+  const meals: PlannedMeal[] = slots.map((s, i) => ({ ...s, recipe_id: recipeAt[i] as string }));
   const byId = new Map(chosen.state.map((r) => [r.id, r]));
   const shopping = buildShoppingList(meals, byId, portions, prices);
+
+  const report: { style?: StyleReport } = style ? { style: { id: style, matched: meals.filter((m) => matchesStyle({ id: m.recipe_id }, style)).length } } : {};
 
   if (toSatang(shopping.total_thb) > budget) {
     return {
@@ -260,6 +317,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
       meals,
       shopping,
       filter: filtered.report,
+      ...report,
     };
   }
   return {
@@ -269,5 +327,6 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
     total_thb: shopping.total_thb,
     budget_left_thb: toThb(budget - toSatang(shopping.total_thb)),
     filter: filtered.report,
+    ...report,
   };
 }

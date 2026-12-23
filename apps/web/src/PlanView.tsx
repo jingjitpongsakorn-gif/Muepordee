@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import type { PlanResult } from "@muepordee/engine";
-import { formatBaht } from "@muepordee/engine";
+import { batchDays, formatBaht } from "@muepordee/engine";
 import type { PlannedMeal, Recipe } from "@muepordee/schema";
 import { BowlMeter, FoodArt, Icon } from "./art.tsx";
 import { COPY, type CopyText, type Lang } from "./copy.ts";
@@ -84,12 +84,22 @@ export function mealLabel(meal: PlannedMeal, dayMeals: readonly PlannedMeal[], t
   return mains[0] === meal ? t.mealLunch : t.mealDinner;
 }
 
+/** What came out of the wanted cooking style, also when the limits left nothing for it. */
+export function styleText({ style, meals }: Pick<Planned, "style" | "meals">, t: CopyText): string {
+  if (!style) return "";
+  const name = t.styles[style.id][0];
+  if (style.matched === 0) return `${name}: ${t.styleNone}`;
+  return `${name} ${style.matched} ${t.outOfMeals} ${meals.length} ${t.mealsUnit}`;
+}
+
 interface MenuProps {
   result: Planned;
   recipesById: ReadonlyMap<string, Recipe>;
   lang: Lang;
   /** Keys "day/slot" of kept meals. */
   locks: ReadonlySet<string>;
+  /** One big pot covers several days. */
+  batch?: boolean;
   onSwap: (day: number, slot: number) => void;
   onToggleLock: (day: number, slot: number) => void;
   onOpenRecipe: (recipeId: string) => void;
@@ -97,12 +107,17 @@ interface MenuProps {
 }
 
 /** The menu, one day at a time. */
-export function MenuView({ result, recipesById, lang, locks, onSwap, onToggleLock, onOpenRecipe, initialDay = 0 }: MenuProps) {
+export function MenuView({ result, recipesById, lang, locks, batch = false, onSwap, onToggleLock, onOpenRecipe, initialDay = 0 }: MenuProps) {
   const t = COPY[lang];
   const days = [...new Set(result.meals.map((m) => m.day))];
   const [picked, setPicked] = useState(initialDay);
   const day = days.includes(picked) ? picked : 0;
   const meals = result.meals.filter((m) => m.day === day);
+  const potText = (m: PlannedMeal): string | null => {
+    const { first, last } = batchDays(result.meals, m);
+    if (!batch || first === last) return null;
+    return m.day === first ? `${t.potCook} ${last + 1}` : `${t.potReheat} ${first + 1}`;
+  };
   return (
     <section>
       <h2 class="sr">{t.menu}</h2>
@@ -116,8 +131,10 @@ export function MenuView({ result, recipesById, lang, locks, onSwap, onToggleLoc
           ))}
         </div>
       )}
+      {result.style && <p class="style-note">{styleText(result, t)}</p>}
       {meals.map((m) => {
         const r = recipesById.get(m.recipe_id);
+        const pot = potText(m);
         const kept = locks.has(`${m.day}/${m.slot}`);
         if (!r) return null;
         return (
@@ -133,6 +150,7 @@ export function MenuView({ result, recipesById, lang, locks, onSwap, onToggleLoc
                 </span>
               </span>
             </button>
+            {pot && <p class="pot-note">{pot}</p>}
             <div class="meal-actions">
               <button type="button" aria-pressed={kept} onClick={() => onToggleLock(m.day, m.slot)}>
                 {kept ? t.unlockMeal : t.lockMeal}
@@ -147,6 +165,7 @@ export function MenuView({ result, recipesById, lang, locks, onSwap, onToggleLoc
           </article>
         );
       })}
+      {batch && result.meals.some((m) => potText(m)) && <p class="note">{t.potSafety}</p>}
       {result.meals.some((m) => recipesById.get(m.recipe_id)?.tested_in_kitchen === false) && <p class="note">{t.notCookedYet}</p>}
     </section>
   );

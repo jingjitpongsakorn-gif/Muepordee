@@ -63,7 +63,7 @@ export function explainPlan(
     limitsTh.push(constraints.diet === "vegetarian" ? "เป็นมังสวิรัติ" : "ไม่มีหมู");
     limitsEn.push(constraints.diet === "vegetarian" ? "vegetarian" : "no pork");
   }
-  if (constraints?.appliances) {
+  if (constraints?.appliances || constraints?.tools) {
     limitsTh.push("ทำได้ด้วยเครื่องครัวที่มี");
     limitsEn.push("cookable with your kit");
   }

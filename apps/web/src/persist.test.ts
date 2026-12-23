@@ -50,6 +50,12 @@ describe("plans saved by the first version", () => {
     expect(old?.form).toMatchObject({ adults: "3", children: "0", allergies: "ไข่" });
     expect(old?.form).not.toHaveProperty("people");
   });
+  it("turns the old dorm and full kitchens into tools and adds the style", () => {
+    const { style: _s, ...rest } = state.form;
+    void _s;
+    expect(decodeState({ ...state, form: { ...rest, kit: "dorm" } })?.form).toMatchObject({ kit: "rice_cooker,microwave", style: "any" });
+    expect(decodeState({ ...state, form: { ...rest, kit: "full" } })?.form.kit).toBe("pan,pot,rice_cooker,microwave,kettle");
+  });
 });
 
 describe("IndexedDB store", () => {

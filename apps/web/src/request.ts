@@ -1,5 +1,5 @@
-import { DORM_KIT, portionsFor, resolveAllergies } from "@muepordee/engine";
-import type { DietStyle, PlanConstraints, PlanRequest, Recipe } from "@muepordee/schema";
+import { COOK_STYLES, KITCHEN_TOOLS, portionsFor, resolveAllergies } from "@muepordee/engine";
+import type { CookStyle, DietStyle, KitchenTool, PlanConstraints, PlanRequest, Recipe } from "@muepordee/schema";
 
 export interface FormValues {
   budget: string;
@@ -9,11 +9,33 @@ export interface FormValues {
   meals: string;
   allergies: string;
   dislikes: string;
-  kit: "dorm" | "full";
+  /** Kitchen tools the user has, comma separated. Empty means nothing that heats. */
+  kit: string;
+  style: CookStyle | "any";
   diet: DietStyle;
 }
 
 export type FormErrors = Partial<Record<"budget" | "people" | "days", true>>;
+
+/** Quick answers on the kitchen page. */
+export const KIT_PRESETS = {
+  dorm: "rice_cooker,microwave",
+  full: KITCHEN_TOOLS.join(","),
+} as const;
+
+export const kitTools = (kit: string): KitchenTool[] => KITCHEN_TOOLS.filter((x) => kit.split(",").includes(x));
+
+/** Adds or removes one tool. The order is always the same, so two equal kitchens are equal text. */
+export function toggleTool(kit: string, tool: KitchenTool): string {
+  const has = kitTools(kit);
+  return KITCHEN_TOOLS.filter((x) => (x === tool ? !has.includes(x) : has.includes(x))).join(",");
+}
+
+/** The cooking style that counts. A big pot for several days means nothing in a plan for one day. */
+export function styleOf(v: Pick<FormValues, "style" | "days">): CookStyle | "any" {
+  const style = COOK_STYLES.find((s) => s === v.style) ?? "any";
+  return style === "batch" && Number(v.days) < 2 ? "any" : style;
+}
 
 export const DEFAULT_FORM: FormValues = {
   budget: "700",
@@ -23,7 +45,8 @@ export const DEFAULT_FORM: FormValues = {
   meals: "2",
   allergies: "",
   dislikes: "",
-  kit: "dorm",
+  kit: KIT_PRESETS.dorm,
+  style: "any",
   diet: "any",
 };
 
@@ -52,11 +75,13 @@ export function buildRequest(
   if (!(days >= 1 && days <= MAX_DAYS)) errors.days = true;
   if (errors.budget || errors.people || errors.days) return { ok: false, errors };
   const meals = Number(v.meals);
+  const style = styleOf(v);
   const constraints: PlanConstraints = {
     allergies: splitTerms(v.allergies),
     dislikes: splitTerms(v.dislikes),
     diet: v.diet === "vegetarian" || v.diet === "no_pork" ? v.diet : "any",
-    ...(v.kit === "full" ? {} : { appliances: [...DORM_KIT] }),
+    tools: kitTools(v.kit),
+    ...(style === "any" ? {} : { cook_style: style }),
   };
   return {
     ok: true,

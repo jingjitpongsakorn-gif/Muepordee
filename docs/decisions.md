@@ -57,3 +57,11 @@ Short log of choices, with the reason. Newest last.
 - **Plates on the first page** show the group: a small plate for a child, because a child counts as half a portion.
 - **Motion:** only the new tier drops in. No fade on every element and no bounce.
 - `design.test.tsx` checks the corner sizes, the palette in the food pictures and the bowl. `apps/web/unslop.*.json` declare the same choices for the design scanner.
+
+## 2026-12-23: kitchen tools one by one, and a cooking style
+- **The user asked for more detail than "dorm" or "full kitchen".** The page now has five tools to tick (pan, pot, rice cooker, microwave, kettle), two quick presets, and a live count of the dishes that kitchen can make.
+- **Pan and pot are separate** because the recipe data only says "stove". `kitchen.ts` reads it from the steps, with a short list of exceptions. Rice served with a dish needs a rice cooker or a pot.
+- **Oven and air fryer are not offered:** no recipe needs them today, so ticking them would change nothing.
+- **New page, cooking style:** a bit of everything, one pot, mostly soup, or cook once and eat for days. A style never overrides allergies, diet, tools or the budget.
+- **Big pot: at most 3 days**, only stews, curries and soups. Not seafood, salads, fried food, or rice and noodles cooked into the dish. The app says: fridge within 1 hour, boil before every meal, finish within 3 days, fresh rice every day. This is stricter than USDA FSIS, which says 2 hours (1 hour above 32 C) and 3 to 4 days: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety
+- **Swapping a big-pot meal swaps the whole pot**, except days the user kept.
