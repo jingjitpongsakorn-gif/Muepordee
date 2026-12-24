@@ -18,6 +18,13 @@ import { buildRequest, DEFAULT_FORM, updateForm, type FormValues } from "./reque
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
 const PRICES = demoPriceBook(RECIPES);
 
+/** The set with the key added, or taken out when it was there. Used on the latest set, so two quick taps both count. */
+const toggled = (set: ReadonlySet<string>, key: string): ReadonlySet<string> => {
+  const next = new Set(set);
+  if (!next.delete(key)) next.add(key);
+  return next;
+};
+
 export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; chatApiUrl?: string | undefined }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [form, setForm] = useState<FormValues>(DEFAULT_FORM);
@@ -145,9 +152,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
   };
 
   const toggleCheck = (id: string) => {
-    const next = new Set(checked);
-    if (!next.delete(id)) next.add(id);
-    setChecked(next);
+    setChecked((now) => toggled(now, id));
     setCopied(false);
   };
 
@@ -161,10 +166,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
   };
 
   const toggleLock = (day: number, slot: number) => {
-    const next = new Set(locks);
-    const key = `${day}/${slot}`;
-    if (!next.delete(key)) next.add(key);
-    setLocks(next);
+    setLocks((now) => toggled(now, `${day}/${slot}`));
   };
 
   const swap = (day: number, slot: number) => {
