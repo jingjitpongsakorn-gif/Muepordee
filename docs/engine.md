@@ -42,4 +42,4 @@ Prices in the CLI are **SAMPLE** (synthetic, for tests). Real prices come later 
 - A dorm kitchen (rice cooker + microwave) can make 53 of the 119 breakfasts and mains (32 mains, 21 breakfasts). Pan or pot, one-pot, soup and "keeps for days" were decided by reading the recipe steps. Nobody has test-cooked them.
 - All data is "may contain"; read the label. This is not medical advice.
 - No real price book yet. SAMPLE prices only.
-- Not built yet: pantry-aware pricing, swap/lock a meal, unit conversion to pieces (eggs by the dozen).
+- Not built yet: pantry-aware pricing, unit conversion to pieces (eggs by the dozen).
