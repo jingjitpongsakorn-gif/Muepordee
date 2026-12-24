@@ -70,3 +70,10 @@ Short log of choices, with the reason. Newest last.
 - **Asked by the user.** Four meals = breakfast, lunch, afternoon snack, dinner. Five adds a morning snack. The extra meals are light dishes from the 11 snack recipes, not more full meals.
 - **Suggested budget** goes up by a tenth per daily snack. This is a rough team estimate to edit, not a price claim.
 - **A snack between lunch and dinner does not hide a repeat:** the search still avoids the same dish at both, and the same snack twice in a row. Plans with one to three meals come out the same as before.
+
+## 2026-12-24: installing the app and using it with no internet
+- **PNG icons next to the SVG one.** iPhones ignore SVG icons and Android asks for 192 and 512 pixels. `npm run icons` draws them from the same shapes, with no image library.
+- **The offline promise is checked on every push.** `check-pwa.mjs` looks for missing files, icons and anything loaded from another site. `check-offline.mjs` runs the real service worker with the network cut off and compares every file with the build.
+- **Why a script and not only a browser:** the browser built into our tools drops service workers after a reload, also on an empty test page, so it can show one offline start but not prove it stays. A real phone still has to be tried.
+- **Two quick taps on the shopping list both count now.** The second tap used to start from the old list.
+- Lighthouse 13.9.1 on the local build, first page only: performance 100, accessibility 100, best practices 100. SEO was 91 because there was no `robots.txt`; it is added.

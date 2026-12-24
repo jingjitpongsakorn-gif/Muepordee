@@ -20,7 +20,7 @@ Status is updated at every milestone. Allowed values: ✅ works · 🟡 partial 
 | Shopping list with pack rounding | 🟡 | works, tick off and copy. SAMPLE prices |
 | Recipes (serving scaler, timers) | 🟡 | works; recipes not all cooked by the team yet |
 | Allergy hard filter (on-device) | ✅ | fails closed: an unknown allergy word gives no plan |
-| Offline PWA | 🟡 | built and saved on the device; not deployed yet |
+| Offline PWA | 🟡 | opens with no internet once it has been opened online; `npm run check:pwa` proves it on every push. Not deployed, not tried on a real phone yet |
 | Fridge photo → ingredients → plan | ❌ | needs network |
 | Receipt photo → on-device price book | ❌ | needs network |
 | Chat → constraints patch | 🟡 | rule-based on the device; AI helper written but never called live |
@@ -39,7 +39,10 @@ npm run dev        # web app
 npm test           # unit tests
 npm run check      # lint + typecheck + tests
 npm run scan:secrets
+npm run build && npm run check:pwa   # installable, and opens with no internet
 ```
+New to the code? Start with [docs/code-tour.md](docs/code-tour.md) (Thai).
+
 The Worker needs your own Gemini key later: copy `workers/api/.dev.vars.example` to `.dev.vars` (git-ignored). Never commit it.
 
 ## Data and credits
