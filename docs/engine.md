@@ -38,8 +38,10 @@ Prices in the CLI are **SAMPLE** (synthetic, for tests). Real prices come later 
 - **Kitchen tools** (`tools`): pan, pot, rice cooker, microwave, kettle, electric pan, electric pot, electric pressure cooker, slow cooker, steamer, air fryer, oven, grill. The last eight stand in for the first five only in dishes they can really make (lists in `kitchen.ts`). A recipe is usable only if everything it needs is there, including something to cook the rice it is served with. The data only says "stove", so pan or pot is read from the steps. `tools` left out = no filter. The older `appliances` limit still works for plans saved before 23 Dec.
 - **Cooking style** (`cook_style`): `one_pot` and `soup` are soft wishes (all meals / about 70%, each dish counted at most twice). `batch` cooks one big pot per round of up to 3 days. `result.style.matched` says how many meals follow it; when nothing fits, a normal plan is made and the app says so.
 
+- **Food at home** (`pantry`): each item has grams, or `null` for "enough". It is taken off the shopping list before packs are rounded up, so only the missing part costs money. Food with an amount is also a soft wish: plans that leave it unused score worse. Allergies and every other limit still come first.
+
 ## Known limits (honest list)
-- A dorm kitchen (rice cooker + microwave) can make 53 of the 119 breakfasts and mains (32 mains, 21 breakfasts). Pan or pot, one-pot, soup and "keeps for days" were decided by reading the recipe steps. Nobody has test-cooked them.
+- A dorm kitchen (rice cooker + microwave) can make 63 of the 129 breakfasts and mains. Pan or pot, one-pot, soup and "keeps for days" were decided by reading the recipe steps. Nobody has test-cooked them.
 - All data is "may contain"; read the label. This is not medical advice.
 - No real price book yet. SAMPLE prices only.
-- Not built yet: pantry-aware pricing, unit conversion to pieces (eggs by the dozen).
+- Not built yet: unit conversion to pieces (eggs by the dozen).

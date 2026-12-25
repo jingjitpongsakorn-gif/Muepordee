@@ -41,6 +41,7 @@ button[disabled] { opacity: .4; cursor: default; }
 .steps[data-step="kitchen"] .hero { background: var(--enamel-l); }
 .steps[data-step="style"] .hero { background: var(--lime); }
 .steps[data-step="allergies"] .hero { background: var(--chili); color: #fff; }
+.steps[data-step="pantry"] .hero { background: var(--lime); }
 .steps[data-step="summary"] .hero { background: var(--turmeric-l); }
 .ask { display: grid; grid-template-columns: 1fr 112px; gap: 12px; align-items: end; padding-top: 6px; }
 .ask > div { align-self: center; padding-bottom: 18px; }
@@ -72,7 +73,7 @@ button[disabled] { opacity: .4; cursor: default; }
 .choice small.extra { color: var(--enamel); font-weight: 700; }
 .kit-count { position: sticky; top: 0; z-index: 1; margin: -8px -20px; padding: 8px 20px; background: var(--cream); }
 .kit-pick { margin-bottom: -6px; font-family: var(--font-head); font-size: 17px; }
-.tips { display: grid; gap: 6px; padding: 10px 14px; background: var(--enamel-l); color: var(--ink); }
+.note.tips { display: grid; gap: 6px; padding: 10px 14px; background: var(--enamel-l); color: var(--ink); }
 .choice-text { flex: 1; min-width: 0; }
 .row-art { flex: none; width: 54px; height: 45px; }
 .choice:active { background: var(--turmeric-l); }
@@ -88,6 +89,23 @@ button[disabled] { opacity: .4; cursor: default; }
 .pick .icon { width: 16px; height: 16px; }
 .pick:active { background: var(--turmeric-l); }
 .pick[aria-pressed="true"] { background: var(--turmeric); font-weight: 600; }
+
+/* Food at home: four shelves that open, and the photo box above them. */
+.shelves { border-bottom: 2px solid var(--ink); }
+.shelf { border-top: 2px solid var(--ink); }
+.shelf[open] { padding-bottom: 18px; }
+.shelf summary { min-height: 60px; padding: 12px 0; font: 600 19px/34px var(--font-head); cursor: pointer; }
+.shelf summary span { float: right; padding: 0 10px; border-radius: var(--r-s); background: var(--turmeric); font-size: 16px; }
+.shelf .stepper { margin-top: 14px; padding-bottom: 14px; }
+.shelf .stepper:last-child { padding-bottom: 0; border-bottom: 0; }
+.shelf .stepper output { font-size: 28px; }
+.photo { display: grid; gap: 12px; margin: -22px -20px 0; padding: 18px 20px; background: var(--enamel-l); border-bottom: 2px solid var(--ink); }
+.photo > .btn { justify-self: start; cursor: pointer; }
+.photo > .btn:has(input:focus-visible) { outline: 3px solid var(--enamel); outline-offset: 4px; }
+.photo > .waiting { cursor: default; box-shadow: none; }
+.photo p:empty { display: none; }
+.photo-end { display: flex; flex-wrap: wrap; gap: 10px; }
+.home-food { display: grid; gap: 8px; justify-items: start; padding: 14px 0; border-top: 2px dashed var(--field-border); border-bottom: 2px dashed var(--field-border); }
 
 .money { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 0 0; }
 .money .round { margin-top: 16px; }

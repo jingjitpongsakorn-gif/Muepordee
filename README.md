@@ -21,7 +21,8 @@ Status is updated at every milestone. Allowed values: ✅ works · 🟡 partial 
 | Recipes (serving scaler, timers) | 🟡 | works; recipes not all cooked by the team yet |
 | Allergy hard filter (on-device) | ✅ | fails closed: an unknown allergy word gives no plan |
 | Offline PWA | 🟡 | opens with no internet once it has been opened online; `npm run check:pwa` proves it on every push. Not deployed, not tried on a real phone yet |
-| Fridge photo → ingredients → plan | ❌ | needs network |
+| Food at home → used first, not bought again | 🟡 | works: tap what you have and set a rough amount |
+| Fridge photo → ingredients → plan | 🟡 | app and server written, tested with a made-up AI answer only. Never called a live model, needs network |
 | Receipt photo → on-device price book | ❌ | needs network |
 | Chat → constraints patch | 🟡 | rule-based on the device; AI helper written but never called live |
 | English / Thai UI | 🟡 | all screens; ingredient names and recipe steps are Thai only |

@@ -5,7 +5,9 @@ Planned: a Gemini model (ID read from an environment variable) behind our own Cl
 
 Not used for: the meal plan, the budget calculation, prices, or allergy decisions. Those are deterministic code with tests.
 
-Inputs sent to the model: the user's typed message, downsized photos with EXIF removed, and non-health constraints. Never sent: health data (allergies, diets, medication-related diets). Status on 24 December 2026: the chat helper is written and tested with a fake network, but it is not deployed and has never called a live model. The two photo features are not built. This section is updated when each feature is built.
+Inputs sent to the model: the user's typed message, downsized photos with EXIF removed, and non-health constraints. Never sent: health data (allergies, diets, medication-related diets). Status on 25 December 2026: the chat helper and the fridge photo reader are written and tested with a fake network, but they are not deployed and have never called a live model. The receipt photo is not built.
+
+The fridge photo: made smaller on the device, location and other metadata removed, sent alone (no answers, no allergies), not stored or logged by our server. Google handles it under its own API terms. The model may only pick from our list of 80 foods, it never guesses amounts, and nothing enters the plan until the user has checked the list. The words shown are written by us. This section is updated when each feature is built.
 
 ## During development
 - Tool: an AI coding agent (Claude models, among them Opus 5.6, via the OpenBot "App Builder" agent) writes most of the code under the author's direction.

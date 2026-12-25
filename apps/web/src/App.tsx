@@ -235,6 +235,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
           form={draft}
           lang={lang}
           recipes={RECIPES}
+          apiUrl={chatApiUrl}
           edit={nav.edit}
           canGoBack={nav.depth > 0 || previousStep(nav.step) !== null}
           onChange={(patch) => setDraft((d) => updateForm(d, patch))}
@@ -303,7 +304,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
           />
         )}
         {isPlanned(plan) && nav.tab === "shop" && (
-          <ShoppingChecklist list={plan.shopping} checked={checked} lang={lang} onToggle={toggleCheck} onCopy={copyList} copied={copied} store={storeOf(form.store)} onStore={pickStore} />
+          <ShoppingChecklist list={plan.shopping} checked={checked} lang={lang} onToggle={toggleCheck} onCopy={copyList} copied={copied} store={storeOf(form.store)} onStore={pickStore} pantry={result.request.pantry} onPantry={() => editAnswer("pantry")} />
         )}
         {isPlanned(plan) && nav.tab === "chat" && <ChatBox lang={lang} lines={chatLines} busy={chatBusy} onSend={(m) => void sendChat(m)} />}
         <details class="legal">

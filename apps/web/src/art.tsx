@@ -222,9 +222,9 @@ export function StyleArt({ style }: { style: CookStyle | "any" }) {
 }
 
 /** One colour per question. The page top uses the same colour, so each page fills "its" tier. */
-const TIERS = ["var(--turmeric)", "var(--lime)", "var(--enamel)", "var(--enamel-l)", "var(--lime)", "var(--turmeric)", "var(--chili)"];
+const TIERS = ["var(--turmeric)", "var(--lime)", "var(--enamel)", "var(--enamel-l)", "var(--lime)", "var(--turmeric)", "var(--chili)", "var(--lime)"];
 const DARK = ["var(--enamel)", "var(--chili)"];
-const TIER_H = 24;
+const TIER_H = 21;
 
 /** A tiffin carrier (ปิ่นโต): one tier is added for every answered question, and the lid closes at the end. */
 export function Pinto({ tiers = TIERS.length, closed = false }: { tiers?: number; closed?: boolean }) {
@@ -244,7 +244,7 @@ export function Pinto({ tiers = TIERS.length, closed = false }: { tiers?: number
           <g key={i} class={i === tiers - 1 && !closed ? "tier drop" : "tier"}>
             <rect x="25" y={y} width="100" height={TIER_H} rx="4" fill={color} stroke="var(--ink)" stroke-width="4" />
             {[0, 72, 144, 216, 288].map((a) => (
-              <circle key={a} cx="75" cy={y + 7.5} r="3" fill={petal} transform={`rotate(${a} 75 ${y + TIER_H / 2})`} />
+              <circle key={a} cx="75" cy={y + TIER_H / 2 - 4.5} r="3" fill={petal} transform={`rotate(${a} 75 ${y + TIER_H / 2})`} />
             ))}
             <circle cx="75" cy={y + TIER_H / 2} r="2" fill="var(--turmeric-l)" />
           </g>

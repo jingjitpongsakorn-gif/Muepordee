@@ -12,7 +12,7 @@ describe("steps", () => {
     for (let s: (typeof STEPS)[number] | null = "people"; s; s = nextStep(s)) seen.push(s);
     expect(seen).toEqual([...STEPS]);
     expect(previousStep("people")).toBeNull();
-    expect(previousStep("summary")).toBe("allergies");
+    expect(previousStep("summary")).toBe("pantry");
     expect(stepNumber("budget")).toBe(3);
   });
 });

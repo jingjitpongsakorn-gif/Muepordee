@@ -1,5 +1,6 @@
 import { COOK_STYLES, KITCHEN_TOOLS, portionsFor, resolveAllergies } from "@muepordee/engine";
 import type { CookStyle, DietStyle, KitchenTool, MealsPerDay, PlanConstraints, PlanRequest, Recipe } from "@muepordee/schema";
+import { readPantry } from "./pantry.ts";
 
 export interface FormValues {
   budget: string;
@@ -17,6 +18,8 @@ export interface FormValues {
   ready: string;
   /** The store noted on the shopping list ("" = none). It never changes the plan. */
   store: string;
+  /** Food already at home, as "egg:200,salt:*" (see pantry.ts). */
+  pantry: string;
 }
 
 export type FormErrors = Partial<Record<"budget" | "people" | "days", true>>;
@@ -67,6 +70,7 @@ export const DEFAULT_FORM: FormValues = {
   diet: "any",
   ready: "no",
   store: "",
+  pantry: "",
 };
 
 export const MAX_PEOPLE = 20;
@@ -94,6 +98,7 @@ export function buildRequest(
   if (!(days >= 1 && days <= MAX_DAYS)) errors.days = true;
   if (errors.budget || errors.people || errors.days) return { ok: false, errors };
   const style = styleOf(v);
+  const pantry = readPantry(v.pantry);
   const constraints: PlanConstraints = {
     allergies: splitTerms(v.allergies),
     dislikes: splitTerms(v.dislikes),
@@ -112,6 +117,7 @@ export function buildRequest(
       meals_per_day: mealsOf(v),
       seed,
       constraints,
+      ...(pantry.length > 0 ? { pantry } : {}),
     },
   };
 }

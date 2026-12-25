@@ -4,6 +4,7 @@ import type { CookStyle, DietStyle, KitchenTool, Recipe } from "@muepordee/schem
 import { Icon, Pinto, Plates, ReadyArt, StyleArt, ToolArt } from "./art.tsx";
 import { Checks, Choices, Pick, Stepper } from "./controls.tsx";
 import { COPY, type CopyText, type Lang } from "./copy.ts";
+import { PantryStep, pantryText } from "./PantryStep.tsx";
 import { stepNumber, STEPS, type Step } from "./nav.ts";
 import { buildRequest, joinPicks, KIT_GROUPS, KIT_PRESETS, kitTools, MAX_DAYS, MAX_PEOPLE, MEAL_COUNTS, mealsOf, splitPicks, styleOf, suggestBudget, toggleTool, unknownAllergies, type FormValues } from "./request.ts";
 
@@ -16,6 +17,8 @@ interface Props {
   form: FormValues;
   lang: Lang;
   recipes: readonly Recipe[];
+  /** Our server. Without one the home food page has no photo button. */
+  apiUrl?: string | undefined;
   /** Opened from the summary to change one answer: the button goes back there. */
   edit?: boolean;
   canGoBack?: boolean;
@@ -60,7 +63,8 @@ export function StepPage(props: Props) {
   };
 
   const noAllergy = step === "allergies" && form.allergies.trim() === "";
-  const button = step === "summary" ? t.submit : edit ? t.stepSave : noAllergy ? t.stepNoAllergy : t.stepNext;
+  const noPantry = step === "pantry" && form.pantry === "";
+  const button = step === "summary" ? t.submit : edit ? t.stepSave : noAllergy ? t.stepNoAllergy : noPantry ? t.stepNoPantry : t.stepNext;
   const [heading, sub] = t.steps[step];
 
   return (
@@ -141,7 +145,7 @@ const COOKS_RICE: readonly KitchenTool[] = ["rice_cooker", "pot", "electric_pot"
 export const styleDishes = (style: CookStyle, kit: string, recipes: readonly Recipe[]): number =>
   recipes.filter((r) => matchesStyle(r, style) && fitsTools(r, kitTools(kit))).length;
 
-function Answer({ step, form, lang, recipes, t, onChange, onEdit }: Props & { t: CopyText }) {
+function Answer({ step, form, lang, recipes, apiUrl, t, onChange, onEdit }: Props & { t: CopyText }) {
   const adults = Number(form.adults);
   const children = Number(form.children);
   const days = Number(form.days);
@@ -309,6 +313,7 @@ function Answer({ step, form, lang, recipes, t, onChange, onEdit }: Props & { t:
       </>
     );
   }
+  if (step === "pantry") return <PantryStep value={form.pantry} lang={lang} apiUrl={apiUrl} onChange={(pantry) => onChange({ pantry })} />;
   return <Summary form={form} lang={lang} onEdit={onEdit} />;
 }
 
@@ -382,6 +387,7 @@ function Summary({ form, lang, onEdit }: { form: FormValues; lang: Lang; onEdit:
     ["style", t.styleTitle, `${t.styles[styleOf(form)][0]}${form.ready === "yes" ? ` · ${t.readyShort}` : ""}`],
     ["diet", t.dietTitle, dislikes ? `${diet} · ${t.dislikes} ${dislikes}` : diet],
     ["allergies", t.allergyShort, wordsFor(form.allergies, ALLERGY_PICKS, t.allergyNames) || t.noneWord],
+    ["pantry", t.pantryShort, pantryText(form.pantry, lang) ?? t.noneWord],
   ];
   return (
     <>

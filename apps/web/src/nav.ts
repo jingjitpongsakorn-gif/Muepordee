@@ -1,5 +1,5 @@
 /** Where the user is. Kept in the browser history, so the phone's back button goes back one page. */
-export const STEPS = ["people", "days", "budget", "kitchen", "style", "diet", "allergies", "summary"] as const;
+export const STEPS = ["people", "days", "budget", "kitchen", "style", "diet", "allergies", "pantry", "summary"] as const;
 export type Step = (typeof STEPS)[number];
 export type Tab = "menu" | "shop" | "chat";
 

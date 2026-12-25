@@ -90,3 +90,12 @@ Short log of choices, with the reason. Newest last.
 - **The page says what one more tool would add** ("adds 8 dishes") and the count stays on screen while scrolling.
 - **"Full kitchen" is still the first five tools.** They already make every dish, and plans saved before today keep their meaning.
 - **The recipe page names only the tools the user has** and adds a short line per machine. Heat and time are left to the manual, because nobody in the team has tried these dishes in these machines, and the page says so. Slow cooker: thawed meat only, and no dish that needs eggs boiled first. Chicken: 74°C inside (USDA).
+
+## 2026-12-25: food at home, and a fridge photo that only suggests
+- **A ninth question, "what's at home?", right before the summary.** It can be skipped. 80 foods, all used by at least one recipe, on four shelves that open. Eggs are counted in pieces, meat and vegetables in rough grams, and seasonings are simply there or not.
+- **Tapping works with no server and no internet.** The photo is a shortcut that ticks the same list, and its button is shown only when a server is set up.
+- **The AI only picks from our list.** Any other field in its answer fails the whole answer, and food we do not know is dropped, so words on a label in the photo cannot do anything. It gives no amounts, no allergens and no opinion about freshness.
+- **Nothing is added before the user agrees.** Sure items start ticked, unsure ones have a "?" and start empty.
+- **The photo leaves the device small and without location data.** The app cuts the metadata out and the server refuses a photo that still has any. Photos have their own limit (6 a minute), because each one costs more than a chat message.
+- **Not done:** no live model has been called, so we do not know yet how well it reads a real Thai fridge.
+- **The slow allergy test file is now three files** with the same cases and seeds, because test files run side by side.

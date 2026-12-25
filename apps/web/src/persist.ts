@@ -20,7 +20,7 @@ const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x)
 
 /**
  * Answers saved by an older version of the app, in today's shape.
- * "people" was one number (all adults), the kitchen was "dorm" or "full", and there was no cooking style, no frozen food and no store.
+ * "people" was one number (all adults), the kitchen was "dorm" or "full", and there was no cooking style, no frozen food, no store and no food at home.
  */
 function upgradeForm(form: unknown): unknown {
   if (!isObj(form)) return form;
@@ -30,6 +30,7 @@ function upgradeForm(form: unknown): unknown {
   if (out["style"] === undefined) out["style"] = "any";
   if (out["ready"] === undefined) out["ready"] = "no";
   if (out["store"] === undefined) out["store"] = "";
+  if (out["pantry"] === undefined) out["pantry"] = "";
   return out;
 }
 
@@ -39,7 +40,7 @@ export function decodeState(v: unknown): SavedState | null {
   const { request, meals, locks, checked } = v;
   const form = upgradeForm(v["form"]);
   if (!isObj(form) || !isObj(request) || !Array.isArray(meals) || !isStrList(locks) || !isStrList(checked)) return null;
-  for (const k of ["budget", "adults", "children", "days", "meals", "allergies", "dislikes", "kit", "style", "diet", "ready", "store"]) {
+  for (const k of ["budget", "adults", "children", "days", "meals", "allergies", "dislikes", "kit", "style", "diet", "ready", "store", "pantry"]) {
     if (typeof form[k] !== "string") return null;
   }
   const okMeals = meals.every(
