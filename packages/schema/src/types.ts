@@ -1,3 +1,5 @@
+import type { PantryItem } from "./pantry.ts";
+
 export type MealType = "breakfast" | "main" | "snack";
 /** 4 and 5 are the three meals of the day plus one or two snacks. */
 export type MealsPerDay = 1 | 2 | 3 | 4 | 5;
@@ -118,6 +120,8 @@ export interface PlanRequest {
   locked?: LockedMeal[];
   /** Recipes the user does not want again (for "swap this meal"). Locked meals are never changed by this. */
   exclude_recipe_ids?: string[];
+  /** Food the user already has. It is taken off the shopping list, and the plan tries to use up the counted items. */
+  pantry?: PantryItem[];
 }
 
 export interface LockedMeal {
@@ -141,10 +145,21 @@ export interface ShoppingLine {
   pack_grams: number;
   cost_thb: number;
   leftover_grams: number;
+  /** Part of `grams_needed` the user already has. Only there when it is more than nothing. */
+  have_grams?: number;
+}
+
+/** Something the plan needs that is fully covered by what the user has. */
+export interface FromHome {
+  item_id: string;
+  name_th: string;
+  grams_needed: number;
 }
 
 export interface ShoppingList {
   lines: ShoppingLine[];
+  /** Needed, but not bought. Only there when the user said what they have. */
+  from_home?: FromHome[];
   /** Sum of line costs: what the budget is checked against. */
   total_thb: number;
 }

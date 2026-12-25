@@ -1,4 +1,4 @@
-import type { PlannedMeal, PriceBook, Recipe, ShoppingLine, ShoppingList } from "@muepordee/schema";
+import type { FromHome, PantryItem, PlannedMeal, PriceBook, Recipe, ShoppingLine, ShoppingList } from "@muepordee/schema";
 import { toSatang, toThb } from "./money.ts";
 
 /** Grams are rounded to 3 decimals so float noise never adds a phantom pack. */
@@ -35,12 +35,16 @@ export function packedCostSatang(needed: Map<string, { grams: number }>, prices:
   return total;
 }
 
-/** Shopping list for a plan: aggregated, rounded up to packs, with the leftover per item. */
+/** Grams the user has per item. "Enough" is endless. */
+export const pantryGrams = (pantry: readonly PantryItem[] = []): Map<string, number> => new Map(pantry.map((p) => [p.item_id, p.grams ?? Infinity]));
+
+/** Shopping list for a plan: aggregated, minus what is at home, rounded up to packs, with the leftover per item. */
 export function buildShoppingList(
   meals: readonly PlannedMeal[],
   recipesById: ReadonlyMap<string, Recipe>,
   people: number,
   prices: PriceBook,
+  pantry?: readonly PantryItem[],
 ): ShoppingList {
   const recipes = meals.map((m) => {
     const r = recipesById.get(m.recipe_id);
@@ -48,13 +52,21 @@ export function buildShoppingList(
     return r;
   });
   const needed = gramsNeeded(recipes, people);
+  const home = pantryGrams(pantry);
   const lines: ShoppingLine[] = [];
+  const fromHome: FromHome[] = [];
   let total = 0;
   for (const [id, { grams, name_th }] of needed) {
     const p = prices[id];
     if (!p) throw new Error(`No price for item "${id}"`);
     const g = clean(grams);
-    const packs = Math.ceil(g / p.pack_grams);
+    const have = clean(Math.min(g, home.get(id) ?? 0));
+    const buy = clean(g - have);
+    if (have > 0 && buy <= 0) {
+      fromHome.push({ item_id: id, name_th, grams_needed: g });
+      continue;
+    }
+    const packs = Math.ceil(buy / p.pack_grams);
     const cost = packs * toSatang(p.price_thb);
     total += cost;
     lines.push({
@@ -64,9 +76,11 @@ export function buildShoppingList(
       packs,
       pack_grams: p.pack_grams,
       cost_thb: toThb(cost),
-      leftover_grams: clean(packs * p.pack_grams - g),
+      leftover_grams: clean(packs * p.pack_grams - buy),
+      ...(have > 0 ? { have_grams: have } : {}),
     });
   }
   lines.sort((a, b) => a.item_id.localeCompare(b.item_id));
-  return { lines, total_thb: toThb(total) };
+  fromHome.sort((a, b) => a.item_id.localeCompare(b.item_id));
+  return { lines, ...(fromHome.length > 0 ? { from_home: fromHome } : {}), total_thb: toThb(total) };
 }

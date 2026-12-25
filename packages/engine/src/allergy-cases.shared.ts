@@ -24,7 +24,8 @@ const plannedRecipes = (r: PlanResult): Recipe[] => {
   return r.meals.map((m) => byId.get(m.recipe_id) as Recipe);
 };
 
-describe("allergy cases (data-driven)", () => {
+/** Every case with these seeds. Split over a few test files, because files run side by side and one file does not. */
+export const allergyCases = (first: number, last: number): void => describe(`allergy cases (data-driven), seeds ${first} to ${last}`, () => {
   it("there are at least 10 safe-plan cases and the file is well formed", () => {
     expect(cases.filter((c) => c.absent).length).toBeGreaterThanOrEqual(10);
     expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
@@ -44,7 +45,7 @@ describe("allergy cases (data-driven)", () => {
         expect(r.status).toBe("unresolved_allergen");
         return;
       }
-      for (let seed = 1; seed <= 60; seed++) {
+      for (let seed = first; seed <= last; seed++) {
         const r = generatePlan(recipes, prices, {
           budget_thb: 5000,
           people: 2,

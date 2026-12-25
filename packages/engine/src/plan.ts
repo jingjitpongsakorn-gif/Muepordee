@@ -1,11 +1,11 @@
-import type { CookStyle, MealsPerDay, MealType, PlanRequest, PlannedMeal, PriceBook, Recipe, ShoppingList } from "@muepordee/schema";
+import { PANTRY_MAX_GRAMS, type CookStyle, type MealsPerDay, type MealType, type PlanRequest, type PlannedMeal, type PriceBook, type Recipe, type ShoppingList } from "@muepordee/schema";
 import type { UnresolvedAllergen } from "./allergens.ts";
 import { applyConstraints, isVegetableOnly, type FilterReport } from "./constraints.ts";
 import { batchRounds, COOK_STYLES, KITCHEN_TOOLS, matchesStyle } from "./kitchen.ts";
 import { toSatang, toThb } from "./money.ts";
 import { portionsFor } from "./portions.ts";
 import { createRng, randInt } from "./rng.ts";
-import { buildShoppingList, isPriced } from "./shopping.ts";
+import { buildShoppingList, isPriced, pantryGrams } from "./shopping.ts";
 
 export type PlanResult =
   | {
@@ -74,7 +74,22 @@ export function validateRequest(req: PlanRequest): string | null {
       return "exclude_recipe_ids must be a list of recipe ids";
     }
   }
-  return validateConstraints(req.constraints);
+  return validatePantry(req.pantry) ?? validateConstraints(req.constraints);
+}
+
+function validatePantry(pantry: PlanRequest["pantry"]): string | null {
+  if (pantry === undefined) return null;
+  if (!Array.isArray(pantry) || pantry.length > 100) return "pantry must be a short list";
+  const ids = new Set<string>();
+  for (const p of pantry) {
+    if (typeof p !== "object" || p === null || typeof p.item_id !== "string") return "pantry items need an item id";
+    if (p.grams !== null && !(Number.isFinite(p.grams) && p.grams > 0 && p.grams <= PANTRY_MAX_GRAMS)) {
+      return `pantry grams must be above 0 and at most ${PANTRY_MAX_GRAMS}, or null for enough`;
+    }
+    if (ids.has(p.item_id)) return "the same pantry item is listed twice";
+    ids.add(p.item_id);
+  }
+  return null;
 }
 
 const DIETS = ["any", "vegetarian", "no_pork"];
@@ -119,6 +134,8 @@ const REPEAT_WEIGHT = 5; // per repeated recipe in the plan
 const ADJACENT_REPEAT_WEIGHT = 15; // same recipe in consecutive slots of the same type
 const VEGETABLE_ONLY_WEIGHT = 25; // per vegetable-only meal, only when the user asked for more protein
 const STYLE_WEIGHT = 25; // per meal short of the wanted cooking style
+/** Per counted item at home that the plan leaves unused. Half used counts half. Never worth going over budget. */
+const PANTRY_WEIGHT = 20;
 /** How much of the plan should follow a style. "Soup" means mostly soup, not only soup. */
 const STYLE_SHARE = { easy: 1, one_pot: 1, soup: 0.7 } as const;
 /** A few matching dishes must not fill a whole week: each one counts at most this often. */
@@ -226,6 +243,8 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   const itemIndex = new Map<string, number>();
   const packMg: number[] = [];
   const priceSat: number[] = [];
+  const home = pantryGrams(req.pantry);
+  const homeMg: number[] = [];
   const compact = new Map<string, { k: number; mg: number }[]>();
   for (const pool of [...pools.values(), readyPool, [...lockedAt.values()]]) {
     for (const r of pool) {
@@ -240,6 +259,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
             const p = prices[i.item_id] as { pack_grams: number; price_thb: number };
             packMg.push(Math.round(p.pack_grams * 1000));
             priceSat.push(toSatang(p.price_thb));
+            homeMg.push(Math.round((home.get(i.item_id) ?? 0) * 1000));
           }
           return { k, mg: Math.round(i.grams * portions * 1000) };
         }),
@@ -249,10 +269,17 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   const mgNeeded = new Array<number>(itemIndex.size).fill(0);
   const itemCost = new Array<number>(itemIndex.size).fill(0);
   let cost = 0;
+  // Only counted food can go to waste. "Enough" (rice, fish sauce) is never something to use up.
+  const counted = homeMg.flatMap((mg, k) => (mg > 0 && mg < Infinity ? [k] : []));
+  const unused = (): number => {
+    let sum = 0;
+    for (const k of counted) sum += Math.max(0, 1 - (mgNeeded[k] as number) / (homeMg[k] as number));
+    return sum;
+  };
   const addRecipe = (r: Recipe, sign: number): void => {
     for (const { k, mg } of compact.get(r.id) as { k: number; mg: number }[]) {
       mgNeeded[k] = (mgNeeded[k] as number) + sign * mg;
-      const next = Math.ceil((mgNeeded[k] as number) / (packMg[k] as number)) * (priceSat[k] as number);
+      const next = Math.ceil(Math.max(0, (mgNeeded[k] as number) - (homeMg[k] as number)) / (packMg[k] as number)) * (priceSat[k] as number);
       cost += next - (itemCost[k] as number);
       itemCost[k] = next;
     }
@@ -286,7 +313,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
       const repeats = state.length - counts.size;
       const over = Math.max(0, cost - budget) / 100;
       const proteinPenalty = preferProtein ? vegOnly * VEGETABLE_ONLY_WEIGHT : 0;
-      return over * OVER_BUDGET_WEIGHT + repeats * REPEAT_WEIGHT + adjacent * ADJACENT_REPEAT_WEIGHT + proteinPenalty + Math.max(0, styleTarget - styled) * STYLE_WEIGHT;
+      return over * OVER_BUDGET_WEIGHT + repeats * REPEAT_WEIGHT + adjacent * ADJACENT_REPEAT_WEIGHT + proteinPenalty + Math.max(0, styleTarget - styled) * STYLE_WEIGHT + unused() * PANTRY_WEIGHT;
     };
     const neighbours = (i: number, id: string): number =>
       (state[before[i] as number]?.id === id ? 1 : 0) + (state[after[i] as number]?.id === id ? 1 : 0);
@@ -331,7 +358,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   units.forEach((u, i) => u.at.forEach((slot) => (recipeAt[slot] = (chosen.state[i] as Recipe).id)));
   const meals: PlannedMeal[] = slots.map((s, i) => ({ ...s, recipe_id: recipeAt[i] as string }));
   const byId = new Map(chosen.state.map((r) => [r.id, r]));
-  const shopping = buildShoppingList(meals, byId, portions, prices);
+  const shopping = buildShoppingList(meals, byId, portions, prices, req.pantry);
 
   const report: { style?: StyleReport } = style ? { style: { id: style, matched: meals.filter((m) => matchesStyle({ id: m.recipe_id }, style)).length } } : {};
 
