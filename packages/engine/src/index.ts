@@ -26,6 +26,6 @@ export type { MealExplanation, Reason, ReasonCode } from "./explain.ts";
 export { applyChatPatch } from "./chat-patch.ts";
 export type { PatchedRequest } from "./chat-patch.ts";
 export { isVegetableOnly } from "./constraints.ts";
-export { batchDays, COOK_STYLES, fitsTools, KITCHEN_TOOLS, matchesStyle, MAX_BATCH_DAYS, toolNeeds } from "./kitchen.ts";
+export { batchDays, COOK_STYLES, fitsTools, KITCHEN_TOOLS, kitchenNeeds, matchesStyle, MAX_BATCH_DAYS, toolNeeds } from "./kitchen.ts";
 export type { ToolNeeds } from "./kitchen.ts";
 export { describePatch, interpretMessage, mentionsAllergy } from "./chat-rules.ts";

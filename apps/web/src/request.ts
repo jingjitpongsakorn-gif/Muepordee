@@ -24,8 +24,17 @@ export type FormErrors = Partial<Record<"budget" | "people" | "days", true>>;
 /** Quick answers on the kitchen page. */
 export const KIT_PRESETS = {
   dorm: "rice_cooker,microwave",
-  full: KITCHEN_TOOLS.join(","),
+  /** One electric pan on top of the usual small machines opens up nearly every dish. */
+  noStove: "rice_cooker,microwave,kettle,electric_pan",
+  full: "pan,pot,rice_cooker,microwave,kettle",
 } as const;
+
+/** How the tools are grouped on the kitchen page. The names of the groups are in the copy, in this order. */
+export const KIT_GROUPS: readonly (readonly KitchenTool[])[] = [
+  ["pan", "pot"],
+  ["rice_cooker", "electric_pan", "electric_pot", "multi_cooker", "slow_cooker", "kettle"],
+  ["microwave", "steamer", "air_fryer", "oven", "grill"],
+];
 
 export const kitTools = (kit: string): KitchenTool[] => KITCHEN_TOOLS.filter((x) => kit.split(",").includes(x));
 

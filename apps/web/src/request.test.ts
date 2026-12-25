@@ -46,6 +46,7 @@ describe("buildRequest", () => {
     };
     expect(tools(DEFAULT_FORM.kit)).toEqual(["rice_cooker", "microwave"]);
     expect(tools(KIT_PRESETS.full)).toEqual(["pan", "pot", "rice_cooker", "microwave", "kettle"]);
+    expect(tools(KIT_PRESETS.noStove)).toEqual(["rice_cooker", "microwave", "kettle", "electric_pan"]);
     expect(tools("")).toEqual([]);
     expect(tools("wok,pan")).toEqual(["pan"]);
   });

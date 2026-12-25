@@ -61,7 +61,7 @@ Short log of choices, with the reason. Newest last.
 ## 2026-12-23: kitchen tools one by one, and a cooking style
 - **The user asked for more detail than "dorm" or "full kitchen".** The page now has five tools to tick (pan, pot, rice cooker, microwave, kettle), two quick presets, and a live count of the dishes that kitchen can make.
 - **Pan and pot are separate** because the recipe data only says "stove". `kitchen.ts` reads it from the steps, with a short list of exceptions. Rice served with a dish needs a rice cooker or a pot.
-- **Oven and air fryer are not offered:** no recipe needs them today, so ticking them would change nothing.
+- **Oven and air fryer are not offered:** no recipe needs them today, so ticking them would change nothing. (Changed on 25 Dec, see below.)
 - **New page, cooking style:** a bit of everything, one pot, mostly soup, or cook once and eat for days. A style never overrides allergies, diet, tools or the budget.
 - **Big pot: at most 3 days**, only stews, curries and soups. Not seafood, salads, fried food, or rice and noodles cooked into the dish. The app says: fridge within 1 hour, boil before every meal, finish within 3 days, fresh rice every day. This is stricter than USDA FSIS, which says 2 hours (1 hour above 32 C) and 3 to 4 days: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety
 - **Swapping a big-pot meal swaps the whole pot**, except days the user kept.
@@ -83,3 +83,10 @@ Short log of choices, with the reason. Newest last.
 - **Frozen ready meals are an opt-in toggle on the style page** (off by default), about one main meal every three days. They live in `data/ready-made-sample.json` marked `sample: true`, with one round 50-baht SAMPLE price for every box and all five allergen groups set on purpose, so they are never planned for anyone with an allergy or a vegetarian diet. No real product or price is claimed.
 - **A new cooking style "ง่าย ๆ" (Easy):** rice and everything else cooked together in one rice-cooker pot. Started with three of 130 recipes (`m_rc_mushroomrice`, `m_rc_eggcarrot`, `m_dk_chickgingerrice`), then expanded on 2026-12-25 with 10 new rice-cooker baked-rice recipes (now 13 easy dishes, 140 total; all `tested_in_kitchen: false`).
 - **Stores start with Lotus's and Makro only.** Big C, Tops, 7-Eleven and CJ MORE are not listed yet. A store is only a note on the copied list, never a price, and the copy says we work with no store yet while emails to Lotus's and Makro await a reply.
+
+## 2026-12-25: thirteen kitchen tools instead of five
+- **Eight machines were added:** electric pan, electric pot, electric pressure cooker, slow cooker, steamer, air fryer, oven and grill. The recipes did not change. Each machine is allowed only for dishes it can really make, listed by name in `kitchen.ts` (an air fryer for wings and whole fish, never for a stir-fry).
+- **No tool without an effect.** A test checks that every tool opens up dishes in some small kitchen. Toaster, blender and wok are left out because they would change nothing.
+- **The page says what one more tool would add** ("adds 8 dishes") and the count stays on screen while scrolling.
+- **"Full kitchen" is still the first five tools.** They already make every dish, and plans saved before today keep their meaning.
+- **The recipe page names only the tools the user has** and adds a short line per machine. Heat and time are left to the manual, because nobody in the team has tried these dishes in these machines, and the page says so. Slow cooker: thawed meat only, and no dish that needs eggs boiled first. Chicken: 74°C inside (USDA).

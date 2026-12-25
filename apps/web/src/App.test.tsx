@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { renderToString } from "preact-render-to-string";
-import { generatePlan } from "@muepordee/engine";
+import { generatePlan, KITCHEN_TOOLS } from "@muepordee/engine";
 import { App } from "./App.tsx";
 import { COPY, type Lang } from "./copy.ts";
 import { demoPriceBook, RECIPES } from "./demo-data.ts";
 import type { Step } from "./nav.ts";
 import { BudgetPanel, isPlanned, MenuView, PlanProblem, styleText, type Planned } from "./PlanView.tsx";
 import { RecipeView } from "./RecipeView.tsx";
-import { buildRequest, DEFAULT_FORM, KIT_PRESETS, updateForm, type FormValues } from "./request.ts";
+import { buildRequest, DEFAULT_FORM, KIT_GROUPS, KIT_PRESETS, toggleTool, updateForm, type FormValues } from "./request.ts";
 import { cookable, peopleText, StepPage, stepProblem } from "./StepPage.tsx";
 
 const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
@@ -64,9 +64,19 @@ describe("StepPage", () => {
   });
   it("lists every kitchen tool with the ones the user has ticked", () => {
     const html = page("kitchen");
-    expect((html.match(/type="checkbox"/g) ?? []).length).toBe(5);
+    expect((html.match(/type="checkbox"/g) ?? []).length).toBe(KITCHEN_TOOLS.length);
     expect((html.match(/checked/g) ?? []).length).toBe(2);
     for (const name of Object.values(COPY.th.toolNames)) expect(html).toContain(name);
+  });
+  it("says what one more tool would add, and nothing for tools that add no dish", () => {
+    const more = cookable(toggleTool(KIT_PRESETS.dorm, "air_fryer"), RECIPES).dishes - cookable(KIT_PRESETS.dorm, RECIPES).dishes;
+    expect(more).toBeGreaterThan(0);
+    expect(page("kitchen")).toContain(`เพิ่ม ${more} เมนู`);
+    expect(page("kitchen", { kit: KIT_PRESETS.full })).not.toContain('class="extra"');
+  });
+  it("puts every tool in exactly one group, each with a name", () => {
+    expect(KIT_GROUPS.flat().sort()).toEqual([...KITCHEN_TOOLS].sort());
+    for (const lang of ["th", "en"] as const) expect(COPY[lang].kitGroups).toHaveLength(KIT_GROUPS.length);
   });
   it("counts the dishes this kitchen can make and warns when there are few", () => {
     const dorm = cookable(KIT_PRESETS.dorm, RECIPES);

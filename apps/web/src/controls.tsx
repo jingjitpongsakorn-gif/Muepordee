@@ -34,16 +34,19 @@ export interface Choice<T extends string> {
   value: T;
   title: string;
   hint?: string;
+  /** Short good news under the hint, such as "adds 8 dishes". */
+  extra?: string | undefined;
   /** Small drawing at the end of the row. */
   art?: ComponentChildren;
 }
 
-function RowText({ title, hint, art }: Pick<Choice<string>, "title" | "hint" | "art">) {
+function RowText({ title, hint, extra, art }: Pick<Choice<string>, "title" | "hint" | "extra" | "art">) {
   return (
     <>
       <span class="choice-text">
         <b>{title}</b>
         {hint && <small>{hint}</small>}
+        {extra && <small class="extra">{extra}</small>}
       </span>
       {art}
     </>

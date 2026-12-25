@@ -69,6 +69,10 @@ button[disabled] { opacity: .4; cursor: default; }
 .tick { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--field-border); color: transparent; }
 .tick .icon { width: 16px; height: 16px; }
 .tick.box { border-radius: var(--r-s); }
+.choice small.extra { color: var(--enamel); font-weight: 700; }
+.kit-count { position: sticky; top: 0; z-index: 1; margin: -8px -20px; padding: 8px 20px; background: var(--cream); }
+.kit-pick { margin-bottom: -6px; font-family: var(--font-head); font-size: 17px; }
+.tips { display: grid; gap: 6px; padding: 10px 14px; background: var(--enamel-l); color: var(--ink); }
 .choice-text { flex: 1; min-width: 0; }
 .row-art { flex: none; width: 54px; height: 45px; }
 .choice:active { background: var(--turmeric-l); }

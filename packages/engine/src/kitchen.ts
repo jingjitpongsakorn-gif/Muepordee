@@ -3,17 +3,41 @@ import type { CookStyle, KitchenTool, Recipe } from "@muepordee/schema";
 /**
  * What a recipe really needs in the kitchen, read from its steps (23 Dec 2026).
  * The recipe data only says "stove", so a pan and a pot are told apart here.
+ * The first five are what the recipes are written for. The rest (25 Dec 2026) can do the same job for some dishes.
  */
-export const KITCHEN_TOOLS: readonly KitchenTool[] = ["pan", "pot", "rice_cooker", "microwave", "kettle"];
+export const KITCHEN_TOOLS: readonly KitchenTool[] = [
+  ...(["pan", "pot", "rice_cooker", "microwave", "kettle"] as const),
+  ...(["electric_pan", "electric_pot", "multi_cooker", "slow_cooker", "steamer", "air_fryer", "oven", "grill"] as const),
+];
 
 /** Every group must be met; any one tool of a group is enough. No groups = no heat needed. */
 export type ToolNeeds = readonly (readonly KitchenTool[])[];
 
-const RICE: readonly KitchenTool[] = ["rice_cooker", "pot"];
+/** Machines that replace a tool in every recipe. A multi cooker is an electric pressure cooker that also browns and cooks rice. */
+const STANDS_IN: Partial<Record<KitchenTool, readonly KitchenTool[]>> = {
+  pan: ["electric_pan"],
+  pot: ["electric_pot", "electric_pan", "multi_cooker"],
+  rice_cooker: ["multi_cooker"],
+};
+
+const RICE: readonly KitchenTool[] = ["rice_cooker", "pot", "electric_pot", "multi_cooker"];
+const STICKY_RICE: readonly KitchenTool[] = [...RICE, "steamer"];
 const HOT_WATER: readonly KitchenTool[] = ["kettle", "pot"];
 
 /** The steps brown something first, but the whole dish is made in one pot. */
 const BROWNED_IN_POT = new Set(["m_chicksoy", "m_potatochick", "m_paloe", "m_greencurry", "m_greencurryveg", "m_redcurrypork"]);
+
+/** Whole pieces that also cook through in dry heat. Stir-fries and anything with a sauce in the pan are not here. */
+const ROAST = new Set(["m_wing", "m_chickgarlic", "m_porkneck", "m_chicklemongrass", "m_tilapia", "m_mackerelnamprik"]);
+/** Floured chicken and tofu would stick to a grill, so only hot air. */
+const HOT_AIR = new Set(["m_chickfried", "m_tofufry"]);
+/** Steamed on a rack or warmed in a cup: any steamer does it. */
+const STEAMED = new Set([
+  ...["m_tilapialime", "m_dk_steamedtilapia", "m_dk_steamedchickginger", "m_steamegg", "m_mw_tofuegg", "m_mw_tofuginger"],
+  ...["m_dk_mwporkmushroom", "b_tofueggs", "m_tofupork", "s_pumpkin", "s_tofu"],
+]);
+/** Stews that can take hours. Dishes that need eggs boiled first are left out: a slow cooker is not hot enough for that. */
+const LONG_STEW = new Set(["m_chicksoy", "m_potatochick", "m_porkrib", "m_dk_chickpotato", "m_pumpkinsoup", "m_dk_veggiepot"]);
 
 /** Dishes whose steps need something else than their appliance tags say. */
 const NEEDS: Record<string, ToolNeeds> = {
@@ -21,9 +45,9 @@ const NEEDS: Record<string, ToolNeeds> = {
   m_friedriceall: [["pan"], RICE],
   m_tunafried: [["pan"], RICE],
   b_tofueggs: [["pot", "microwave"], RICE],
-  b_sticky: [["pan"], RICE],
-  b_stickypork: [["pan"], RICE],
-  b_dk_stickycoconut: [["rice_cooker"], ["microwave", "pot"]],
+  b_sticky: [["pan"], STICKY_RICE],
+  b_stickypork: [["pan"], STICKY_RICE],
+  b_dk_stickycoconut: [["rice_cooker", "steamer"], ["microwave", "pot"]],
   m_mama: [["pan"]], // the noodles are boiled, then fried: hot water alone is not enough
   m_tofupork: [["pan"], ["pot", "microwave"], RICE], // the pork is fried, the tofu is steamed
   m_kt_glassyum: [HOT_WATER],
@@ -34,7 +58,8 @@ const NEEDS: Record<string, ToolNeeds> = {
 
 const FRYING = /ผัด|ทอด|เจียว|กระทะ/;
 
-export function toolNeeds(recipe: Recipe): ToolNeeds {
+/** What the recipe is written for, before other machines are added. */
+function writtenNeeds(recipe: Recipe): ToolNeeds {
   const known = NEEDS[recipe.id];
   if (known) return known;
   const rice = recipe.serve_with.some((i) => i.item_id === "rice") ? [RICE] : [];
@@ -46,6 +71,31 @@ export function toolNeeds(recipe: Recipe): ToolNeeds {
   }
   // A pot or rice cooker that cooks the dish can also cook the rice, one after the other.
   return [cook, ...rice];
+}
+
+/** Adds every machine that can do the job of this group, in the order of KITCHEN_TOOLS. */
+function withMachines(id: string, group: readonly KitchenTool[]): readonly KitchenTool[] {
+  const all = new Set([...group, ...group.flatMap((tool) => STANDS_IN[tool] ?? [])]);
+  if (group.includes("pan") && (ROAST.has(id) || HOT_AIR.has(id))) all.add("air_fryer").add("oven");
+  if (group.includes("pan") && ROAST.has(id)) all.add("grill");
+  if (!group.includes("pan") && STEAMED.has(id)) all.add("steamer");
+  if (LONG_STEW.has(id)) all.add("slow_cooker");
+  return KITCHEN_TOOLS.filter((tool) => all.has(tool));
+}
+
+/** The same needs in two parts: what makes the dish, and what cooks the rice next to it (null = no rice). */
+export function kitchenNeeds(recipe: Recipe): { dish: ToolNeeds; rice: readonly KitchenTool[] | null } {
+  const groups = writtenNeeds(recipe);
+  const isRice = (g: readonly KitchenTool[]) => g === RICE || g === STICKY_RICE;
+  return {
+    dish: groups.filter((g) => !isRice(g)).map((g) => withMachines(recipe.id, g)),
+    rice: groups.find(isRice) ?? null,
+  };
+}
+
+export function toolNeeds(recipe: Recipe): ToolNeeds {
+  const { dish, rice } = kitchenNeeds(recipe);
+  return rice ? [...dish, rice] : dish;
 }
 
 /** True when everything the recipe needs is in the user's kitchen. */

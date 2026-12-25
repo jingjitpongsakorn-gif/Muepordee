@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { formatGrams, toolNeeds } from "@muepordee/engine";
+import { formatGrams, kitchenNeeds } from "@muepordee/engine";
 import type { KitchenTool, Recipe } from "@muepordee/schema";
 import { FoodArt, Icon } from "./art.tsx";
 import { Stepper } from "./controls.tsx";
@@ -16,18 +16,24 @@ interface Props {
   initialPortions?: number;
   /** How many days one cooking covers ("cook once, eat for days"). */
   potDays?: number;
+  /** What the user has. Only these are shown. Left out = show everything that works. */
+  tools?: readonly KitchenTool[] | undefined;
   onBack?: () => void;
 }
 
-export function RecipeView({ recipe, lang, initialPortions = 1, potDays = 1, onBack }: Props) {
+export function RecipeView({ recipe, lang, initialPortions = 1, potDays = 1, tools, onBack }: Props) {
   const t = COPY[lang];
   const most = Math.max(20, initialPortions);
+  const mine = (group: readonly KitchenTool[]) => {
+    const own = tools ? group.filter((tool) => tools.includes(tool)) : group;
+    return own.length > 0 ? own : group; // an old plan can hold a dish the kitchen no longer fits
+  };
   const names = (group: readonly KitchenTool[]) => group.map((tool) => t.toolNames[tool]).join(` ${t.or} `);
-  const needs = toolNeeds(recipe);
-  const last = needs.at(-1);
-  // The rice group comes last, after what the dish itself needs. On its own it is rice for a no-heat dish.
-  const rice = last?.join() === "rice_cooker,pot" && (needs.length > 1 || recipe.appliances.includes("no_cook")) ? last : null;
-  const dish = rice ? needs.slice(0, -1) : needs;
+  const needs = kitchenNeeds(recipe);
+  const dish = needs.dish.map(mine);
+  const rice = needs.rice && mine(needs.rice);
+  // The steps are written for a pan, a pot, a rice cooker or a microwave. Other machines get a line of their own.
+  const tips = tools && !recipe.ready_made ? [...new Set(dish.flat())].flatMap((tool) => (tool in t.toolTips ? [[tool, t.toolTips[tool as keyof typeof t.toolTips]] as const] : [])) : [];
   const [portions, setPortions] = useState(Math.max(0.5, initialPortions));
   const items = [...recipe.ingredients, ...recipe.serve_with];
   return (
@@ -63,6 +69,16 @@ export function RecipeView({ recipe, lang, initialPortions = 1, potDays = 1, onB
             </>
           )}
         </p>
+        {tips.length > 0 && (
+          <div class="note tips">
+            {tips.map(([tool, tip]) => (
+              <p key={tool}>
+                <strong>{t.toolNames[tool]}:</strong> {tip}
+              </p>
+            ))}
+            <p>{t.toolTipSafe}</p>
+          </div>
+        )}
         <h2>{recipe.ready_made ? t.readyBuy : t.ingredientsTitle}</h2>
         <ul class="plain ledger ingredients">
           {items.map((i) => (

@@ -94,6 +94,76 @@ export function ToolArt({ tool }: { tool: KitchenTool }) {
           <path d="M14 11q10-8 20 0z" fill="var(--paper)" />
         </>
       )}
+      {tool === "electric_pan" && (
+        <>
+          <path d="M8 18H3M40 18h5" stroke-width="5" />
+          <path d="M6 15h36l-4 14H10z" fill="var(--enamel)" />
+          <path d="M9 15q4-9 15-9t15 9z" fill="var(--enamel-l)" />
+          <path d="M22 4h4" stroke-width="4" />
+          <path d="M13 29h22v6H13z" fill="var(--paper)" />
+          <circle cx="24" cy="32" r="1.4" fill="var(--chili)" />
+        </>
+      )}
+      {tool === "electric_pot" && (
+        <>
+          <path d="M9 18H4M39 18h5" stroke-width="5" />
+          <path d="M9 12h30v14q0 3-3 3H12q-3 0-3-3z" fill="var(--turmeric)" />
+          <path d="M15 12q2-7 6-3 3-6 7 0 4-3 6 3z" fill="var(--lime)" />
+          <path d="M12 29h24v7H12z" fill="var(--paper)" />
+          <path d="M19 32.5h10" stroke="var(--chili)" />
+        </>
+      )}
+      {tool === "multi_cooker" && (
+        <>
+          <path d="M8 14h32v17q0 5-5 5H13q-5 0-5-5z" fill="var(--enamel)" />
+          <path d="M6 14q3-7 18-7t18 7z" fill="var(--paper)" />
+          <path d="M24 7V3M20 3h8" stroke-width="3" />
+          <path d="M15 20h18v9H15z" fill="var(--turmeric-l)" />
+          <path d="M20 24.5h8" />
+        </>
+      )}
+      {tool === "slow_cooker" && (
+        <>
+          <path d="M8 22H4M40 22h4" stroke-width="5" />
+          <path d="M7 16h34l-2 15q-1 5-6 5H15q-5 0-6-5z" fill="var(--chili)" />
+          <path d="M8 16q3-8 16-8t16 8z" fill="var(--enamel-l)" />
+          <path d="M24 8V5" stroke-width="4" />
+          <circle cx="24" cy="27" r="4" fill="var(--paper)" stroke-width="2" />
+          <path d="M24 27v-3" stroke-width="2" />
+        </>
+      )}
+      {tool === "steamer" && (
+        <>
+          <path d="M8 25h32v11H8z" fill="var(--turmeric)" />
+          <path d="M8 14h32v11H8z" fill="var(--turmeric-l)" />
+          <path d="M8 30.5h32M8 19.5h32" stroke-width="1.6" />
+          <path d="M17 9q-3-3 0-6M24 9q-3-3 0-6M31 9q-3-3 0-6" fill="none" />
+        </>
+      )}
+      {tool === "air_fryer" && (
+        <>
+          <path d="M10 4h28q3 0 3 4v24q0 4-4 4H11q-4 0-4-4V8q0-4 3-4z" fill="var(--lime)" />
+          <path d="M7 19h34" />
+          <path d="M18 26h12" stroke-width="6" />
+          <circle cx="24" cy="11.5" r="3" fill="var(--paper)" stroke-width="2" />
+        </>
+      )}
+      {tool === "oven" && (
+        <>
+          <path d="M6 4h36v32H6z" fill="var(--paper)" />
+          <path d="M11 17h26v14H11z" fill="var(--turmeric)" />
+          <path d="M11 25h26" stroke-width="1.8" />
+          <path d="M13 10.5v0M20 10.5v0M35 10.5h-7" stroke-width="4" />
+        </>
+      )}
+      {tool === "grill" && (
+        <>
+          <path d="M5 20h38l-4 11H9z" fill="var(--chili)" />
+          <path d="M13 31l-2 5M35 31l2 5" />
+          <path d="M12 20v-6M20 20v-6M28 20v-6M36 20v-6" stroke-width="1.8" />
+          <path d="M9 14q0-6 7-6h16q7 0 7 6z" fill="var(--turmeric)" />
+        </>
+      )}
     </svg>
   );
 }

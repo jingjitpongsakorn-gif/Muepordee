@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToString } from "preact-render-to-string";
 import { RECIPES } from "./demo-data.ts";
+import { COPY } from "./copy.ts";
 import { RecipeView, scaleGrams } from "./RecipeView.tsx";
 import { ShoppingChecklist } from "./ShoppingChecklist.tsx";
 import type { ShoppingList } from "@muepordee/schema";
@@ -29,6 +30,17 @@ describe("RecipeView", () => {
   it("starts with the portions from the plan", () => {
     const html = renderToString(<RecipeView recipe={recipe} lang="th" initialPortions={3} />);
     expect(html).toContain("120 ก."); // 40 g rice x 3
+  });
+  it("names only the tools the user has", () => {
+    const wing = RECIPES.find((r) => r.id === "m_wing")!;
+    const html = renderToString(<RecipeView recipe={wing} lang="th" tools={["air_fryer", "rice_cooker"]} />);
+    expect(html).toContain("ทำอาหาร: หม้อทอดไร้น้ำมัน<br/>หุงข้าว: หม้อหุงข้าว");
+    expect(html).toContain(COPY.th.toolTips.air_fryer);
+    expect(html).toContain("74°C");
+  });
+  it("adds no machine advice when the recipe is cooked as written", () => {
+    const wing = RECIPES.find((r) => r.id === "m_wing")!;
+    expect(renderToString(<RecipeView recipe={wing} lang="en" tools={["pan", "rice_cooker"]} />)).not.toContain(COPY.en.toolTipSafe);
   });
   it("warns that the recipe has not been cooked yet", () => {
     expect(renderToString(<RecipeView recipe={recipe} lang="th" />)).toContain("ยังไม่ได้ลองทำจริง");

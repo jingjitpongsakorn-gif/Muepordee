@@ -64,7 +64,9 @@ export type PriceBook = Record<string, PricePack>;
 export type DietStyle = "any" | "vegetarian" | "no_pork";
 
 /** Things in the user's kitchen. The stove is split into what stands on it. */
-export type KitchenTool = "pan" | "pot" | "rice_cooker" | "microwave" | "kettle";
+export type KitchenTool =
+  | "pan" | "pot" | "rice_cooker" | "microwave" | "kettle"
+  | "electric_pan" | "electric_pot" | "multi_cooker" | "slow_cooker" | "steamer" | "air_fryer" | "oven" | "grill";
 
 /** easy = rice and everything else cooked together in one pot; one_pot = the dish is made in one pot; soup = mostly dishes with a broth; batch = cook once, eat for up to 3 days. */
 export type CookStyle = "easy" | "one_pot" | "soup" | "batch";

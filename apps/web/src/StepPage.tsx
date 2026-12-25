@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { COOK_STYLES, fitsTools, KITCHEN_TOOLS, matchesStyle } from "@muepordee/engine";
-import type { CookStyle, DietStyle, Recipe } from "@muepordee/schema";
+import { COOK_STYLES, fitsTools, matchesStyle } from "@muepordee/engine";
+import type { CookStyle, DietStyle, KitchenTool, Recipe } from "@muepordee/schema";
 import { Icon, Pinto, Plates, ReadyArt, StyleArt, ToolArt } from "./art.tsx";
 import { Checks, Choices, Pick, Stepper } from "./controls.tsx";
 import { COPY, type CopyText, type Lang } from "./copy.ts";
 import { stepNumber, STEPS, type Step } from "./nav.ts";
-import { buildRequest, joinPicks, KIT_PRESETS, kitTools, MAX_DAYS, MAX_PEOPLE, MEAL_COUNTS, mealsOf, splitPicks, styleOf, suggestBudget, toggleTool, unknownAllergies, type FormValues } from "./request.ts";
+import { buildRequest, joinPicks, KIT_GROUPS, KIT_PRESETS, kitTools, MAX_DAYS, MAX_PEOPLE, MEAL_COUNTS, mealsOf, splitPicks, styleOf, suggestBudget, toggleTool, unknownAllergies, type FormValues } from "./request.ts";
 
 /** The five allergy groups the data covers. The Thai word is what the engine reads. */
 export const ALLERGY_PICKS = ["ไข่", "กลูเตน", "ถั่วเหลือง", "ปลา", "กุ้ง"] as const;
@@ -134,6 +134,9 @@ export function cookable(kit: string, recipes: readonly Recipe[], snacks = false
   return { dishes: fits.length, mains: fits.filter((r) => r.meal_type === "main").length, total: planned.length };
 }
 
+/** Rice on the side needs one of these. */
+const COOKS_RICE: readonly KitchenTool[] = ["rice_cooker", "pot", "electric_pot", "multi_cooker"];
+
 /** How many dishes of this style the kitchen can make. */
 export const styleDishes = (style: CookStyle, kit: string, recipes: readonly Recipe[]): number =>
   recipes.filter((r) => matchesStyle(r, style) && fitsTools(r, kitTools(kit))).length;
@@ -208,32 +211,43 @@ function Answer({ step, form, lang, recipes, t, onChange, onEdit }: Props & { t:
     );
   }
   if (step === "kitchen") {
-    const can = cookable(form.kit, recipes, mealsOf(form) > 3);
+    const snacks = mealsOf(form) > 3;
+    const has = kitTools(form.kit);
+    const can = cookable(form.kit, recipes, snacks);
+    // What one more tool would add to this kitchen, so nobody has to guess what is worth ticking.
+    const gain = (tool: KitchenTool): string | undefined => {
+      const n = has.includes(tool) ? 0 : cookable(toggleTool(form.kit, tool), recipes, snacks).dishes - can.dishes;
+      return n > 0 ? `${t.kitGain[0]} ${n} ${t.kitGain[n === 1 ? 1 : 2]}` : undefined;
+    };
     return (
       <>
         <div class="picks">
           <Pick on={form.kit === KIT_PRESETS.dorm} onClick={() => onChange({ kit: KIT_PRESETS.dorm })}>
             {t.kitDormTitle}
           </Pick>
+          <Pick on={form.kit === KIT_PRESETS.noStove} onClick={() => onChange({ kit: KIT_PRESETS.noStove })}>
+            {t.kitNoStoveTitle}
+          </Pick>
           <Pick on={form.kit === KIT_PRESETS.full} onClick={() => onChange({ kit: KIT_PRESETS.full })}>
             {t.kitFullTitle}
           </Pick>
         </div>
-        <Checks
-          legend={t.kitPick}
-          values={kitTools(form.kit)}
-          onToggle={(tool) => onChange({ kit: toggleTool(form.kit, tool) })}
-          options={KITCHEN_TOOLS.map((tool) => ({ value: tool, title: t.toolNames[tool], hint: t.toolHints[tool], art: <ToolArt tool={tool} /> }))}
-        />
-        <p class="note" role="status">
-          {t.kitCount[0]} <b>{can.dishes}</b> {t.kitCount[1]} {can.total} {t.kitCount[2]}
-          {can.mains < FEW_MAINS && (
-            <>
-              <br />
-              {/pot|rice_cooker/.test(form.kit) ? t.kitFew : t.kitNoRice}
-            </>
-          )}
+        <p class="note kit-count" role="status">
+          <span>
+            {t.kitCount[0]} <b>{can.dishes}</b> {t.kitCount[1]} {can.total} {t.kitCount[2]}
+          </span>
         </p>
+        {can.mains < FEW_MAINS && <p class="note">{has.some((x) => COOKS_RICE.includes(x)) ? t.kitFew : t.kitNoRice}</p>}
+        <p class="kit-pick">{t.kitPick}</p>
+        {KIT_GROUPS.map((group, i) => (
+          <Checks
+            key={i}
+            legend={t.kitGroups[i] ?? ""}
+            values={has}
+            onToggle={(tool) => onChange({ kit: toggleTool(form.kit, tool) })}
+            options={group.map((tool) => ({ value: tool, title: t.toolNames[tool], hint: t.toolHints[tool], extra: gain(tool), art: <ToolArt tool={tool} /> }))}
+          />
+        ))}
       </>
     );
   }

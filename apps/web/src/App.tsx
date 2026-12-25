@@ -255,7 +255,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
     const potDays = batch ? Math.max(1, ...plan.meals.filter((m) => m.recipe_id === recipe.id).map((m) => batchDays(plan.meals, m)).map((d) => d.last - d.first + 1)) : 1;
     return (
       <main lang={lang} class="app">
-        <RecipeView key={recipe.id} recipe={recipe} lang={lang} initialPortions={portionsFor(result.request) * potDays} potDays={potDays} onBack={onBack} />
+        <RecipeView key={recipe.id} recipe={recipe} lang={lang} initialPortions={portionsFor(result.request) * potDays} potDays={potDays} tools={result.request.constraints?.tools} onBack={onBack} />
       </main>
     );
   }

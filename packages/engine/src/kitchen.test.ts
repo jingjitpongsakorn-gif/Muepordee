@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { CookStyle, KitchenTool, PlanRequest } from "@muepordee/schema";
-import { batchDays, batchRounds, COOK_STYLES, fitsTools, KITCHEN_TOOLS, matchesStyle, MAX_BATCH_DAYS, toolNeeds } from "./kitchen.ts";
+import type { CookStyle, KitchenTool, PlanRequest, Recipe } from "@muepordee/schema";
+import { batchDays, batchRounds, COOK_STYLES, fitsTools, KITCHEN_TOOLS, kitchenNeeds, matchesStyle, MAX_BATCH_DAYS, toolNeeds } from "./kitchen.ts";
 import { generatePlan } from "./plan.ts";
 import { loadRecipes, samplePriceBook } from "./test-fixtures.ts";
 
@@ -13,6 +13,8 @@ const recipe = (id: string) => {
   if (!r) throw new Error(`no recipe ${id}`);
   return r;
 };
+
+const needsPan = (r: Recipe) => toolNeeds(r).some((g) => g.every((x) => x === "pan" || x === "electric_pan"));
 
 function plan(style: CookStyle | undefined, over: Partial<PlanRequest> = {}, tools: KitchenTool[] = DORM) {
   const r = generatePlan(RECIPES, PRICES, {
@@ -35,14 +37,45 @@ describe("kitchen tools", () => {
     expect(fitsTools(recipe("m_tunafried"), ["pan", "rice_cooker"])).toBe(true);
   });
   it("never offers a fried or stir-fried dish to a kitchen without a pan", () => {
-    const without = KITCHEN_TOOLS.filter((x) => x !== "pan");
-    const wrong = RECIPES.filter((r) => fitsTools(r, without) && /^(ผัด|ข้าวผัด|ไข่เจียว|ไข่ดาว)/.test(r.name_th) && toolNeeds(r).some((g) => g.length === 1 && g[0] === "pan"));
+    // A roasted wing is fine without a pan. Anything else that needs one is not.
+    const without = KITCHEN_TOOLS.filter((x) => x !== "pan" && x !== "electric_pan");
+    const wrong = RECIPES.filter((r) => fitsTools(r, without) && /^(ผัด|ข้าวผัด|ไข่เจียว|ไข่ดาว)/.test(r.name_th) && needsPan(r));
     expect(wrong).toEqual([]);
     expect(fitsTools(recipe("b_friedrice"), without)).toBe(false);
   });
   it("needs something to cook the rice that goes with a dish", () => {
     for (const r of RECIPES.filter((x) => x.serve_with.some((i) => i.item_id === "rice"))) {
       expect(fitsTools(r, ["pan", "microwave", "kettle"]), r.id).toBe(false);
+    }
+  });
+  it("offers no tool without an effect: each one opens up dishes in some small kitchen", () => {
+    const count = (tools: KitchenTool[]) => RECIPES.filter((r) => fitsTools(r, tools)).length;
+    const kitchens: KitchenTool[][] = [[], ["rice_cooker"], DORM];
+    for (const tool of KITCHEN_TOOLS) {
+      expect(Math.max(...kitchens.map((k) => count([...new Set([...k, tool])]) - count(k))), tool).toBeGreaterThan(0);
+    }
+  });
+  it("never makes a kitchen worse by adding a tool", () => {
+    for (const tool of KITCHEN_TOOLS) {
+      for (const r of RECIPES.filter((x) => fitsTools(x, DORM))) expect(fitsTools(r, [...DORM, tool]), r.id).toBe(true);
+    }
+  });
+  it("roasts whole pieces in dry heat, but no stir-fry", () => {
+    for (const tool of ["air_fryer", "oven", "grill"] as const) {
+      expect(fitsTools(recipe("m_wing"), [tool, "rice_cooker"]), tool).toBe(true);
+      expect(fitsTools(recipe("m_friedriceall"), [tool, "rice_cooker"]), tool).toBe(false);
+    }
+    expect(fitsTools(recipe("m_chickfried"), ["grill", "rice_cooker"])).toBe(false); // the flour sticks
+  });
+  it("keeps eggs that must be boiled and seafood out of the slow cooker", () => {
+    const slow = RECIPES.filter((r) => kitchenNeeds(r).dish.some((g) => g.includes("slow_cooker")));
+    expect(slow.length).toBeGreaterThan(3);
+    for (const r of slow) expect(r.ingredients.some((i) => /^egg$|shrimp|tilapia|squid/.test(i.item_id)), r.id).toBe(false);
+  });
+  it("only plans dishes a new kitchen can make", () => {
+    const tools: KitchenTool[] = ["multi_cooker", "air_fryer"];
+    for (let seed = 0; seed < 5; seed++) {
+      for (const m of plan(undefined, { seed }, tools).meals) expect(fitsTools(recipe(m.recipe_id), tools), m.recipe_id).toBe(true);
     }
   });
   it("only plans dishes the kitchen can make, over many seeds", () => {
@@ -99,7 +132,7 @@ describe("cooking style", () => {
     }
   });
   it("never calls a fried dish one-pot, soup or good for several days", () => {
-    for (const r of RECIPES.filter((x) => toolNeeds(x).some((g) => g.length === 1 && g[0] === "pan"))) {
+    for (const r of RECIPES.filter((x) => needsPan(x))) {
       for (const style of COOK_STYLES) expect(matchesStyle(r, style), `${r.id} ${style}`).toBe(false);
     }
   });
