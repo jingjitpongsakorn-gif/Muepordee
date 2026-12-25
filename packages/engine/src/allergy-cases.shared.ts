@@ -25,7 +25,7 @@ const plannedRecipes = (r: PlanResult): Recipe[] => {
 };
 
 /** Every case with these seeds. Split over a few test files, because files run side by side and one file does not. */
-export const allergyCases = (first: number, last: number): void => describe(`allergy cases (data-driven), seeds ${first} to ${last}`, () => {
+export const allergyCases = (first: number, last: number) => describe(`allergy cases (data-driven), seeds ${first} to ${last}`, () => {
   it("there are at least 10 safe-plan cases and the file is well formed", () => {
     expect(cases.filter((c) => c.absent).length).toBeGreaterThanOrEqual(10);
     expect(new Set(cases.map((c) => c.id)).size).toBe(cases.length);
