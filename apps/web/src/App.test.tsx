@@ -79,7 +79,7 @@ describe("StepPage", () => {
   });
   it("offers the cooking styles, and the big pot only for two days or more", () => {
     const html = page("style");
-    for (const s of ["any", "one_pot", "soup", "batch"]) expect(html).toContain(`value="${s}"`);
+    for (const s of ["any", "easy", "one_pot", "soup", "batch"]) expect(html).toContain(`value="${s}"`);
     expect(page("style", { days: "1" })).not.toContain('value="batch"');
   });
   it("shows tools and style on the summary", () => {

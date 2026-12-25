@@ -104,6 +104,8 @@ interface MenuProps {
   locks: ReadonlySet<string>;
   /** One big pot covers several days. */
   batch?: boolean;
+  /** The user asked for frozen ready meals. */
+  wantsReady?: boolean;
   onSwap: (day: number, slot: number) => void;
   onToggleLock: (day: number, slot: number) => void;
   onOpenRecipe: (recipeId: string) => void;
@@ -111,12 +113,13 @@ interface MenuProps {
 }
 
 /** The menu, one day at a time. */
-export function MenuView({ result, recipesById, lang, locks, batch = false, onSwap, onToggleLock, onOpenRecipe, initialDay = 0 }: MenuProps) {
+export function MenuView({ result, recipesById, lang, locks, batch = false, wantsReady = false, onSwap, onToggleLock, onOpenRecipe, initialDay = 0 }: MenuProps) {
   const t = COPY[lang];
   const days = [...new Set(result.meals.map((m) => m.day))];
   const [picked, setPicked] = useState(initialDay);
   const day = days.includes(picked) ? picked : 0;
   const meals = result.meals.filter((m) => m.day === day);
+  const hasReady = result.meals.some((m) => recipesById.get(m.recipe_id)?.ready_made);
   const potText = (m: PlannedMeal): string | null => {
     const { first, last } = batchDays(result.meals, m);
     if (!batch || first === last) return null;
@@ -136,6 +139,7 @@ export function MenuView({ result, recipesById, lang, locks, batch = false, onSw
         </div>
       )}
       {result.style && <p class="style-note">{styleText(result, t)}</p>}
+      {wantsReady && !hasReady && <p class="style-note">{t.readyNone}</p>}
       {meals.map((m) => {
         const r = recipesById.get(m.recipe_id);
         const pot = potText(m);
@@ -149,8 +153,8 @@ export function MenuView({ result, recipesById, lang, locks, batch = false, onSw
                 <small>{mealLabel(m, meals, t)}</small>
                 <b>{lang === "th" ? r.name_th : r.name_en}</b>
                 <span class="meal-meta">
-                  {r.time_minutes.total} {t.minutesUnit}
-                  <span class="link">{t.openRecipe}</span>
+                  {r.ready_made ? t.readyBadge : `${r.time_minutes.total} ${t.minutesUnit}`}
+                  <span class="link">{r.ready_made ? t.readyOpen : t.openRecipe}</span>
                 </span>
               </span>
             </button>
@@ -170,7 +174,8 @@ export function MenuView({ result, recipesById, lang, locks, batch = false, onSw
         );
       })}
       {batch && result.meals.some((m) => potText(m)) && <p class="note">{t.potSafety}</p>}
-      {result.meals.some((m) => recipesById.get(m.recipe_id)?.tested_in_kitchen === false) && <p class="note">{t.notCookedYet}</p>}
+      {hasReady && <p class="note">{t.readySample}</p>}
+      {result.meals.some((m) => recipesById.get(m.recipe_id)?.tested_in_kitchen === false && !recipesById.get(m.recipe_id)?.ready_made) && <p class="note">{t.notCookedYet}</p>}
     </section>
   );
 }

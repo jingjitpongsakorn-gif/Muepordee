@@ -1,0 +1,246 @@
+{
+ "sample": true,
+ "note": "SAMPLE. Made-up examples of frozen ready meals, not real products of any brand or store. 250 g and 0 minutes are placeholders. No prices here. Contents differ by brand, so all five allergen groups are set on purpose.",
+ "recipes": [
+  {
+   "id": "rm_basil_pork",
+   "name_th": "ข้าวกะเพราหมูสับแช่แข็ง",
+   "name_en": "Frozen basil pork with rice",
+   "meal_type": "main",
+   "protein_source": "pork",
+   "servings": 1,
+   "ready_made": true,
+   "ingredients": [
+    {
+     "item_id": "rm_basil_pork",
+     "name_th": "ข้าวกะเพราหมูสับแช่แข็ง (ตัวอย่าง)",
+     "grams": 250
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "อ่านส่วนผสมและสารก่อภูมิแพ้บนกล่องก่อน",
+    "อุ่นด้วยไมโครเวฟตามวิธีและเวลาบนกล่อง จนร้อนทั่วทั้งกล่อง"
+   ],
+   "time_minutes": {
+    "prep": 0,
+    "cook": 0,
+    "total": 0
+   },
+   "tags": [
+    "spicy"
+   ],
+   "appliances": [
+    "microwave"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "egg",
+    "gluten",
+    "soy",
+    "fish",
+    "shellfish"
+   ],
+   "tested_in_kitchen": false
+  },
+  {
+   "id": "rm_garlic_pork",
+   "name_th": "ข้าวหมูทอดกระเทียมแช่แข็ง",
+   "name_en": "Frozen garlic pork with rice",
+   "meal_type": "main",
+   "protein_source": "pork",
+   "servings": 1,
+   "ready_made": true,
+   "ingredients": [
+    {
+     "item_id": "rm_garlic_pork",
+     "name_th": "ข้าวหมูทอดกระเทียมแช่แข็ง (ตัวอย่าง)",
+     "grams": 250
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "อ่านส่วนผสมและสารก่อภูมิแพ้บนกล่องก่อน",
+    "อุ่นด้วยไมโครเวฟตามวิธีและเวลาบนกล่อง จนร้อนทั่วทั้งกล่อง"
+   ],
+   "time_minutes": {
+    "prep": 0,
+    "cook": 0,
+    "total": 0
+   },
+   "tags": [],
+   "appliances": [
+    "microwave"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "egg",
+    "gluten",
+    "soy",
+    "fish",
+    "shellfish"
+   ],
+   "tested_in_kitchen": false
+  },
+  {
+   "id": "rm_green_curry_chicken",
+   "name_th": "ข้าวแกงเขียวหวานไก่แช่แข็ง",
+   "name_en": "Frozen green curry chicken with rice",
+   "meal_type": "main",
+   "protein_source": "chicken",
+   "servings": 1,
+   "ready_made": true,
+   "ingredients": [
+    {
+     "item_id": "rm_green_curry_chicken",
+     "name_th": "ข้าวแกงเขียวหวานไก่แช่แข็ง (ตัวอย่าง)",
+     "grams": 250
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "อ่านส่วนผสมและสารก่อภูมิแพ้บนกล่องก่อน",
+    "อุ่นด้วยไมโครเวฟตามวิธีและเวลาบนกล่อง จนร้อนทั่วทั้งกล่อง"
+   ],
+   "time_minutes": {
+    "prep": 0,
+    "cook": 0,
+    "total": 0
+   },
+   "tags": [
+    "spicy"
+   ],
+   "appliances": [
+    "microwave"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "egg",
+    "gluten",
+    "soy",
+    "fish",
+    "shellfish"
+   ],
+   "tested_in_kitchen": false
+  },
+  {
+   "id": "rm_teriyaki_chicken",
+   "name_th": "ข้าวไก่เทริยากิแช่แข็ง",
+   "name_en": "Frozen teriyaki chicken with rice",
+   "meal_type": "main",
+   "protein_source": "chicken",
+   "servings": 1,
+   "ready_made": true,
+   "ingredients": [
+    {
+     "item_id": "rm_teriyaki_chicken",
+     "name_th": "ข้าวไก่เทริยากิแช่แข็ง (ตัวอย่าง)",
+     "grams": 250
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "อ่านส่วนผสมและสารก่อภูมิแพ้บนกล่องก่อน",
+    "อุ่นด้วยไมโครเวฟตามวิธีและเวลาบนกล่อง จนร้อนทั่วทั้งกล่อง"
+   ],
+   "time_minutes": {
+    "prep": 0,
+    "cook": 0,
+    "total": 0
+   },
+   "tags": [],
+   "appliances": [
+    "microwave"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "egg",
+    "gluten",
+    "soy",
+    "fish",
+    "shellfish"
+   ],
+   "tested_in_kitchen": false
+  },
+  {
+   "id": "rm_shrimp_fried_rice",
+   "name_th": "ข้าวผัดกุ้งแช่แข็ง",
+   "name_en": "Frozen shrimp fried rice",
+   "meal_type": "main",
+   "protein_source": "fish_seafood",
+   "servings": 1,
+   "ready_made": true,
+   "ingredients": [
+    {
+     "item_id": "rm_shrimp_fried_rice",
+     "name_th": "ข้าวผัดกุ้งแช่แข็ง (ตัวอย่าง)",
+     "grams": 250
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "อ่านส่วนผสมและสารก่อภูมิแพ้บนกล่องก่อน",
+    "อุ่นด้วยไมโครเวฟตามวิธีและเวลาบนกล่อง จนร้อนทั่วทั้งกล่อง"
+   ],
+   "time_minutes": {
+    "prep": 0,
+    "cook": 0,
+    "total": 0
+   },
+   "tags": [],
+   "appliances": [
+    "microwave"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "egg",
+    "gluten",
+    "soy",
+    "fish",
+    "shellfish"
+   ],
+   "tested_in_kitchen": false
+  },
+  {
+   "id": "rm_drunken_spaghetti_chicken",
+   "name_th": "สปาเก็ตตีขี้เมาไก่แช่แข็ง",
+   "name_en": "Frozen drunken spaghetti with chicken",
+   "meal_type": "main",
+   "protein_source": "chicken",
+   "servings": 1,
+   "ready_made": true,
+   "ingredients": [
+    {
+     "item_id": "rm_drunken_spaghetti_chicken",
+     "name_th": "สปาเก็ตตีขี้เมาไก่แช่แข็ง (ตัวอย่าง)",
+     "grams": 250
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "อ่านส่วนผสมและสารก่อภูมิแพ้บนกล่องก่อน",
+    "อุ่นด้วยไมโครเวฟตามวิธีและเวลาบนกล่อง จนร้อนทั่วทั้งกล่อง"
+   ],
+   "time_minutes": {
+    "prep": 0,
+    "cook": 0,
+    "total": 0
+   },
+   "tags": [
+    "spicy"
+   ],
+   "appliances": [
+    "microwave"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "egg",
+    "gluten",
+    "soy",
+    "fish",
+    "shellfish"
+   ],
+   "tested_in_kitchen": false
+  }
+ ]
+}

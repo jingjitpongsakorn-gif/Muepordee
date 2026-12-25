@@ -79,6 +79,7 @@ button[disabled] { opacity: .4; cursor: default; }
 .picks { display: flex; flex-wrap: wrap; gap: 10px; }
 .picks.center { justify-content: center; }
 .choices .field { margin-top: 20px; }
+.choices .note { margin-top: 10px; }
 .pick { display: inline-flex; align-items: center; gap: 6px; min-height: var(--touch); padding: 6px 14px; border-radius: var(--r-m); background: var(--paper); border: 2px solid var(--ink); font-weight: 500; }
 .pick .icon { width: 16px; height: 16px; }
 .pick:active { background: var(--turmeric-l); }

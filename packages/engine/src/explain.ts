@@ -93,7 +93,8 @@ export function explainPlan(
       });
     }
 
-    if (r.time_minutes.total <= QUICK_MINUTES) {
+    // A frozen meal is heated as its label says, so there is no time to promise.
+    if (!r.ready_made && r.time_minutes.total <= QUICK_MINUTES) {
       reasons.push({
         code: "quick",
         params: { minutes: r.time_minutes.total },

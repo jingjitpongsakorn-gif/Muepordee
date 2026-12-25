@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { COOK_STYLES, fitsTools, KITCHEN_TOOLS } from "@muepordee/engine";
+import { COOK_STYLES, fitsTools, KITCHEN_TOOLS, matchesStyle } from "@muepordee/engine";
 import type { CookStyle, DietStyle, Recipe } from "@muepordee/schema";
-import { Icon, Pinto, Plates, StyleArt, ToolArt } from "./art.tsx";
+import { Icon, Pinto, Plates, ReadyArt, StyleArt, ToolArt } from "./art.tsx";
 import { Checks, Choices, Pick, Stepper } from "./controls.tsx";
 import { COPY, type CopyText, type Lang } from "./copy.ts";
 import { stepNumber, STEPS, type Step } from "./nav.ts";
@@ -134,6 +134,10 @@ export function cookable(kit: string, recipes: readonly Recipe[], snacks = false
   return { dishes: fits.length, mains: fits.filter((r) => r.meal_type === "main").length, total: planned.length };
 }
 
+/** How many dishes of this style the kitchen can make. */
+export const styleDishes = (style: CookStyle, kit: string, recipes: readonly Recipe[]): number =>
+  recipes.filter((r) => matchesStyle(r, style) && fitsTools(r, kitTools(kit))).length;
+
 function Answer({ step, form, lang, recipes, t, onChange, onEdit }: Props & { t: CopyText }) {
   const adults = Number(form.adults);
   const children = Number(form.children);
@@ -235,14 +239,32 @@ function Answer({ step, form, lang, recipes, t, onChange, onEdit }: Props & { t:
   }
   if (step === "style") {
     const styles = (["any", ...COOK_STYLES] as const).filter((s) => s !== "batch" || days > 1);
+    const picked = styleOf(form);
+    const few = picked === "any" || picked === "batch" ? FEW_MAINS : styleDishes(picked, form.kit, recipes);
     return (
-      <Choices<CookStyle | "any">
-        name="style"
-        legend={t.stylePick}
-        value={styleOf(form)}
-        onChange={(style) => onChange({ style })}
-        options={styles.map((s) => ({ value: s, title: t.styles[s][0], hint: t.styles[s][1], art: <StyleArt style={s} /> }))}
-      />
+      <>
+        <Choices<CookStyle | "any">
+          name="style"
+          legend={t.stylePick}
+          value={picked}
+          onChange={(style) => onChange({ style })}
+          options={styles.map((s) => ({ value: s, title: t.styles[s][0], hint: t.styles[s][1], art: <StyleArt style={s} /> }))}
+        />
+        {few < FEW_MAINS && (
+          <p class="note" role="status">
+            {t.styleFew[0]} <b>{few}</b>
+            {lang === "th" ? " " : ""}
+            {t.styleFew[1]}
+          </p>
+        )}
+        <Checks
+          legend={t.readyLegend}
+          values={form.ready === "yes" ? ["ready"] : []}
+          onToggle={() => onChange({ ready: form.ready === "yes" ? "no" : "yes" })}
+          options={[{ value: "ready", title: t.readyTitle, hint: t.readyHint, art: <ReadyArt /> }]}
+        />
+        {form.ready === "yes" && <p class="note">{t.readyRules}</p>}
+      </>
     );
   }
   if (step === "diet") {
@@ -343,7 +365,7 @@ function Summary({ form, lang, onEdit }: { form: FormValues; lang: Lang; onEdit:
     ["days", t.daysLabel, `${form.days} ${t.daysUnit} · ${t.mealsPick[mealsOf(form)][0]}`],
     ["budget", t.budgetShort, `${Number(form.budget).toLocaleString("en-US")} ${t.baht}`],
     ["kitchen", t.kitTitle, kit],
-    ["style", t.styleTitle, t.styles[styleOf(form)][0]],
+    ["style", t.styleTitle, `${t.styles[styleOf(form)][0]}${form.ready === "yes" ? ` · ${t.readyShort}` : ""}`],
     ["diet", t.dietTitle, dislikes ? `${diet} · ${t.dislikes} ${dislikes}` : diet],
     ["allergies", t.allergyShort, wordsFor(form.allergies, ALLERGY_PICKS, t.allergyNames) || t.noneWord],
   ];

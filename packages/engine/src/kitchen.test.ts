@@ -64,7 +64,26 @@ describe("cooking style", () => {
   it("has real dishes for every style, also in a dorm", () => {
     for (const style of COOK_STYLES) {
       const dishes = RECIPES.filter((r) => r.meal_type === "main" && matchesStyle(r, style) && fitsTools(r, DORM));
-      expect(dishes.length, style).toBeGreaterThanOrEqual(10);
+      // Only three recipes are rice cooked together with everything else. More are being written.
+      expect(dishes.length, style).toBeGreaterThanOrEqual(style === "easy" ? 3 : 10);
+    }
+  });
+  it("easy is rice cooked in the pot with everything else, never rice on the side", () => {
+    const easy = RECIPES.filter((r) => matchesStyle(r, "easy"));
+    expect(easy.map((r) => r.id).sort()).toEqual(["m_dk_chickgingerrice", "m_rc_eggcarrot", "m_rc_mushroomrice"]);
+    for (const r of easy) {
+      expect(r.name_th, r.id).toMatch(/^ข้าวหุง/);
+      expect(r.ingredients.some((i) => i.item_id === "rice"), r.id).toBe(true);
+      expect(r.serve_with, r.id).toEqual([]);
+      expect(fitsTools(r, ["rice_cooker"]), r.id).toBe(true);
+    }
+  });
+  it("uses the few easy dishes about twice each and does not fill a week with them", () => {
+    for (let seed = 0; seed < 15; seed++) {
+      const r = plan("easy", { seed });
+      expect(r.style?.matched).toBeGreaterThanOrEqual(5);
+      expect(r.style?.matched).toBeLessThanOrEqual(8);
+      expect(new Set(r.meals.map((m) => m.recipe_id)).size).toBeGreaterThanOrEqual(8);
     }
   });
   it("never calls a fried dish one-pot, soup or good for several days", () => {
@@ -124,12 +143,10 @@ describe("cook once, eat for days", () => {
     const { meals } = plan("batch", { meals_per_day: 3 });
     for (const m of meals.filter((x) => x.meal_type === "breakfast")) expect(batchDays(meals, m)).toEqual({ first: m.day, last: m.day });
   });
-  it("never lets a style bring back an allergen", () => {
-    for (const style of COOK_STYLES) {
-      for (let seed = 0; seed < 10; seed++) {
-        for (const m of plan(style, { seed, constraints: { tools: DORM, cook_style: style, allergies: ["egg"] } }).meals) {
-          expect(recipe(m.recipe_id).ingredients.some((i) => i.item_id === "egg"), m.recipe_id).toBe(false);
-        }
+  it.each(COOK_STYLES)("never lets the style %s bring back an allergen", (style) => {
+    for (let seed = 0; seed < 10; seed++) {
+      for (const m of plan(style, { seed, constraints: { tools: DORM, cook_style: style, allergies: ["egg"] } }).meals) {
+        expect(recipe(m.recipe_id).ingredients.some((i) => i.item_id === "egg"), m.recipe_id).toBe(false);
       }
     }
   });

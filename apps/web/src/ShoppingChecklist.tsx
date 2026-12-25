@@ -1,6 +1,8 @@
 import { ESTIMATE_LABEL_TH, formatBaht, formatGrams } from "@muepordee/engine";
 import type { ShoppingList } from "@muepordee/schema";
+import { Pick } from "./controls.tsx";
 import { COPY, type Lang } from "./copy.ts";
+import { STORES, type StoreId } from "./stores.ts";
 
 interface Props {
   list: ShoppingList;
@@ -10,9 +12,18 @@ interface Props {
   onToggle: (itemId: string) => void;
   onCopy: () => void;
   copied?: boolean;
+  /** The store noted on the list. */
+  store?: StoreId | null;
+  onStore?: (store: StoreId | null) => void;
 }
 
-export function ShoppingChecklist({ list, checked, lang, onToggle, onCopy, copied }: Props) {
+/** The list to paste elsewhere. With a store on top it also says that the prices are not the store's. */
+export function listText(list: string, store: StoreId | null, lang: Lang): string {
+  const t = COPY[lang];
+  return store ? `${t.storeAt} ${t.storeNames[store]}\n${t.samplePrices}\n${list}` : list;
+}
+
+export function ShoppingChecklist({ list, checked, lang, onToggle, onCopy, copied, store = null, onStore }: Props) {
   const t = COPY[lang];
   const done = list.lines.filter((l) => checked.has(l.item_id)).length;
   return (
@@ -23,6 +34,19 @@ export function ShoppingChecklist({ list, checked, lang, onToggle, onCopy, copie
           {t.bought} {done}/{list.lines.length}
         </span>
       </div>
+      {onStore && (
+        <fieldset class="choices">
+          <legend>{t.storeTitle}</legend>
+          <div class="picks">
+            {STORES.map((s) => (
+              <Pick key={s} on={store === s} onClick={() => onStore(store === s ? null : s)}>
+                {t.storeNames[s]}
+              </Pick>
+            ))}
+          </div>
+          <p class="note">{t.storeNote}</p>
+        </fieldset>
+      )}
       <ul class="plain ledger">
         {list.lines.map((l) => {
           const have = checked.has(l.item_id);

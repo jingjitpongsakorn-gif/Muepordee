@@ -29,6 +29,7 @@ const { values } = parseArgs({
     diet: { type: "string", default: "any" },
     kit: { type: "string", default: "dorm" },
     style: { type: "string", default: "any" },
+    ready: { type: "boolean", default: false },
     prices: { type: "string" },
     why: { type: "boolean", default: false },
     help: { type: "boolean", default: false },
@@ -38,16 +39,16 @@ const { values } = parseArgs({
 if (values.help) {
   console.log(`ใช้: npm run plan -- --budget 700 --people 1 --days 7 [--meals 1|2|3|4|5] [--seed N]
   [--allergy "กะปิ,egg"] [--dislike "หมู,เห็ด"] [--diet any|vegetarian|no_pork]
-  [--kit dorm|full|pan,pot,rice_cooker,microwave,kettle] [--style any|one_pot|soup|batch] [--prices file.json] [--why]
+  [--kit dorm|full|pan,pot,rice_cooker,microwave,kettle] [--style any|easy|one_pot|soup|batch] [--ready] [--prices file.json] [--why]
 dorm = ไมโครเวฟ + หม้อหุงข้าว (ค่าเริ่มต้น), full = ทุกอย่าง, หรือเลือกเองคั่นด้วยจุลภาค
-batch = ทำทีเดียว กินหลายวัน`);
+easy = ข้าวหม้ออบ ใส่ทุกอย่างหม้อเดียว, batch = ทำทีเดียว กินหลายวัน
+--ready = ใส่อาหารแช่แข็งสำเร็จรูปด้วย (รายการตัวอย่าง ไม่ใช่สินค้าจริง)`);
   process.exit(0);
 }
 
 const split = (s: string): string[] => s.split(",").map((x) => x.trim()).filter((x) => x !== "");
-const recipes: Recipe[] = parseRecipes(
-  JSON.parse(readFileSync(new URL("../data/recipes.json", import.meta.url), "utf8")) as unknown,
-);
+const load = (file: string): Recipe[] => parseRecipes(JSON.parse(readFileSync(new URL(`../data/${file}`, import.meta.url), "utf8")) as unknown);
+const recipes: Recipe[] = [...load("recipes.json"), ...(values.ready ? load("ready-made-sample.json") : [])];
 const usingSample = values.prices === undefined;
 const prices: PriceBook = usingSample
   ? samplePriceBook(recipes)
@@ -61,6 +62,7 @@ const constraints: PlanConstraints = {
   dislikes: split(values.dislike as string),
   diet: values.diet as DietStyle,
   tools: [...(KITS[kit] ?? (split(kit) as KitchenTool[]))],
+  ...(values.ready ? { ready_made: true } : {}),
   ...(values.style === "any" ? {} : { cook_style: values.style as CookStyle }),
 };
 
@@ -115,7 +117,7 @@ result.meals.forEach((m, i) => {
     lastDay = m.day;
   }
   const r = byId.get(m.recipe_id) as Recipe;
-  console.log(`  ${mealNames[m.slot] ?? `มื้อ${m.slot + 1}`}: ${r.name_th}  (${r.time_minutes.total} นาที)`);
+  console.log(`  ${mealNames[m.slot] ?? `มื้อ${m.slot + 1}`}: ${r.name_th}  (${r.ready_made ? "อุ่นตามฉลาก" : `${r.time_minutes.total} นาที`})`);
   for (const reason of why[i]?.reasons ?? []) console.log(`      - ${reason.text_th}`);
 });
 

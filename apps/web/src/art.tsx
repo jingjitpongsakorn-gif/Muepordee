@@ -98,6 +98,18 @@ export function ToolArt({ tool }: { tool: KitchenTool }) {
   );
 }
 
+/** A frozen meal box: a snowflake on the lid and a slot that shows the food. */
+export function ReadyArt() {
+  return (
+    <svg class="row-art" viewBox="0 0 48 40" aria-hidden="true" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M4 8h40v27H4z" fill="var(--enamel-l)" />
+      <path d="M4 25h40v10H4z" fill="var(--chili)" />
+      <path d="M24 10.5v12M18.8 13.5l10.4 6M29.2 13.5l-10.4 6" fill="none" />
+      <path d="M12 30h24" stroke="var(--paper)" />
+    </svg>
+  );
+}
+
 /** Small drawings for the cooking style page. */
 export function StyleArt({ style }: { style: CookStyle | "any" }) {
   if (style === "one_pot") return <ToolArt tool="pot" />;
@@ -109,6 +121,15 @@ export function StyleArt({ style }: { style: CookStyle | "any" }) {
           <circle cx="15" cy="16" r="6" />
           <circle cx="33" cy="24" r="12" fill="var(--chili)" />
           <circle cx="33" cy="24" r="6" />
+        </>
+      )}
+      {style === "easy" && (
+        <>
+          <path d="M9 17q3-12 15-12t15 12z" fill="#fff" />
+          <circle cx="19" cy="12" r="2.6" fill="var(--chili)" stroke-width="2" />
+          <circle cx="29" cy="12" r="2.6" fill="var(--lime)" stroke-width="2" />
+          <path d="M8 22H3M40 22h5" stroke-width="5" />
+          <path d="M8 17h32v14q0 5-5 5H13q-5 0-5-5z" fill="var(--turmeric)" />
         </>
       )}
       {style === "soup" && (

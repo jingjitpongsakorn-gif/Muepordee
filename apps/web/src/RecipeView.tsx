@@ -41,7 +41,7 @@ export function RecipeView({ recipe, lang, initialPortions = 1, potDays = 1, onB
         <div class="ask">
           <div>
             <h1>{lang === "th" ? recipe.name_th : recipe.name_en}</h1>
-            <p>{`${recipe.time_minutes.total} ${t.minutesUnit}`}</p>
+            <p>{recipe.ready_made ? t.readyBadge : `${recipe.time_minutes.total} ${t.minutesUnit}`}</p>
           </div>
           <FoodArt recipe={recipe} />
         </div>
@@ -63,7 +63,7 @@ export function RecipeView({ recipe, lang, initialPortions = 1, potDays = 1, onB
             </>
           )}
         </p>
-        <h2>{t.ingredientsTitle}</h2>
+        <h2>{recipe.ready_made ? t.readyBuy : t.ingredientsTitle}</h2>
         <ul class="plain ledger ingredients">
           {items.map((i) => (
             <li key={i.item_id}>
@@ -73,15 +73,19 @@ export function RecipeView({ recipe, lang, initialPortions = 1, potDays = 1, onB
         </ul>
         <h2>{t.stepsTitle}</h2>
         <ol class="method">
-          {recipe.steps_th.map((s, n) => (
+          {(recipe.ready_made ? t.readySteps : recipe.steps_th).map((s, n) => (
             <li key={n}>{s}</li>
           ))}
         </ol>
-        <div class="timers">
-          <RecipeTimer minutes={recipe.time_minutes.prep} label={t.timerPrep} lang={lang} />
-          <RecipeTimer minutes={recipe.time_minutes.cook} label={t.timerCook} lang={lang} />
-        </div>
-        {!recipe.tested_in_kitchen && <p class="note">{t.notCookedYet}</p>}
+        {recipe.ready_made ? (
+          <p class="note lock">{t.readySample}</p>
+        ) : (
+          <div class="timers">
+            <RecipeTimer minutes={recipe.time_minutes.prep} label={t.timerPrep} lang={lang} />
+            <RecipeTimer minutes={recipe.time_minutes.cook} label={t.timerCook} lang={lang} />
+          </div>
+        )}
+        {!recipe.tested_in_kitchen && !recipe.ready_made && <p class="note">{t.notCookedYet}</p>}
         <p class="note">{t.disclaimerRecipe}</p>
         <p class="note">{t.disclaimerAllergy}</p>
       </div>

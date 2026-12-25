@@ -27,6 +27,13 @@ describe("plan CLI (npm run plan)", () => {
     expect(r.stdout).toContain("ไม่เดา");
   });
 
+  it("adds sample frozen meals when asked", () => {
+    const r = run("--budget", "3000", "--days", "3", "--ready", "--style", "easy");
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain("อุ่นตามฉลาก");
+    expect(r.stdout).toContain("(ตัวอย่าง)");
+  });
+
   it("same seed prints the same plan", () => {
     const a = run("--budget", "3000", "--days", "3", "--seed", "5");
     const b = run("--budget", "3000", "--days", "3", "--seed", "5");

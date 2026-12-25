@@ -73,6 +73,7 @@ export function parseRecipe(v: unknown, path = "recipe"): Recipe {
       oneOf(x, ALLERGENS, `${path}.allergens_conservative[${i}]`),
     ),
     tested_in_kitchen: o["tested_in_kitchen"] === true,
+    ...(o["ready_made"] === true ? { ready_made: true as const } : {}),
   };
 }
 

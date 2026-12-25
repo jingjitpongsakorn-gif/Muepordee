@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { batchDays, generatePlan, portionsFor, shoppingListText, type PlanResult } from "@muepordee/engine";
 import type { PlanRequest } from "@muepordee/schema";
 import { COPY, type Lang } from "./copy.ts";
-import { demoPriceBook, RECIPES, USING_SAMPLE_PRICES } from "./demo-data.ts";
+import { ALL_MEALS, demoPriceBook, RECIPES, USING_SAMPLE_PRICES } from "./demo-data.ts";
 import { clearState, loadState, restorePlan, saveState } from "./persist.ts";
 import { RecipeView } from "./RecipeView.tsx";
 import { BudgetPanel, isPlanned, MenuView, PlanProblem } from "./PlanView.tsx";
 import { peopleText, StepPage } from "./StepPage.tsx";
-import { ShoppingChecklist } from "./ShoppingChecklist.tsx";
+import { listText, ShoppingChecklist } from "./ShoppingChecklist.tsx";
+import { storeOf, type StoreId } from "./stores.ts";
 import { Pinto, TabArt } from "./art.tsx";
 import { nextStep, parseNav, previousStep, START, type Nav, type Step, type Tab } from "./nav.ts";
 import { swapMeal } from "./swap.ts";
@@ -15,8 +16,8 @@ import { ChatBox, type ChatLine } from "./ChatBox.tsx";
 import { applyChat, readMessage } from "./chat.ts";
 import { buildRequest, DEFAULT_FORM, updateForm, type FormValues } from "./request.ts";
 
-const BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
-const PRICES = demoPriceBook(RECIPES);
+const BY_ID = new Map(ALL_MEALS.map((r) => [r.id, r]));
+const PRICES = demoPriceBook(ALL_MEALS);
 
 /** The set with the key added, or taken out when it was there. Used on the latest set, so two quick taps both count. */
 const toggled = (set: ReadonlySet<string>, key: string): ReadonlySet<string> => {
@@ -65,7 +66,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
   useEffect(() => {
     void loadState().then((saved) => {
       if (!saved) return;
-      const plan = restorePlan(RECIPES, PRICES, saved);
+      const plan = restorePlan(ALL_MEALS, PRICES, saved);
       if (!isPlanned(plan)) return;
       setForm(saved.form);
       setDraft(saved.form);
@@ -123,7 +124,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
     setPlanning(true);
     // Let the "planning" page show first: the search blocks a slow phone for a moment.
     setTimeout(() => {
-      const plan = generatePlan(RECIPES, PRICES, built.request);
+      const plan = generatePlan(ALL_MEALS, PRICES, built.request);
       setForm(draft);
       setLocks(new Set());
       setChecked(new Set());
@@ -156,9 +157,16 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
     setCopied(false);
   };
 
+  // Only a note on the list, so the plan stays as it is.
+  const pickStore = (store: StoreId | null) => {
+    setForm((f) => ({ ...f, store: store ?? "" }));
+    setDraft((d) => ({ ...d, store: store ?? "" }));
+    setCopied(false);
+  };
+
   const copyList = () => {
     if (!result || !isPlanned(result.plan)) return;
-    const text = shoppingListText(result.plan.shopping, checked);
+    const text = listText(shoppingListText(result.plan.shopping, checked), storeOf(form.store), lang);
     void navigator.clipboard
       ?.writeText(text)
       .then(() => setCopied(true))
@@ -171,7 +179,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
 
   const swap = (day: number, slot: number) => {
     if (!result || !isPlanned(result.plan)) return;
-    const out = swapMeal(RECIPES, PRICES, result.request, result.plan, day, slot, locks);
+    const out = swapMeal(ALL_MEALS, PRICES, result.request, result.plan, day, slot, locks);
     if (out) {
       setNotice(null);
       setResult(out);
@@ -188,7 +196,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
     const reply = await readMessage(message, { apiUrl: chatApiUrl });
     let text = th ? reply.reply_th : reply.reply_en;
     if (reply.understood) {
-      const out = applyChat({ recipes: RECIPES, prices: PRICES, request: result.request, plan: result.plan, locks, form }, reply.patch);
+      const out = applyChat({ recipes: ALL_MEALS, prices: PRICES, request: result.request, plan: result.plan, locks, form }, reply.patch);
       if (out.ok) {
         setResult({ plan: out.plan, request: out.request });
         setLocks(out.locks);
@@ -285,6 +293,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
             lang={lang}
             locks={locks}
             batch={result.request.constraints?.cook_style === "batch"}
+            wantsReady={result.request.constraints?.ready_made === true}
             onSwap={swap}
             onToggleLock={toggleLock}
             onOpenRecipe={(id) => {
@@ -294,7 +303,7 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
           />
         )}
         {isPlanned(plan) && nav.tab === "shop" && (
-          <ShoppingChecklist list={plan.shopping} checked={checked} lang={lang} onToggle={toggleCheck} onCopy={copyList} copied={copied} />
+          <ShoppingChecklist list={plan.shopping} checked={checked} lang={lang} onToggle={toggleCheck} onCopy={copyList} copied={copied} store={storeOf(form.store)} onStore={pickStore} />
         )}
         {isPlanned(plan) && nav.tab === "chat" && <ChatBox lang={lang} lines={chatLines} busy={chatBusy} onSend={(m) => void sendChat(m)} />}
         <details class="legal">

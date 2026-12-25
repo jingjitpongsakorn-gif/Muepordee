@@ -77,3 +77,9 @@ Short log of choices, with the reason. Newest last.
 - **Why a script and not only a browser:** the browser built into our tools drops service workers after a reload, also on an empty test page, so it can show one offline start but not prove it stays. A real phone still has to be tried.
 - **Two quick taps on the shopping list both count now.** The second tap used to start from the old list.
 - Lighthouse 13.9.1 on the local build, first page only: performance 100, accessibility 100, best practices 100. SEO was 91 because there was no `robots.txt`; it is added.
+
+## 2026-12-25: frozen meals, an easy style, stores and plain day numbers
+- **Days are just numbers (1, 2, 3 …).** No weekday names anywhere, because a plan may start on any day. `options.test.tsx` checks the copy deck, pages, menu and copied list in both languages for weekday labels.
+- **Frozen ready meals are an opt-in toggle on the style page** (off by default), about one main meal every three days. They live in `data/ready-made-sample.json` marked `sample: true`, with one round 50-baht SAMPLE price for every box and all five allergen groups set on purpose, so they are never planned for anyone with an allergy or a vegetarian diet. No real product or price is claimed.
+- **A new cooking style "ง่าย ๆ" (Easy):** rice and everything else cooked together in one rice-cooker pot. Only three of the 130 recipes qualify today (`m_rc_mushroomrice`, `m_rc_eggcarrot`, `m_dk_chickgingerrice`), so the page says how few there are. More are being drafted.
+- **Stores start with Lotus's and Makro only.** Big C, Tops, 7-Eleven and CJ MORE are not listed yet. A store is only a note on the copied list, never a price, and the copy says we work with no store yet while emails to Lotus's and Makro await a reply.

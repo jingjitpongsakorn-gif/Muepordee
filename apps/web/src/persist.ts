@@ -20,7 +20,7 @@ const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every((x)
 
 /**
  * Answers saved by an older version of the app, in today's shape.
- * "people" was one number (all adults), the kitchen was "dorm" or "full", and there was no cooking style.
+ * "people" was one number (all adults), the kitchen was "dorm" or "full", and there was no cooking style, no frozen food and no store.
  */
 function upgradeForm(form: unknown): unknown {
   if (!isObj(form)) return form;
@@ -28,6 +28,8 @@ function upgradeForm(form: unknown): unknown {
   const out: Record<string, unknown> = typeof people === "string" && form["adults"] === undefined ? { ...rest, adults: people, children: "0" } : { ...form };
   if (out["kit"] === "dorm" || out["kit"] === "full") out["kit"] = KIT_PRESETS[out["kit"]];
   if (out["style"] === undefined) out["style"] = "any";
+  if (out["ready"] === undefined) out["ready"] = "no";
+  if (out["store"] === undefined) out["store"] = "";
   return out;
 }
 
@@ -37,7 +39,7 @@ export function decodeState(v: unknown): SavedState | null {
   const { request, meals, locks, checked } = v;
   const form = upgradeForm(v["form"]);
   if (!isObj(form) || !isObj(request) || !Array.isArray(meals) || !isStrList(locks) || !isStrList(checked)) return null;
-  for (const k of ["budget", "adults", "children", "days", "meals", "allergies", "dislikes", "kit", "style", "diet"]) {
+  for (const k of ["budget", "adults", "children", "days", "meals", "allergies", "dislikes", "kit", "style", "diet", "ready", "store"]) {
     if (typeof form[k] !== "string") return null;
   }
   const okMeals = meals.every(

@@ -11,7 +11,7 @@ export default defineConfig({
         id: "/",
         name: "มื้อพอดี",
         short_name: "มื้อพอดี",
-        description: "Budget to a week of meals, a shopping list and recipes.",
+        description: "Budget to a meal plan, a shopping list and recipes.",
         lang: "th",
         start_url: "/",
         scope: "/",

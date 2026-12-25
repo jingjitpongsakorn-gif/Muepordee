@@ -69,6 +69,9 @@ const ONE_POT = new Set([
   ...["m_soyegg", "m_chicksoy", "m_potatochick", "m_paloe", "m_dk_chickpotato", "m_rc_mushroomrice", "m_rc_eggcarrot", "m_dk_chickgingerrice"],
 ]);
 
+/** "ข้าวหม้ออบ": raw rice and everything else go into one rice cooker together. Porridge is not part of it. */
+const EASY = new Set(["m_rc_mushroomrice", "m_rc_eggcarrot", "m_dk_chickgingerrice"]);
+
 /**
  * Stews, curries and soups that can be made in a big pot and boiled again.
  * Left out on purpose: rice and noodles cooked into the dish, seafood, salads and anything fried.
@@ -78,8 +81,8 @@ const KEEPS = new Set([
   ...["m_dk_pumpkinsoup", "m_dk_veggiepot", "m_meatballsoup", "m_tofusoup", "m_tomyum", "m_greencurry", "m_greencurryveg", "m_redcurrypork"],
 ]);
 
-export const COOK_STYLES: readonly CookStyle[] = ["one_pot", "soup", "batch"];
-const STYLE_DISHES: Record<CookStyle, ReadonlySet<string>> = { one_pot: ONE_POT, soup: SOUP, batch: KEEPS };
+export const COOK_STYLES: readonly CookStyle[] = ["easy", "one_pot", "soup", "batch"];
+const STYLE_DISHES: Record<CookStyle, ReadonlySet<string>> = { easy: EASY, one_pot: ONE_POT, soup: SOUP, batch: KEEPS };
 
 export function matchesStyle(recipe: Pick<Recipe, "id">, style: CookStyle): boolean {
   return STYLE_DISHES[style].has(recipe.id);

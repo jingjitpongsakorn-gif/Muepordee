@@ -62,6 +62,19 @@ describe("buildRequest", () => {
     expect(any.ok && any.request.constraints).not.toHaveProperty("cook_style");
     expect(styleOf({ style: "odd" as never, days: "7" })).toBe("any");
   });
+  it("asks for frozen meals only when the user does, and never sends the store", () => {
+    const off = buildRequest(DEFAULT_FORM);
+    expect(off.ok && off.request.constraints).not.toHaveProperty("ready_made");
+    const on = buildRequest({ ...DEFAULT_FORM, ready: "yes", store: "makro" });
+    expect(on.ok && on.request.constraints?.ready_made).toBe(true);
+    expect(JSON.stringify(on)).not.toContain("makro");
+  });
+  it("takes any number of days from 1 to 14", () => {
+    for (let n = 1; n <= 14; n++) {
+      const r = buildRequest({ ...DEFAULT_FORM, days: String(n) });
+      expect(r.ok && r.request.days).toBe(n);
+    }
+  });
   it("ignores cook once, eat for days in a plan for one day", () => {
     expect(styleOf({ style: "batch", days: "1" })).toBe("any");
     expect(styleOf({ style: "batch", days: "2" })).toBe("batch");

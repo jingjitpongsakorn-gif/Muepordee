@@ -39,6 +39,11 @@ export interface Recipe {
   /** Conservative: "may contain". Used by the allergen hard filter (engine v2). */
   allergens_conservative: Allergen[];
   tested_in_kitchen: boolean;
+  /**
+   * A frozen meal from a shop that is only heated. Its one "ingredient" is the box itself.
+   * What is inside differs by brand, so it is never planned for someone with an allergy.
+   */
+  ready_made?: true;
 }
 
 /** How one ingredient is sold: whole packs only. */
@@ -61,8 +66,8 @@ export type DietStyle = "any" | "vegetarian" | "no_pork";
 /** Things in the user's kitchen. The stove is split into what stands on it. */
 export type KitchenTool = "pan" | "pot" | "rice_cooker" | "microwave" | "kettle";
 
-/** one_pot = the dish is made in one pot; soup = mostly dishes with a broth; batch = cook once, eat for up to 3 days. */
-export type CookStyle = "one_pot" | "soup" | "batch";
+/** easy = rice and everything else cooked together in one pot; one_pot = the dish is made in one pot; soup = mostly dishes with a broth; batch = cook once, eat for up to 3 days. */
+export type CookStyle = "easy" | "one_pot" | "soup" | "batch";
 
 /**
  * Personal limits. This stays on the device: it is never sent to a server or to AI.
@@ -89,6 +94,8 @@ export interface PlanConstraints {
   tools?: KitchenTool[];
   /** Soft preference for a way of cooking. It never makes a plan impossible and never beats an allergy. */
   cook_style?: CookStyle;
+  /** Also plan frozen ready meals, about one for every 3 days. Off unless the user asks for it. */
+  ready_made?: boolean;
   /** Soft preference: meals with a real protein source are favoured over vegetable-only meals. */
   prefer_protein?: boolean;
 }

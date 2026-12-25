@@ -77,9 +77,12 @@ export type FilterResult =
 /** Apply every personal limit. Allergies are checked first and fail closed. */
 export function applyConstraints(recipes: readonly Recipe[], constraints?: PlanConstraints): FilterResult {
   const allergies = constraints?.allergies ?? [];
-  const resolution = resolveAllergies(allergies, recipes);
+  // Frozen meals only take part when the user asked for them. Their names never explain an allergy word.
+  const usable = recipes.filter((r) => !r.ready_made || constraints?.ready_made === true);
+  const resolution = resolveAllergies(allergies, usable.filter((r) => !r.ready_made));
   if (!resolution.ok) return { ok: false, reason: "unresolved_allergen", unresolved: resolution.unresolved };
 
+  const hasAllergy = allergies.some((a) => normalizeTerm(a) !== "");
   const dislikes = (constraints?.dislikes ?? []).filter((d) => normalizeTerm(d) !== "");
   const diet = constraints?.diet ?? "any";
   const appliances = constraints?.appliances;
@@ -87,12 +90,13 @@ export function applyConstraints(recipes: readonly Recipe[], constraints?: PlanC
   const excluded = { allergy: 0, diet: 0, dislike: 0, appliance: 0 };
   const kept: Recipe[] = [];
 
-  for (const r of recipes) {
-    if (violatesAllergies(r, resolution)) excluded.allergy++;
+  for (const r of usable) {
+    // The contents of a frozen meal differ by brand, so with any allergy none is allowed.
+    if ((r.ready_made && hasAllergy) || violatesAllergies(r, resolution)) excluded.allergy++;
     else if (!fitsDiet(r, diet)) excluded.diet++;
     else if (dislikes.some((d) => matchesDislike(r, d))) excluded.dislike++;
     else if ((appliances && !fitsAppliances(r, appliances)) || (tools && !fitsTools(r, tools))) excluded.appliance++;
     else kept.push(r);
   }
-  return { ok: true, recipes: kept, report: { total: recipes.length, kept: kept.length, excluded } };
+  return { ok: true, recipes: kept, report: { total: usable.length, kept: kept.length, excluded } };
 }

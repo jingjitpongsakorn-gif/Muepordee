@@ -58,6 +58,15 @@ describe("plans saved by the first version", () => {
   });
 });
 
+describe("plans saved before frozen food and stores", () => {
+  it("opens with both switched off", () => {
+    const { ready: _r, store: _s, ...rest } = state.form;
+    void _r;
+    void _s;
+    expect(decodeState({ ...state, form: rest })?.form).toMatchObject({ ready: "no", store: "", budget: "1500" });
+  });
+});
+
 describe("IndexedDB store", () => {
   it("saves, loads and clears", async () => {
     expect(await loadState()).toBeNull();

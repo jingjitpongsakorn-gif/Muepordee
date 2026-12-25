@@ -13,6 +13,10 @@ export interface FormValues {
   kit: string;
   style: CookStyle | "any";
   diet: DietStyle;
+  /** "yes" = also plan frozen ready meals. */
+  ready: string;
+  /** The store noted on the shopping list ("" = none). It never changes the plan. */
+  store: string;
 }
 
 export type FormErrors = Partial<Record<"budget" | "people" | "days", true>>;
@@ -52,6 +56,8 @@ export const DEFAULT_FORM: FormValues = {
   kit: KIT_PRESETS.dorm,
   style: "any",
   diet: "any",
+  ready: "no",
+  store: "",
 };
 
 export const MAX_PEOPLE = 20;
@@ -85,6 +91,7 @@ export function buildRequest(
     diet: v.diet === "vegetarian" || v.diet === "no_pork" ? v.diet : "any",
     tools: kitTools(v.kit),
     ...(style === "any" ? {} : { cook_style: style }),
+    ...(v.ready === "yes" ? { ready_made: true } : {}),
   };
   return {
     ok: true,

@@ -101,7 +101,8 @@ function validateConstraints(c: PlanRequest["constraints"]): string | null {
   if (c.tools !== undefined && (!Array.isArray(c.tools) || c.tools.some((x) => !KITCHEN_TOOLS.includes(x)))) {
     return "tools must be a list of known kitchen tools";
   }
-  if (c.cook_style !== undefined && !COOK_STYLES.includes(c.cook_style)) return "cook_style must be one_pot, soup or batch";
+  if (c.cook_style !== undefined && !COOK_STYLES.includes(c.cook_style)) return "cook_style must be easy, one_pot, soup or batch";
+  if (c.ready_made !== undefined && typeof c.ready_made !== "boolean") return "ready_made must be true or false";
   return null;
 }
 
@@ -119,7 +120,7 @@ const ADJACENT_REPEAT_WEIGHT = 15; // same recipe in consecutive slots of the sa
 const VEGETABLE_ONLY_WEIGHT = 25; // per vegetable-only meal, only when the user asked for more protein
 const STYLE_WEIGHT = 25; // per meal short of the wanted cooking style
 /** How much of the plan should follow a style. "Soup" means mostly soup, not only soup. */
-const STYLE_SHARE = { one_pot: 1, soup: 0.7 } as const;
+const STYLE_SHARE = { easy: 1, one_pot: 1, soup: 0.7 } as const;
 /** A few matching dishes must not fill a whole week: each one counts at most this often. */
 const STYLE_REPEATS = 2;
 
@@ -150,8 +151,10 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   }
   const excluded = new Set(req.exclude_recipe_ids ?? []);
   const pools = new Map<MealType, Recipe[]>();
+  const readyPool = priced.filter((r) => r.ready_made && r.meal_type === "main" && !excluded.has(r.id));
   for (const type of new Set(slots.map((s) => s.meal_type))) {
-    const pool = priced.filter((r) => r.meal_type === type && !excluded.has(r.id));
+    const cooked = priced.filter((r) => r.meal_type === type && !r.ready_made && !excluded.has(r.id));
+    const pool = cooked.length === 0 && type === "main" ? readyPool : cooked;
     if (pool.length === 0) return { status: "no_recipes", meal_type: type };
     pools.set(type, pool);
   }
@@ -167,16 +170,25 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   const keeping = style === "batch" ? (pools.get("main") as Recipe[]).filter((r) => matchesStyle(r, "batch")) : [];
   const rounds = batchRounds(req.days);
   const roundUnit = new Map<string, { at: number[]; pool: Recipe[] }>();
+  // Frozen meals get their own places: the last main meal of every round, so a big pot is never split.
+  const readyAt = new Set<number>();
+  if (readyPool.length > 0) {
+    for (let day = 0; day < req.days; day++) {
+      if (rounds[day] === rounds[day + 1]) continue;
+      const last = slots.findLastIndex((s) => s.day === day && s.meal_type === "main");
+      if (!lockedAt.has(last)) readyAt.add(last);
+    }
+  }
   slots.forEach((s, i) => {
     const locked = lockedAt.get(i);
-    const batch = !locked && keeping.length > 0 && s.meal_type === "main";
+    const batch = !locked && !readyAt.has(i) && keeping.length > 0 && s.meal_type === "main";
     const key = `${rounds[s.day]}/${s.slot}`;
     const open = batch ? roundUnit.get(key) : undefined;
     if (open) {
       open.at.push(i);
       return;
     }
-    const unit = { at: [i], pool: locked ? [locked] : batch ? keeping : (pools.get(s.meal_type) as Recipe[]) };
+    const unit = { at: [i], pool: locked ? [locked] : readyAt.has(i) ? readyPool : batch ? keeping : (pools.get(s.meal_type) as Recipe[]) };
     units.push(unit);
     if (batch) roundUnit.set(key, unit);
   });
@@ -202,9 +214,9 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
 
   const follows = (r: Recipe): boolean => style !== undefined && matchesStyle(r, style);
   let styleTarget = 0;
-  if (style === "one_pot" || style === "soup") {
+  if (style !== undefined && style !== "batch") {
     for (const [type, pool] of pools) {
-      const wanted = Math.ceil(slots.filter((s) => s.meal_type === type).length * STYLE_SHARE[style]);
+      const wanted = Math.ceil(slots.filter((s, i) => s.meal_type === type && !readyAt.has(i)).length * STYLE_SHARE[style]);
       styleTarget += Math.min(wanted, STYLE_REPEATS * pool.filter(follows).length);
     }
   }
@@ -215,7 +227,7 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   const packMg: number[] = [];
   const priceSat: number[] = [];
   const compact = new Map<string, { k: number; mg: number }[]>();
-  for (const pool of [...pools.values(), [...lockedAt.values()]]) {
+  for (const pool of [...pools.values(), readyPool, [...lockedAt.values()]]) {
     for (const r of pool) {
       if (compact.has(r.id)) continue;
       compact.set(
