@@ -1,6 +1,6 @@
 {
  "schema": "lead-allergy-cases-v1",
- "note": "เคสจากหัวหน้าโปรเจกต์ (19-20 ธ.ค. 2026) ใช้ตรวจเอนจิน ผลคาดหวังคำนวณจาก 02-recipes.json ฉบับ 117 สูตร แยกจากการตรวจด้วยแท็ก: must_not_contain_item_ids คือวัตถุดิบที่ต้องไม่ปรากฏในสูตรที่ถูกเลือก (ตรวจจาก ingredients ตรงๆ) ไม่ใช่ทางการแพทย์ · ตัวเลข remaining_* คำนวณจาก recipes-v3-dorm.json (130 สูตร, 20 ธ.ค.) · ทุกเคสต้องได้ status ok ทั้งชุดหอพัก (microwave+rice_cooker) และชุดเต็ม ไม่มีสูตรที่มีอาหารที่แพ้หลุดเข้าแผน (ตรวจแล้วกับเอนจิน commit 00fe208: 0 leak)",
+ "note": "เคสจากหัวหน้าโปรเจกต์ (19-20 ธ.ค. 2026) ใช้ตรวจเอนจิน ผลคาดหวังคำนวณจาก 02-recipes.json ฉบับ 117 สูตร แยกจากการตรวจด้วยแท็ก: must_not_contain_item_ids คือวัตถุดิบที่ต้องไม่ปรากฏในสูตรที่ถูกเลือก (ตรวจจาก ingredients ตรงๆ) ไม่ใช่ทางการแพทย์ · ตัวเลข remaining_* คำนวณจาก data/recipes.json (140 สูตร, 25 ธ.ค.) · ทุกเคสต้องได้ status ok ทั้งชุดหอพัก (microwave+rice_cooker) และชุดเต็ม ไม่มีสูตรที่มีอาหารที่แพ้หลุดเข้าแผน (ตรวจแล้วกับเอนจิน commit 00fe208: 0 leak)",
  "safe_cases": [
   {
    "id": "L01",
@@ -17,20 +17,20 @@
     "saltedegg",
     "tofuegg"
    ],
-   "remaining_recipes": 88,
+   "remaining_recipes": 98,
    "remaining_by_meal_type": {
     "breakfast": 14,
-    "main": 64,
+    "main": 74,
     "snack": 10
    },
    "data_leaks_by_ingredient_check": [],
    "trap": "ตัวอย่างกับดัก: ไข่เค็ม/ไข่เป็ด/เต้าหู้ไข่ ชื่อวัตถุดิบไม่ใช่ \"ไข่ไก่\" แต่ต้องถูกตัด",
    "expect": "ok",
    "remaining_dorm_kit": {
-    "total": 46,
+    "total": 56,
     "by_meal_type": {
      "breakfast": 13,
-     "main": 23,
+     "main": 33,
      "snack": 10
     }
    }
@@ -51,20 +51,20 @@
     "redcurry",
     "shrimp"
    ],
-   "remaining_recipes": 94,
+   "remaining_recipes": 101,
    "remaining_by_meal_type": {
     "breakfast": 27,
-    "main": 57,
+    "main": 64,
     "snack": 10
    },
    "data_leaks_by_ingredient_check": [],
    "trap": "กับดัก: พริกแกงเขียวหวาน พริกแกงเผ็ด น้ำพริกเผา ซอสหอยนางรม ไม่มีคำว่ากุ้งในชื่อ",
    "expect": "ok",
    "remaining_dorm_kit": {
-    "total": 61,
+    "total": 68,
     "by_meal_type": {
      "breakfast": 21,
-     "main": 30,
+     "main": 37,
      "snack": 10
     }
    }
@@ -85,20 +85,20 @@
     "tilapia",
     "tuna"
    ],
-   "remaining_recipes": 98,
+   "remaining_recipes": 104,
    "remaining_by_meal_type": {
     "breakfast": 26,
-    "main": 62,
+    "main": 68,
     "snack": 10
    },
    "data_leaks_by_ingredient_check": [],
    "trap": "กับดัก: น้ำปลาเป็นเครื่องปรุงเล็กน้อยในหลายสูตร ที่ไม่ใช่สูตรปลา",
    "expect": "ok",
    "remaining_dorm_kit": {
-    "total": 48,
+    "total": 54,
     "by_meal_type": {
      "breakfast": 19,
-     "main": 19,
+     "main": 25,
      "snack": 10
     }
    }
@@ -120,20 +120,20 @@
     "tofuegg",
     "tofufirm"
    ],
-   "remaining_recipes": 59,
+   "remaining_recipes": 60,
    "remaining_by_meal_type": {
     "breakfast": 12,
-    "main": 41,
+    "main": 42,
     "snack": 6
    },
    "data_leaks_by_ingredient_check": [],
    "trap": "กับดัก: ซีอิ๊วขาวอยู่ในเกือบทุกสูตรผัด",
    "expect": "ok",
    "remaining_dorm_kit": {
-    "total": 33,
+    "total": 34,
     "by_meal_type": {
      "breakfast": 10,
-     "main": 17,
+     "main": 18,
      "snack": 6
     }
    }
@@ -153,9 +153,9 @@
     "seasoning",
     "soy"
    ],
-   "remaining_recipes": 42,
+   "remaining_recipes": 43,
    "remaining_by_meal_type": {
-    "main": 28,
+    "main": 29,
     "breakfast": 8,
     "snack": 6
    },
@@ -163,9 +163,9 @@
    "trap": "กับดัก: ซอสปรุงรสและซอสหอยนางรมมีแป้งสาลี ข้าวโอ๊ตเสี่ยงปนเปื้อน",
    "expect": "ok",
    "remaining_dorm_kit": {
-    "total": 30,
+    "total": 31,
     "by_meal_type": {
-     "main": 16,
+     "main": 17,
      "breakfast": 8,
      "snack": 6
     }
@@ -193,20 +193,20 @@
     "tilapia",
     "tuna"
    ],
-   "remaining_recipes": 70,
+   "remaining_recipes": 73,
    "remaining_by_meal_type": {
     "breakfast": 25,
-    "main": 36,
+    "main": 39,
     "snack": 9
    },
    "data_leaks_by_ingredient_check": [],
    "trap": "ต้องตัดทั้งสองกลุ่ม",
    "expect": "ok",
    "remaining_dorm_kit": {
-    "total": 45,
+    "total": 48,
     "by_meal_type": {
      "breakfast": 19,
-     "main": 17,
+     "main": 20,
      "snack": 9
     }
    }
@@ -233,20 +233,20 @@
     "tofuegg",
     "tofufirm"
    ],
-   "remaining_recipes": 51,
+   "remaining_recipes": 52,
    "remaining_by_meal_type": {
     "breakfast": 10,
-    "main": 36,
+    "main": 37,
     "snack": 5
    },
    "data_leaks_by_ingredient_check": [],
    "trap": "ดูว่ายังเหลือสูตรพอจัด 3 มื้อ/วันไหม",
    "expect": "ok",
    "remaining_dorm_kit": {
-    "total": 30,
+    "total": 31,
     "by_meal_type": {
      "breakfast": 9,
-     "main": 16,
+     "main": 17,
      "snack": 5
     }
    }
@@ -277,9 +277,9 @@
     "tofuegg",
     "tofufirm"
    ],
-   "remaining_recipes": 35,
+   "remaining_recipes": 36,
    "remaining_by_meal_type": {
-    "main": 24,
+    "main": 25,
     "snack": 4,
     "breakfast": 7
    },
@@ -287,9 +287,9 @@
    "trap": "ขอบเขต: เหลือสูตรน้อยมาก แอปต้องไม่แครช และต้องบอกชัดถ้าจัดไม่ได้",
    "expect": "ok",
    "remaining_dorm_kit": {
-    "total": 26,
+    "total": 27,
     "by_meal_type": {
-     "main": 15,
+     "main": 16,
      "snack": 4,
      "breakfast": 7
     }
@@ -368,20 +368,20 @@
     "redcurry",
     "shrimp"
    ],
-   "remaining_recipes": 94,
+   "remaining_recipes": 101,
    "remaining_by_meal_type": {
     "breakfast": 27,
-    "main": 57,
+    "main": 64,
     "snack": 10
    },
    "data_leaks_by_ingredient_check": [],
    "trap": "ต้องตัดสูตรที่ใช้พริกแกง/น้ำพริกเผา แม้ผู้ใช้ไม่ได้พิมพ์คำว่ากุ้ง",
    "expect": "ok",
    "remaining_dorm_kit": {
-    "total": 61,
+    "total": 68,
     "by_meal_type": {
      "breakfast": 21,
-     "main": 30,
+     "main": 37,
      "snack": 10
     }
    }

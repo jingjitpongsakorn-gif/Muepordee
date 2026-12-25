@@ -71,10 +71,13 @@ describe("the easy style", () => {
     expect(html.indexOf('value="easy"')).toBeLessThan(html.indexOf('value="one_pot"'));
   });
   it("says how few dishes there are, and only when there are few", () => {
-    const n = styleDishes("easy", KIT_PRESETS.dorm, RECIPES);
-    expect(n).toBe(3);
-    expect(page("style", { style: "easy" })).toContain(`${COPY.th.styleFew[0]} <b>${n}</b>`);
-    expect(page("style", { style: "easy" }, "en")).toContain(COPY.en.styleFew[1]);
+    const dormEasy = styleDishes("easy", KIT_PRESETS.dorm, RECIPES);
+    expect(dormEasy).toBe(13);
+    expect(page("style", { style: "easy" })).not.toContain(COPY.th.styleFew[0]);
+    const noRiceCooker = styleDishes("easy", "pan", RECIPES);
+    expect(noRiceCooker).toBe(0);
+    expect(page("style", { style: "easy", kit: "pan" })).toContain(`${COPY.th.styleFew[0]} <b>${noRiceCooker}</b>`);
+    expect(page("style", { style: "easy", kit: "pan" }, "en")).toContain(COPY.en.styleFew[1]);
     for (const style of ["any", "soup", "batch"] as const) expect(page("style", { style })).not.toContain(COPY.th.styleFew[0]);
   });
 });
@@ -121,7 +124,7 @@ describe("frozen ready meals in the app", () => {
   it("gives every box the same round sample price and leaves cooked prices alone", () => {
     expect(new Set(READY_MADE.map((r) => PRICES[r.ingredients[0]!.item_id]?.price_thb))).toEqual(new Set([50]));
     for (const [id, p] of Object.entries(demoPriceBook(RECIPES))) expect(PRICES[id]).toEqual(p);
-    expect(RECIPES).toHaveLength(130);
+    expect(RECIPES).toHaveLength(140);
   });
 });
 

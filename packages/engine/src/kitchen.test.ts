@@ -64,13 +64,26 @@ describe("cooking style", () => {
   it("has real dishes for every style, also in a dorm", () => {
     for (const style of COOK_STYLES) {
       const dishes = RECIPES.filter((r) => r.meal_type === "main" && matchesStyle(r, style) && fitsTools(r, DORM));
-      // Only three recipes are rice cooked together with everything else. More are being written.
-      expect(dishes.length, style).toBeGreaterThanOrEqual(style === "easy" ? 3 : 10);
+      expect(dishes.length, style).toBeGreaterThanOrEqual(10);
     }
   });
   it("easy is rice cooked in the pot with everything else, never rice on the side", () => {
     const easy = RECIPES.filter((r) => matchesStyle(r, "easy"));
-    expect(easy.map((r) => r.id).sort()).toEqual(["m_dk_chickgingerrice", "m_rc_eggcarrot", "m_rc_mushroomrice"]);
+    expect(easy.map((r) => r.id).sort()).toEqual([
+      "m_dk_chickgingerrice",
+      "m_rc_chickgarlic",
+      "m_rc_eggcarrot",
+      "m_rc_meatballchoy",
+      "m_rc_mushroomrice",
+      "m_rc_porkmushroom",
+      "m_rc_porksoy",
+      "m_rc_pumpkinchick",
+      "m_rc_sardinetom",
+      "m_rc_shrimpcarrot",
+      "m_rc_tilapiaginger",
+      "m_rc_tofuveg",
+      "m_rc_tunacorn",
+    ]);
     for (const r of easy) {
       expect(r.name_th, r.id).toMatch(/^ข้าวหุง/);
       expect(r.ingredients.some((i) => i.item_id === "rice"), r.id).toBe(true);
@@ -78,12 +91,11 @@ describe("cooking style", () => {
       expect(fitsTools(r, ["rice_cooker"]), r.id).toBe(true);
     }
   });
-  it("uses the few easy dishes about twice each and does not fill a week with them", () => {
+  it("follows easy over many seeds with variety", () => {
     for (let seed = 0; seed < 15; seed++) {
       const r = plan("easy", { seed });
-      expect(r.style?.matched).toBeGreaterThanOrEqual(5);
-      expect(r.style?.matched).toBeLessThanOrEqual(8);
-      expect(new Set(r.meals.map((m) => m.recipe_id)).size).toBeGreaterThanOrEqual(8);
+      expect(r.style?.matched).toBeGreaterThanOrEqual(12);
+      expect(new Set(r.meals.map((m) => m.recipe_id)).size).toBeGreaterThanOrEqual(10);
     }
   });
   it("never calls a fried dish one-pot, soup or good for several days", () => {

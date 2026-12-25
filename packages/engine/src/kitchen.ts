@@ -62,15 +62,30 @@ const SOUP = new Set([
   ...["b_dk_pumpkinporkjok", "b_dk_chickgingerjok", "b_dk_cornjok", "b_dk_porkmushroomjok", "b_dk_pumpkinchickjok"],
 ]);
 
+/** "ข้าวหม้ออบ": raw rice and everything else go into one rice cooker together. Porridge is not part of it. */
+const EASY = new Set([
+  "m_rc_mushroomrice",
+  "m_rc_eggcarrot",
+  "m_dk_chickgingerrice",
+  "m_rc_chickgarlic",
+  "m_rc_porksoy",
+  "m_rc_tilapiaginger",
+  "m_rc_tunacorn",
+  "m_rc_sardinetom",
+  "m_rc_shrimpcarrot",
+  "m_rc_pumpkinchick",
+  "m_rc_tofuveg",
+  "m_rc_meatballchoy",
+  "m_rc_porkmushroom",
+]);
+
 /** The dish itself is made in a single pot or rice cooker (rice on the side is separate). */
 const NOT_ONE_POT = new Set(["m_porkballnoodle", "m_kt_mamaegg", "m_kt_rnoodle", "b_kt_oateggs", "b_chickjok"]);
 const ONE_POT = new Set([
   ...[...SOUP].filter((id) => !NOT_ONE_POT.has(id)),
-  ...["m_soyegg", "m_chicksoy", "m_potatochick", "m_paloe", "m_dk_chickpotato", "m_rc_mushroomrice", "m_rc_eggcarrot", "m_dk_chickgingerrice"],
+  ...EASY,
+  ...["m_soyegg", "m_chicksoy", "m_potatochick", "m_paloe", "m_dk_chickpotato"],
 ]);
-
-/** "ข้าวหม้ออบ": raw rice and everything else go into one rice cooker together. Porridge is not part of it. */
-const EASY = new Set(["m_rc_mushroomrice", "m_rc_eggcarrot", "m_dk_chickgingerrice"]);
 
 /**
  * Stews, curries and soups that can be made in a big pot and boiled again.

@@ -1,7 +1,7 @@
 {
  "schema_version": 2,
- "generated": "2026-12-20",
- "count": 130,
+ "generated": "2026-12-25",
+ "count": 140,
  "note": "สูตรทำเอง ยังไม่ได้ลองทำทุกสูตร โภชนาการเป็นค่าประมาณ ข้อมูลภูมิแพ้เป็นแบบระวังไว้ก่อนจากส่วนประกอบหลักของสินค้า ต้องอ่านฉลากเสมอ",
  "recipes": [
   {
@@ -12539,6 +12539,912 @@
    "tested_in_kitchen": false,
    "source": "new 2026-12-20 (written in build window, data only; not cooked yet)",
    "dorm_note_th": "ใช้หม้อหุงข้าว/ไมโครเวฟเท่านั้น ยังไม่ได้ลองทำจริง ปริมาณน้ำและเวลาต้องทดสอบกับเครื่องจริง"
+  },
+  {
+   "id": "m_rc_chickgarlic",
+   "name_th": "ข้าวหุงไก่กระเทียมพริกไทย (หม้อหุงข้าว)",
+   "name_en": "Rice Cooker Garlic Pepper Chicken Rice",
+   "meal_type": "main",
+   "protein_source": "chicken",
+   "servings": 1,
+   "servings_note": "ต่อ 1 คน ตัวเลขทุกตัวเป็นต่อ 1 เสิร์ฟ ปรับตามจำนวนคนได้แบบเป็นสัดส่วน (ข้าว ข้าวเหนียว เส้น วุ้นเส้น และโอ๊ต = น้ำหนักก่อนหุงต้ม)",
+   "ingredients": [
+    {
+     "item_id": "rice",
+     "name_th": "ข้าวหอมมะลิ",
+     "grams": 90
+    },
+    {
+     "item_id": "chickthigh",
+     "name_th": "น่องติดสะโพกไก่",
+     "grams": 90
+    },
+    {
+     "item_id": "garlic",
+     "name_th": "กระเทียม",
+     "grams": 4
+    },
+    {
+     "item_id": "soy",
+     "name_th": "ซีอิ๊วขาว",
+     "grams": 6
+    },
+    {
+     "item_id": "scallion",
+     "name_th": "ต้นหอม-ผักชี",
+     "grams": 3
+    },
+    {
+     "item_id": "pepper",
+     "name_th": "พริกไทยป่น",
+     "grams": 0.3
+    },
+    {
+     "item_id": "salt",
+     "name_th": "เกลือป่น",
+     "grams": 0.5
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "หั่นไก่พอดีคำ หมักกับซีอิ๊วขาว พริกไทย กระเทียมสับ 10 นาที",
+    "ซาวข้าวใส่หม้อหุงข้าว เติมน้ำตามขีดปกติ (ลดเล็กน้อยเพราะไก่ปล่อยน้ำ) วางไก่ด้านบน กดหุง",
+    "เมื่อสุกคลุกเบาๆ โรยต้นหอมซอย"
+   ],
+   "time_minutes": {
+    "prep": 15,
+    "cook": 30,
+    "total": 45
+   },
+   "nutrition_estimate": {
+    "is_estimate": true,
+    "per_serving_dish_only": {
+     "kcal": 472,
+     "protein_g": 23,
+     "fat_g": 11,
+     "carb_g": 70
+    },
+    "per_serving_with_serve_with": {
+     "kcal": 472,
+     "protein_g": 23,
+     "fat_g": 11,
+     "carb_g": 70
+    },
+    "note": "ประมาณจากค่าโภชนาการเฉลี่ยต่อ 100 กรัมของวัตถุดิบ ไม่ได้ส่งตรวจแล็บ น้ำมันทอดนับ 40% เมื่อใช้ตั้งแต่ 20 กรัม ไม่ใช่คำแนะนำทางการแพทย์"
+   },
+   "tags": [
+    "budget",
+    "dorm-friendly",
+    "no-stove"
+   ],
+   "equipment_any_of": [
+    {
+     "id": "rice_cooker",
+     "name_th": "หม้อหุงข้าว"
+    }
+   ],
+   "appliances": [
+    "rice_cooker"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "gluten",
+    "soy"
+   ],
+   "cost_band": "low",
+   "cost_band_note": "คำนวณภายในจากราคาต้นแบบ 3 ธ.ค. ใช้จัดกลุ่มเท่านั้น ไม่ใช่ราคาที่แสดงผู้ใช้ ต้องคำนวณใหม่เมื่อมีข้อมูลราคาที่ใช้ได้",
+   "tested_in_kitchen": false,
+   "source": "new 2026-12-25 (written in build window, data only; not cooked yet)",
+   "dorm_note_th": "ใช้หม้อหุงข้าวเท่านั้น ยังไม่ได้ลองทำจริง ปริมาณน้ำและเวลาต้องทดสอบกับเครื่องจริง"
+  },
+  {
+   "id": "m_rc_porksoy",
+   "name_th": "ข้าวหุงหมูซีอิ๊ว (หม้อหุงข้าว)",
+   "name_en": "Rice Cooker Soy-Marinated Pork Rice",
+   "meal_type": "main",
+   "protein_source": "pork",
+   "servings": 1,
+   "servings_note": "ต่อ 1 คน ตัวเลขทุกตัวเป็นต่อ 1 เสิร์ฟ ปรับตามจำนวนคนได้แบบเป็นสัดส่วน (ข้าว ข้าวเหนียว เส้น วุ้นเส้น และโอ๊ต = น้ำหนักก่อนหุงต้ม)",
+   "ingredients": [
+    {
+     "item_id": "rice",
+     "name_th": "ข้าวหอมมะลิ",
+     "grams": 90
+    },
+    {
+     "item_id": "porkneck",
+     "name_th": "สันคอหมู",
+     "grams": 80
+    },
+    {
+     "item_id": "carrot",
+     "name_th": "แครอท",
+     "grams": 30
+    },
+    {
+     "item_id": "garlic",
+     "name_th": "กระเทียม",
+     "grams": 3
+    },
+    {
+     "item_id": "soy",
+     "name_th": "ซีอิ๊วขาว",
+     "grams": 8
+    },
+    {
+     "item_id": "oyster",
+     "name_th": "ซอสหอยนางรม",
+     "grams": 4
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "หั่นหมูเป็นชิ้นเล็ก หมักกับซีอิ๊วขาว ซอสหอยนางรม กระเทียมสับ 10 นาที",
+    "ซาวข้าวใส่หม้อหุงข้าว เติมน้ำตามขีด ใส่แครอทหั่นเต๋าและหมูหมัก กดหุง",
+    "เมื่อสุกคลุกให้เข้ากัน"
+   ],
+   "time_minutes": {
+    "prep": 15,
+    "cook": 30,
+    "total": 45
+   },
+   "nutrition_estimate": {
+    "is_estimate": true,
+    "per_serving_dish_only": {
+     "kcal": 490,
+     "protein_g": 21,
+     "fat_g": 13,
+     "carb_g": 72
+    },
+    "per_serving_with_serve_with": {
+     "kcal": 490,
+     "protein_g": 21,
+     "fat_g": 13,
+     "carb_g": 72
+    },
+    "note": "ประมาณจากค่าโภชนาการเฉลี่ยต่อ 100 กรัมของวัตถุดิบ ไม่ได้ส่งตรวจแล็บ น้ำมันทอดนับ 40% เมื่อใช้ตั้งแต่ 20 กรัม ไม่ใช่คำแนะนำทางการแพทย์"
+   },
+   "tags": [
+    "budget",
+    "dorm-friendly",
+    "no-stove"
+   ],
+   "equipment_any_of": [
+    {
+     "id": "rice_cooker",
+     "name_th": "หม้อหุงข้าว"
+    }
+   ],
+   "appliances": [
+    "rice_cooker"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "gluten",
+    "soy",
+    "shellfish"
+   ],
+   "cost_band": "low",
+   "cost_band_note": "คำนวณภายในจากราคาต้นแบบ 3 ธ.ค. ใช้จัดกลุ่มเท่านั้น ไม่ใช่ราคาที่แสดงผู้ใช้ ต้องคำนวณใหม่เมื่อมีข้อมูลราคาที่ใช้ได้",
+   "tested_in_kitchen": false,
+   "source": "new 2026-12-25 (written in build window, data only; not cooked yet)",
+   "dorm_note_th": "ใช้หม้อหุงข้าวเท่านั้น ยังไม่ได้ลองทำจริง ปริมาณน้ำและเวลาต้องทดสอบกับเครื่องจริง"
+  },
+  {
+   "id": "m_rc_tilapiaginger",
+   "name_th": "ข้าวหุงปลานิลขิง (หม้อหุงข้าว)",
+   "name_en": "Rice Cooker Ginger Tilapia Rice",
+   "meal_type": "main",
+   "protein_source": "fish_seafood",
+   "servings": 1,
+   "servings_note": "ต่อ 1 คน ตัวเลขทุกตัวเป็นต่อ 1 เสิร์ฟ ปรับตามจำนวนคนได้แบบเป็นสัดส่วน (ข้าว ข้าวเหนียว เส้น วุ้นเส้น และโอ๊ต = น้ำหนักก่อนหุงต้ม)",
+   "ingredients": [
+    {
+     "item_id": "rice",
+     "name_th": "ข้าวหอมมะลิ",
+     "grams": 90
+    },
+    {
+     "item_id": "tilapia",
+     "name_th": "ปลานิล",
+     "grams": 90
+    },
+    {
+     "item_id": "ginger",
+     "name_th": "ขิงแก่",
+     "grams": 6
+    },
+    {
+     "item_id": "scallion",
+     "name_th": "ต้นหอม-ผักชี",
+     "grams": 3
+    },
+    {
+     "item_id": "soy",
+     "name_th": "ซีอิ๊วขาว",
+     "grams": 6
+    },
+    {
+     "item_id": "salt",
+     "name_th": "เกลือป่น",
+     "grams": 1
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "หั่นปลาเป็นชิ้นพอคำ หมักกับซีอิ๊วขาว เกลือ และขิงหั่นเส้น 10 นาที",
+    "ซาวข้าวใส่หม้อหุงข้าว เติมน้ำตามขีด วางปลาไว้ด้านบน กดหุง",
+    "เมื่อสุกคลุกเบาๆ โรยต้นหอมซอย"
+   ],
+   "time_minutes": {
+    "prep": 15,
+    "cook": 30,
+    "total": 45
+   },
+   "nutrition_estimate": {
+    "is_estimate": true,
+    "per_serving_dish_only": {
+     "kcal": 400,
+     "protein_g": 25,
+     "fat_g": 3,
+     "carb_g": 70
+    },
+    "per_serving_with_serve_with": {
+     "kcal": 400,
+     "protein_g": 25,
+     "fat_g": 3,
+     "carb_g": 70
+    },
+    "note": "ประมาณจากค่าโภชนาการเฉลี่ยต่อ 100 กรัมของวัตถุดิบ ไม่ได้ส่งตรวจแล็บ น้ำมันทอดนับ 40% เมื่อใช้ตั้งแต่ 20 กรัม ไม่ใช่คำแนะนำทางการแพทย์"
+   },
+   "tags": [
+    "budget",
+    "dorm-friendly",
+    "no-stove"
+   ],
+   "equipment_any_of": [
+    {
+     "id": "rice_cooker",
+     "name_th": "หม้อหุงข้าว"
+    }
+   ],
+   "appliances": [
+    "rice_cooker"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "fish",
+    "gluten",
+    "soy"
+   ],
+   "cost_band": "low",
+   "cost_band_note": "คำนวณภายในจากราคาต้นแบบ 3 ธ.ค. ใช้จัดกลุ่มเท่านั้น ไม่ใช่ราคาที่แสดงผู้ใช้ ต้องคำนวณใหม่เมื่อมีข้อมูลราคาที่ใช้ได้",
+   "tested_in_kitchen": false,
+   "source": "new 2026-12-25 (written in build window, data only; not cooked yet)",
+   "dorm_note_th": "ใช้หม้อหุงข้าวเท่านั้น ยังไม่ได้ลองทำจริง ปริมาณน้ำและเวลาต้องทดสอบกับเครื่องจริง"
+  },
+  {
+   "id": "m_rc_tunacorn",
+   "name_th": "ข้าวหุงทูน่าข้าวโพด (หม้อหุงข้าว)",
+   "name_en": "Rice Cooker Tuna and Corn Rice",
+   "meal_type": "main",
+   "protein_source": "fish_seafood",
+   "servings": 1,
+   "servings_note": "ต่อ 1 คน ตัวเลขทุกตัวเป็นต่อ 1 เสิร์ฟ ปรับตามจำนวนคนได้แบบเป็นสัดส่วน (ข้าว ข้าวเหนียว เส้น วุ้นเส้น และโอ๊ต = น้ำหนักก่อนหุงต้ม)",
+   "ingredients": [
+    {
+     "item_id": "rice",
+     "name_th": "ข้าวหอมมะลิ",
+     "grams": 90
+    },
+    {
+     "item_id": "tuna",
+     "name_th": "ปลาทูน่ากระป๋อง",
+     "grams": 60
+    },
+    {
+     "item_id": "corn",
+     "name_th": "ข้าวโพดหวาน",
+     "grams": 30
+    },
+    {
+     "item_id": "onion",
+     "name_th": "หอมหัวใหญ่",
+     "grams": 20
+    },
+    {
+     "item_id": "soy",
+     "name_th": "ซีอิ๊วขาว",
+     "grams": 6
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "สะเด็ดน้ำทูน่า หอมหัวใหญ่ซอย ข้าวโพดพักไว้",
+    "ซาวข้าวใส่หม้อหุงข้าว เติมน้ำตามขีด ใส่ข้าวโพด หอมหัวใหญ่ ซีอิ๊วขาว กดหุง",
+    "เมื่อสุกใส่ทูน่าลงไป คลุกเบาๆ ปิดฝาอบต่อ 5 นาที"
+   ],
+   "time_minutes": {
+    "prep": 8,
+    "cook": 30,
+    "total": 38
+   },
+   "nutrition_estimate": {
+    "is_estimate": true,
+    "per_serving_dish_only": {
+     "kcal": 420,
+     "protein_g": 23,
+     "fat_g": 2,
+     "carb_g": 76
+    },
+    "per_serving_with_serve_with": {
+     "kcal": 420,
+     "protein_g": 23,
+     "fat_g": 2,
+     "carb_g": 76
+    },
+    "note": "ประมาณจากค่าโภชนาการเฉลี่ยต่อ 100 กรัมของวัตถุดิบ ไม่ได้ส่งตรวจแล็บ น้ำมันทอดนับ 40% เมื่อใช้ตั้งแต่ 20 กรัม ไม่ใช่คำแนะนำทางการแพทย์"
+   },
+   "tags": [
+    "budget",
+    "dorm-friendly",
+    "no-stove"
+   ],
+   "equipment_any_of": [
+    {
+     "id": "rice_cooker",
+     "name_th": "หม้อหุงข้าว"
+    }
+   ],
+   "appliances": [
+    "rice_cooker"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "fish",
+    "gluten",
+    "soy"
+   ],
+   "cost_band": "low",
+   "cost_band_note": "คำนวณภายในจากราคาต้นแบบ 3 ธ.ค. ใช้จัดกลุ่มเท่านั้น ไม่ใช่ราคาที่แสดงผู้ใช้ ต้องคำนวณใหม่เมื่อมีข้อมูลราคาที่ใช้ได้",
+   "tested_in_kitchen": false,
+   "source": "new 2026-12-25 (written in build window, data only; not cooked yet)",
+   "dorm_note_th": "ใช้หม้อหุงข้าวเท่านั้น ยังไม่ได้ลองทำจริง ปริมาณน้ำและเวลาต้องทดสอบกับเครื่องจริง"
+  },
+  {
+   "id": "m_rc_sardinetom",
+   "name_th": "ข้าวหุงปลาซาร์ดีนมะเขือเทศ (หม้อหุงข้าว)",
+   "name_en": "Rice Cooker Sardine Tomato Rice",
+   "meal_type": "main",
+   "protein_source": "fish_seafood",
+   "servings": 1,
+   "servings_note": "ต่อ 1 คน ตัวเลขทุกตัวเป็นต่อ 1 เสิร์ฟ ปรับตามจำนวนคนได้แบบเป็นสัดส่วน (ข้าว ข้าวเหนียว เส้น วุ้นเส้น และโอ๊ต = น้ำหนักก่อนหุงต้ม)",
+   "ingredients": [
+    {
+     "item_id": "rice",
+     "name_th": "ข้าวหอมมะลิ",
+     "grams": 90
+    },
+    {
+     "item_id": "sardine",
+     "name_th": "ปลาซาร์ดีนกระป๋อง",
+     "grams": 60
+    },
+    {
+     "item_id": "tomato",
+     "name_th": "มะเขือเทศสีดา",
+     "grams": 50
+    },
+    {
+     "item_id": "onion",
+     "name_th": "หอมหัวใหญ่",
+     "grams": 20
+    },
+    {
+     "item_id": "garlic",
+     "name_th": "กระเทียม",
+     "grams": 2
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "หอมหัวใหญ่ซอย มะเขือเทศหั่นชิ้น ปลาซาร์ดีนฉีกเป็นชิ้นใหญ่",
+    "ซาวข้าวใส่หม้อหุงข้าว เติมน้ำตามขีด (ลดเล็กน้อย เพราะปลาและมะเขือเทศมีน้ำ) ใส่ทุกอย่าง กดหุง",
+    "เมื่อสุกคลุกเบาๆ"
+   ],
+   "time_minutes": {
+    "prep": 8,
+    "cook": 30,
+    "total": 38
+   },
+   "nutrition_estimate": {
+    "is_estimate": true,
+    "per_serving_dish_only": {
+     "kcal": 460,
+     "protein_g": 22,
+     "fat_g": 8,
+     "carb_g": 73
+    },
+    "per_serving_with_serve_with": {
+     "kcal": 460,
+     "protein_g": 22,
+     "fat_g": 8,
+     "carb_g": 73
+    },
+    "note": "ประมาณจากค่าโภชนาการเฉลี่ยต่อ 100 กรัมของวัตถุดิบ ไม่ได้ส่งตรวจแล็บ น้ำมันทอดนับ 40% เมื่อใช้ตั้งแต่ 20 กรัม ไม่ใช่คำแนะนำทางการแพทย์"
+   },
+   "tags": [
+    "budget",
+    "dorm-friendly",
+    "no-stove"
+   ],
+   "equipment_any_of": [
+    {
+     "id": "rice_cooker",
+     "name_th": "หม้อหุงข้าว"
+    }
+   ],
+   "appliances": [
+    "rice_cooker"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "fish"
+   ],
+   "cost_band": "low",
+   "cost_band_note": "คำนวณภายในจากราคาต้นแบบ 3 ธ.ค. ใช้จัดกลุ่มเท่านั้น ไม่ใช่ราคาที่แสดงผู้ใช้ ต้องคำนวณใหม่เมื่อมีข้อมูลราคาที่ใช้ได้",
+   "tested_in_kitchen": false,
+   "source": "new 2026-12-25 (written in build window, data only; not cooked yet)",
+   "dorm_note_th": "ใช้หม้อหุงข้าวเท่านั้น ยังไม่ได้ลองทำจริง ปริมาณน้ำและเวลาต้องทดสอบกับเครื่องจริง"
+  },
+  {
+   "id": "m_rc_shrimpcarrot",
+   "name_th": "ข้าวหุงกุ้งแครอท (หม้อหุงข้าว)",
+   "name_en": "Rice Cooker Shrimp and Carrot Rice",
+   "meal_type": "main",
+   "protein_source": "fish_seafood",
+   "servings": 1,
+   "servings_note": "ต่อ 1 คน ตัวเลขทุกตัวเป็นต่อ 1 เสิร์ฟ ปรับตามจำนวนคนได้แบบเป็นสัดส่วน (ข้าว ข้าวเหนียว เส้น วุ้นเส้น และโอ๊ต = น้ำหนักก่อนหุงต้ม)",
+   "ingredients": [
+    {
+     "item_id": "rice",
+     "name_th": "ข้าวหอมมะลิ",
+     "grams": 90
+    },
+    {
+     "item_id": "shrimp",
+     "name_th": "กุ้งแช่แข็งปอกเปลือก",
+     "grams": 70
+    },
+    {
+     "item_id": "carrot",
+     "name_th": "แครอท",
+     "grams": 30
+    },
+    {
+     "item_id": "garlic",
+     "name_th": "กระเทียม",
+     "grams": 3
+    },
+    {
+     "item_id": "soy",
+     "name_th": "ซีอิ๊วขาว",
+     "grams": 6
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "กุ้งละลายน้ำแล้วพักไว้ แครอทหั่นเต๋า",
+    "ซาวข้าวใส่หม้อหุงข้าว เติมน้ำตามขีด ใส่แครอท กระเทียมสับ ซีอิ๊วขาว กดหุง",
+    "เมื่อข้าวเริ่มแห้งเปิดฝาใส่กุ้ง ปิดฝาหุงต่อจนกุ้งสุก คลุกเบาๆ"
+   ],
+   "time_minutes": {
+    "prep": 10,
+    "cook": 30,
+    "total": 40
+   },
+   "nutrition_estimate": {
+    "is_estimate": true,
+    "per_serving_dish_only": {
+     "kcal": 390,
+     "protein_g": 19,
+     "fat_g": 2,
+     "carb_g": 72
+    },
+    "per_serving_with_serve_with": {
+     "kcal": 390,
+     "protein_g": 19,
+     "fat_g": 2,
+     "carb_g": 72
+    },
+    "note": "ประมาณจากค่าโภชนาการเฉลี่ยต่อ 100 กรัมของวัตถุดิบ ไม่ได้ส่งตรวจแล็บ น้ำมันทอดนับ 40% เมื่อใช้ตั้งแต่ 20 กรัม ไม่ใช่คำแนะนำทางการแพทย์"
+   },
+   "tags": [
+    "budget",
+    "dorm-friendly",
+    "no-stove"
+   ],
+   "equipment_any_of": [
+    {
+     "id": "rice_cooker",
+     "name_th": "หม้อหุงข้าว"
+    }
+   ],
+   "appliances": [
+    "rice_cooker"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "shellfish",
+    "gluten",
+    "soy"
+   ],
+   "cost_band": "low",
+   "cost_band_note": "คำนวณภายในจากราคาต้นแบบ 3 ธ.ค. ใช้จัดกลุ่มเท่านั้น ไม่ใช่ราคาที่แสดงผู้ใช้ ต้องคำนวณใหม่เมื่อมีข้อมูลราคาที่ใช้ได้",
+   "tested_in_kitchen": false,
+   "source": "new 2026-12-25 (written in build window, data only; not cooked yet)",
+   "dorm_note_th": "ใช้หม้อหุงข้าวเท่านั้น ยังไม่ได้ลองทำจริง ปริมาณน้ำและเวลาต้องทดสอบกับเครื่องจริง"
+  },
+  {
+   "id": "m_rc_pumpkinchick",
+   "name_th": "ข้าวหุงฟักทองไก่ (หม้อหุงข้าว)",
+   "name_en": "Rice Cooker Pumpkin Chicken Rice",
+   "meal_type": "main",
+   "protein_source": "chicken",
+   "servings": 1,
+   "servings_note": "ต่อ 1 คน ตัวเลขทุกตัวเป็นต่อ 1 เสิร์ฟ ปรับตามจำนวนคนได้แบบเป็นสัดส่วน (ข้าว ข้าวเหนียว เส้น วุ้นเส้น และโอ๊ต = น้ำหนักก่อนหุงต้ม)",
+   "ingredients": [
+    {
+     "item_id": "rice",
+     "name_th": "ข้าวหอมมะลิ",
+     "grams": 90
+    },
+    {
+     "item_id": "chickbreast",
+     "name_th": "อกไก่",
+     "grams": 70
+    },
+    {
+     "item_id": "pumpkin",
+     "name_th": "ฟักทอง",
+     "grams": 60
+    },
+    {
+     "item_id": "garlic",
+     "name_th": "กระเทียม",
+     "grams": 3
+    },
+    {
+     "item_id": "soy",
+     "name_th": "ซีอิ๊วขาว",
+     "grams": 6
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "หั่นอกไก่พอดีคำ หมักกับซีอิ๊วขาว กระเทียมสับ 10 นาที ฟักทองหั่นเต๋า",
+    "ซาวข้าวใส่หม้อหุงข้าว เติมน้ำตามขีด ใส่ฟักทองและไก่หมัก กดหุง",
+    "เมื่อสุกคลุกเบาๆ"
+   ],
+   "time_minutes": {
+    "prep": 15,
+    "cook": 30,
+    "total": 45
+   },
+   "nutrition_estimate": {
+    "is_estimate": true,
+    "per_serving_dish_only": {
+     "kcal": 415,
+     "protein_g": 23,
+     "fat_g": 3,
+     "carb_g": 74
+    },
+    "per_serving_with_serve_with": {
+     "kcal": 415,
+     "protein_g": 23,
+     "fat_g": 3,
+     "carb_g": 74
+    },
+    "note": "ประมาณจากค่าโภชนาการเฉลี่ยต่อ 100 กรัมของวัตถุดิบ ไม่ได้ส่งตรวจแล็บ น้ำมันทอดนับ 40% เมื่อใช้ตั้งแต่ 20 กรัม ไม่ใช่คำแนะนำทางการแพทย์"
+   },
+   "tags": [
+    "budget",
+    "dorm-friendly",
+    "no-stove"
+   ],
+   "equipment_any_of": [
+    {
+     "id": "rice_cooker",
+     "name_th": "หม้อหุงข้าว"
+    }
+   ],
+   "appliances": [
+    "rice_cooker"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "gluten",
+    "soy"
+   ],
+   "cost_band": "low",
+   "cost_band_note": "คำนวณภายในจากราคาต้นแบบ 3 ธ.ค. ใช้จัดกลุ่มเท่านั้น ไม่ใช่ราคาที่แสดงผู้ใช้ ต้องคำนวณใหม่เมื่อมีข้อมูลราคาที่ใช้ได้",
+   "tested_in_kitchen": false,
+   "source": "new 2026-12-25 (written in build window, data only; not cooked yet)",
+   "dorm_note_th": "ใช้หม้อหุงข้าวเท่านั้น ยังไม่ได้ลองทำจริง ปริมาณน้ำและเวลาต้องทดสอบกับเครื่องจริง"
+  },
+  {
+   "id": "m_rc_tofuveg",
+   "name_th": "ข้าวหุงเต้าหู้ผักรวม (หม้อหุงข้าว)",
+   "name_en": "Rice Cooker Tofu and Vegetable Rice",
+   "meal_type": "main",
+   "protein_source": "tofu",
+   "servings": 1,
+   "servings_note": "ต่อ 1 คน ตัวเลขทุกตัวเป็นต่อ 1 เสิร์ฟ ปรับตามจำนวนคนได้แบบเป็นสัดส่วน (ข้าว ข้าวเหนียว เส้น วุ้นเส้น และโอ๊ต = น้ำหนักก่อนหุงต้ม)",
+   "ingredients": [
+    {
+     "item_id": "rice",
+     "name_th": "ข้าวหอมมะลิ",
+     "grams": 90
+    },
+    {
+     "item_id": "tofufirm",
+     "name_th": "เต้าหู้ขาวแข็ง",
+     "grams": 80
+    },
+    {
+     "item_id": "carrot",
+     "name_th": "แครอท",
+     "grams": 30
+    },
+    {
+     "item_id": "babycorn",
+     "name_th": "ข้าวโพดอ่อน",
+     "grams": 20
+    },
+    {
+     "item_id": "mushroom",
+     "name_th": "เห็ดนางรมหลวง",
+     "grams": 30
+    },
+    {
+     "item_id": "soy",
+     "name_th": "ซีอิ๊วขาว",
+     "grams": 8
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "หั่นเต้าหู้ แครอท ข้าวโพดอ่อน และเห็ดเป็นชิ้นพอคำ",
+    "ซาวข้าวใส่หม้อหุงข้าว เติมน้ำตามขีด ใส่ผักและเต้าหู้ ราดซีอิ๊วขาว กดหุง",
+    "เมื่อสุกคลุกเบาๆ"
+   ],
+   "time_minutes": {
+    "prep": 10,
+    "cook": 30,
+    "total": 40
+   },
+   "nutrition_estimate": {
+    "is_estimate": true,
+    "per_serving_dish_only": {
+     "kcal": 400,
+     "protein_g": 14,
+     "fat_g": 5,
+     "carb_g": 75
+    },
+    "per_serving_with_serve_with": {
+     "kcal": 400,
+     "protein_g": 14,
+     "fat_g": 5,
+     "carb_g": 75
+    },
+    "note": "ประมาณจากค่าโภชนาการเฉลี่ยต่อ 100 กรัมของวัตถุดิบ ไม่ได้ส่งตรวจแล็บ น้ำมันทอดนับ 40% เมื่อใช้ตั้งแต่ 20 กรัม ไม่ใช่คำแนะนำทางการแพทย์"
+   },
+   "tags": [
+    "budget",
+    "dorm-friendly",
+    "no-stove",
+    "vegetarian"
+   ],
+   "equipment_any_of": [
+    {
+     "id": "rice_cooker",
+     "name_th": "หม้อหุงข้าว"
+    }
+   ],
+   "appliances": [
+    "rice_cooker"
+   ],
+   "vegetarian": true,
+   "allergens_conservative": [
+    "gluten",
+    "soy"
+   ],
+   "cost_band": "low",
+   "cost_band_note": "คำนวณภายในจากราคาต้นแบบ 3 ธ.ค. ใช้จัดกลุ่มเท่านั้น ไม่ใช่ราคาที่แสดงผู้ใช้ ต้องคำนวณใหม่เมื่อมีข้อมูลราคาที่ใช้ได้",
+   "tested_in_kitchen": false,
+   "source": "new 2026-12-25 (written in build window, data only; not cooked yet)",
+   "dorm_note_th": "ใช้หม้อหุงข้าวเท่านั้น ยังไม่ได้ลองทำจริง ปริมาณน้ำและเวลาต้องทดสอบกับเครื่องจริง"
+  },
+  {
+   "id": "m_rc_meatballchoy",
+   "name_th": "ข้าวหุงลูกชิ้นหมูผักกวางตุ้ง (หม้อหุงข้าว)",
+   "name_en": "Rice Cooker Pork Meatball and Choy Sum Rice",
+   "meal_type": "main",
+   "protein_source": "pork",
+   "servings": 1,
+   "servings_note": "ต่อ 1 คน ตัวเลขทุกตัวเป็นต่อ 1 เสิร์ฟ ปรับตามจำนวนคนได้แบบเป็นสัดส่วน (ข้าว ข้าวเหนียว เส้น วุ้นเส้น และโอ๊ต = น้ำหนักก่อนหุงต้ม)",
+   "ingredients": [
+    {
+     "item_id": "rice",
+     "name_th": "ข้าวหอมมะลิ",
+     "grams": 90
+    },
+    {
+     "item_id": "meatball",
+     "name_th": "ลูกชิ้นหมู",
+     "grams": 80
+    },
+    {
+     "item_id": "choy",
+     "name_th": "ผักกวางตุ้ง",
+     "grams": 40
+    },
+    {
+     "item_id": "carrot",
+     "name_th": "แครอท",
+     "grams": 20
+    },
+    {
+     "item_id": "soy",
+     "name_th": "ซีอิ๊วขาว",
+     "grams": 6
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "ลูกชิ้นผ่าครึ่ง ผักกวางตุ้งหั่นท่อน แครอทหั่นชิ้นเล็ก",
+    "ซาวข้าวใส่หม้อหุงข้าว เติมน้ำตามขีด ใส่แครอท ลูกชิ้น ซีอิ๊วขาว กดหุง",
+    "เมื่อข้าวเกือบสุกใส่ผักกวางตุ้ง ปิดฝาต่อจนผักสุก คลุกเบาๆ"
+   ],
+   "time_minutes": {
+    "prep": 10,
+    "cook": 30,
+    "total": 40
+   },
+   "nutrition_estimate": {
+    "is_estimate": true,
+    "per_serving_dish_only": {
+     "kcal": 470,
+     "protein_g": 17,
+     "fat_g": 12,
+     "carb_g": 73
+    },
+    "per_serving_with_serve_with": {
+     "kcal": 470,
+     "protein_g": 17,
+     "fat_g": 12,
+     "carb_g": 73
+    },
+    "note": "ประมาณจากค่าโภชนาการเฉลี่ยต่อ 100 กรัมของวัตถุดิบ ไม่ได้ส่งตรวจแล็บ น้ำมันทอดนับ 40% เมื่อใช้ตั้งแต่ 20 กรัม ไม่ใช่คำแนะนำทางการแพทย์"
+   },
+   "tags": [
+    "budget",
+    "dorm-friendly",
+    "no-stove"
+   ],
+   "equipment_any_of": [
+    {
+     "id": "rice_cooker",
+     "name_th": "หม้อหุงข้าว"
+    }
+   ],
+   "appliances": [
+    "rice_cooker"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "fish",
+    "gluten",
+    "soy"
+   ],
+   "cost_band": "low",
+   "cost_band_note": "คำนวณภายในจากราคาต้นแบบ 3 ธ.ค. ใช้จัดกลุ่มเท่านั้น ไม่ใช่ราคาที่แสดงผู้ใช้ ต้องคำนวณใหม่เมื่อมีข้อมูลราคาที่ใช้ได้",
+   "tested_in_kitchen": false,
+   "source": "new 2026-12-25 (written in build window, data only; not cooked yet)",
+   "dorm_note_th": "ใช้หม้อหุงข้าวเท่านั้น ยังไม่ได้ลองทำจริง ปริมาณน้ำและเวลาต้องทดสอบกับเครื่องจริง"
+  },
+  {
+   "id": "m_rc_porkmushroom",
+   "name_th": "ข้าวหุงหมูสับเห็ด (หม้อหุงข้าว)",
+   "name_en": "Rice Cooker Minced Pork and Mushroom Rice",
+   "meal_type": "main",
+   "protein_source": "pork",
+   "servings": 1,
+   "servings_note": "ต่อ 1 คน ตัวเลขทุกตัวเป็นต่อ 1 เสิร์ฟ ปรับตามจำนวนคนได้แบบเป็นสัดส่วน (ข้าว ข้าวเหนียว เส้น วุ้นเส้น และโอ๊ต = น้ำหนักก่อนหุงต้ม)",
+   "ingredients": [
+    {
+     "item_id": "rice",
+     "name_th": "ข้าวหอมมะลิ",
+     "grams": 90
+    },
+    {
+     "item_id": "porkmince",
+     "name_th": "หมูบด",
+     "grams": 70
+    },
+    {
+     "item_id": "mushroom",
+     "name_th": "เห็ดนางรมหลวง",
+     "grams": 40
+    },
+    {
+     "item_id": "garlic",
+     "name_th": "กระเทียม",
+     "grams": 3
+    },
+    {
+     "item_id": "oyster",
+     "name_th": "ซอสหอยนางรม",
+     "grams": 6
+    },
+    {
+     "item_id": "soy",
+     "name_th": "ซีอิ๊วขาว",
+     "grams": 4
+    }
+   ],
+   "serve_with": [],
+   "steps_th": [
+    "หมูบดคลุกกับซอสหอยนางรม ซีอิ๊วขาว กระเทียมสับ เห็ดหั่นชิ้น",
+    "ซาวข้าวใส่หม้อหุงข้าว เติมน้ำตามขีด (ลดเล็กน้อย เพราะหมูปล่อยน้ำ) ใส่หมูและเห็ด กดหุง",
+    "เมื่อสุกคลุกเบาๆ"
+   ],
+   "time_minutes": {
+    "prep": 10,
+    "cook": 30,
+    "total": 40
+   },
+   "nutrition_estimate": {
+    "is_estimate": true,
+    "per_serving_dish_only": {
+     "kcal": 505,
+     "protein_g": 20,
+     "fat_g": 16,
+     "carb_g": 72
+    },
+    "per_serving_with_serve_with": {
+     "kcal": 505,
+     "protein_g": 20,
+     "fat_g": 16,
+     "carb_g": 72
+    },
+    "note": "ประมาณจากค่าโภชนาการเฉลี่ยต่อ 100 กรัมของวัตถุดิบ ไม่ได้ส่งตรวจแล็บ น้ำมันทอดนับ 40% เมื่อใช้ตั้งแต่ 20 กรัม ไม่ใช่คำแนะนำทางการแพทย์"
+   },
+   "tags": [
+    "budget",
+    "dorm-friendly",
+    "no-stove"
+   ],
+   "equipment_any_of": [
+    {
+     "id": "rice_cooker",
+     "name_th": "หม้อหุงข้าว"
+    }
+   ],
+   "appliances": [
+    "rice_cooker"
+   ],
+   "vegetarian": false,
+   "allergens_conservative": [
+    "gluten",
+    "soy",
+    "shellfish"
+   ],
+   "cost_band": "low",
+   "cost_band_note": "คำนวณภายในจากราคาต้นแบบ 3 ธ.ค. ใช้จัดกลุ่มเท่านั้น ไม่ใช่ราคาที่แสดงผู้ใช้ ต้องคำนวณใหม่เมื่อมีข้อมูลราคาที่ใช้ได้",
+   "tested_in_kitchen": false,
+   "source": "new 2026-12-25 (written in build window, data only; not cooked yet)",
+   "dorm_note_th": "ใช้หม้อหุงข้าวเท่านั้น ยังไม่ได้ลองทำจริง ปริมาณน้ำและเวลาต้องทดสอบกับเครื่องจริง"
   }
  ],
  "appliances_note": "appliances = อุปกรณ์ที่ใช้ทำสูตรได้ (ใช้ได้ถ้ามีอย่างน้อย 1 อย่าง): stove / rice_cooker / microwave / kettle / no_cook (ไม่ใช้ความร้อน) · สูตรเดิม 100 สูตรแปลงจาก equipment_any_of (stove,microwave,none→no_cook) เติม kettle ให้สูตรที่ใช้บะหมี่กึ่งสำเร็จรูปเท่านั้น · สูตรเดิมยังไม่ได้ระบุ rice_cooker/kettle เพิ่ม (ยังไม่ตรวจทีละสูตร) · ขั้นตอนที่ใช้ไมโครเวฟ/กาต้มน้ำเป็นร่าง ยังไม่ได้ลองทำจริง กำลังไฟเครื่องต่างกัน ต้องตรวจว่าสุกทั่วเสมอ"
