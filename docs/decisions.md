@@ -99,3 +99,11 @@ Short log of choices, with the reason. Newest last.
 - **The photo leaves the device small and without location data.** The app cuts the metadata out and the server refuses a photo that still has any. Photos have their own limit (6 a minute), because each one costs more than a chat message.
 - **Not done:** no live model has been called, so we do not know yet how well it reads a real Thai fridge.
 - **The slow allergy test file is now three files** with the same cases and seeds, because test files run side by side.
+
+## 2026-12-26: words for unwanted food, and what the chat may guess
+- **A disliked food is now a list of ingredients, not a piece of text.** Before, "หอม" also removed bananas and jasmine rice (84 recipes), "fish" removed every dish with fish sauce, and "eggs" or "mushrooms" removed nothing while the chat said "Got it". Allergies are not touched: they keep their own stricter list.
+- **Known gap we chose:** the shop sells ต้นหอม and ผักชี as one bunch, so "ผักชี" also removes dishes with ต้นหอม.
+- **A food that no dish has is not saved.** The chat and the food page say so instead of pretending.
+- **The chat can set the whole budget** ("งบ 500", "budget to 500") with its own field `budget_set_thb`. It cannot come together with a change of the budget. Amounts per day or per person and percentages are not guessed.
+- **"No" is read before the rest:** "ไม่งดหมู" and "not vegetarian" take a diet back, "ไม่ต้องลดงบ 100" does nothing, and "ไม่กินหมูสามชั้น" is one cut and not all pork.
+- **To do before the server goes live:** the request limit is counted per address and per running copy of the server, so the AI key also needs a spending cap at the provider.

@@ -38,6 +38,30 @@ const CASES: [string, ChatPatch][] = [
   ["ไม่เอาเผ็ด", { add_dislikes: ["เผ็ด"] }],
   ["no shrimp", { add_dislikes: ["shrimp"] }],
   ["without mushroom and onion", { add_dislikes: ["mushroom", "onion"] }],
+  // one cut is not all pork, and a diet can be taken back
+  ["ไม่ชอบหมู", { diet: "no_pork" }],
+  ["ไม่กินหมูสามชั้น", { add_dislikes: ["หมูสามชั้น"] }],
+  ["no pork belly", { add_dislikes: ["pork belly"] }],
+  ["ไม่กินกุ้งและหมู", { diet: "no_pork", add_dislikes: ["กุ้ง"] }],
+  ["no fish or pork", { diet: "no_pork", add_dislikes: ["fish"] }],
+  ["ไม่ต้องงดหมูแล้ว", { diet: "any" }],
+  ["ไม่กินมังสวิรัติแล้ว", { diet: "any" }],
+  ["I'm not vegetarian", { diet: "any" }],
+  // the whole budget
+  ["งบ 500", { budget_set_thb: 500 }],
+  ["ตั้งงบ 800 บาท", { budget_set_thb: 800 }],
+  ["ลดงบเหลือ 500", { budget_set_thb: 500 }],
+  ["งบไม่เกิน 1,200 นะ", { budget_set_thb: 1200 }],
+  ["set my budget to 500.", { budget_set_thb: 500 }],
+  ["reduce the budget to 500", { budget_set_thb: 500 }],
+  ["ลดงบ ๑๐๐", { budget_delta_thb: -100 }],
+  ["ลดงบ 100 วันนี้", { budget_delta_thb: -100 }],
+  // spicy, and names of two words
+  ["ขอไม่เผ็ด", { add_dislikes: ["เผ็ด"] }],
+  ["not too spicy please", { add_dislikes: ["spicy"] }],
+  ["I don't like spicy food", { add_dislikes: ["spicy"] }],
+  ["no bean sprouts and eggs", { add_dislikes: ["bean sprouts", "eggs"] }],
+  ["I don’t want any fish", { add_dislikes: ["fish"] }],
   // several things at once
   ["งดหมู ลดงบ 100", { diet: "no_pork", budget_delta_thb: -100 }],
   ["ลดงบ 100 และเพิ่มโปรตีน", { prefer_protein: true, budget_delta_thb: -100 }],
@@ -63,7 +87,12 @@ describe("interpretMessage: understood sentences", () => {
 });
 
 describe("interpretMessage: not understood", () => {
-  const NOT = ["", "   ", "สวัสดี", "hello", "วันนี้อากาศดีจัง", "ลดงบ", "budget", "!!!", "ไม่เอา"];
+  const NOT = [
+    ...["", "   ", "สวัสดี", "hello", "วันนี้อากาศดีจัง", "ลดงบ", "budget", "!!!", "ไม่เอา"],
+    // Said no to nothing, or an amount that is not for the whole plan. A wrong guess here would change the plan.
+    ...["ไม่ต้องลดงบ 100", "don't cut the budget 100", "ไม่ต้องเพิ่มโปรตีน", "ลดงบ 10%", "งบ 100 ต่อวัน", "งบ 100 บาทต่อคน", "budget 50 per day"],
+    ...["ไม่เอาแล้ว", "ไม่ชอบเมนูนี้", "ไม่เอาเมนูซ้ำ", "no thanks", "no problem", "I don't want this"],
+  ];
   it.each(NOT)("%j gives an empty patch and a polite reply", (message) => {
     const r = interpretMessage(message);
     expect(r.understood).toBe(false);
@@ -114,5 +143,6 @@ describe("describePatch", () => {
     const d = describePatch({ diet: "no_pork", budget_delta_thb: -1500, prefer_protein: true, add_dislikes: ["กุ้ง"] });
     expect(d.th).toBe("งดหมู · ไม่เอา กุ้ง · เน้นโปรตีนมากขึ้น · ลดงบ 1,500 บาท");
     expect(d.en).toBe("no pork · skip กุ้ง · more protein · budget down 1,500 THB");
+    expect(describePatch({ budget_set_thb: 1500 })).toEqual({ th: "ตั้งงบเป็น 1,500 บาท", en: "budget set to 1,500 THB" });
   });
 });

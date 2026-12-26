@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Recipe } from "@muepordee/schema";
 import { recipeAllergens } from "./allergens.ts";
-import { DORM_KIT, applyConstraints, fitsAppliances, fitsDiet, matchesDislike } from "./constraints.ts";
+import { DORM_KIT, applyConstraints, fitsAppliances, fitsDiet } from "./constraints.ts";
+import { matchesDislike } from "./foods.ts";
 import { loadRecipes } from "./test-fixtures.ts";
 
 const recipes = loadRecipes();

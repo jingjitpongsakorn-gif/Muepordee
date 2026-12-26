@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { COOK_STYLES, fitsTools, matchesStyle } from "@muepordee/engine";
+import { COOK_STYLES, fitsTools, matchesStyle, unusedDislikes } from "@muepordee/engine";
 import type { CookStyle, DietStyle, KitchenTool, Recipe } from "@muepordee/schema";
 import { Icon, Pinto, Plates, ReadyArt, StyleArt, ToolArt } from "./art.tsx";
 import { Checks, Choices, Pick, Stepper } from "./controls.tsx";
 import { COPY, type CopyText, type Lang } from "./copy.ts";
 import { PantryStep, pantryText } from "./PantryStep.tsx";
 import { stepNumber, STEPS, type Step } from "./nav.ts";
-import { buildRequest, joinPicks, KIT_GROUPS, KIT_PRESETS, kitTools, MAX_DAYS, MAX_PEOPLE, MEAL_COUNTS, mealsOf, splitPicks, styleOf, suggestBudget, toggleTool, unknownAllergies, type FormValues } from "./request.ts";
+import { buildRequest, joinPicks, KIT_GROUPS, KIT_PRESETS, kitTools, MAX_DAYS, MAX_PEOPLE, MEAL_COUNTS, mealsOf, splitPicks, splitTerms, styleOf, suggestBudget, toggleTool, unknownAllergies, type FormValues } from "./request.ts";
 
 /** The five allergy groups the data covers. The Thai word is what the engine reads. */
 export const ALLERGY_PICKS = ["ไข่", "กลูเตน", "ถั่วเหลือง", "ปลา", "กุ้ง"] as const;
@@ -286,6 +286,7 @@ function Answer({ step, form, lang, recipes, apiUrl, t, onChange, onEdit }: Prop
     );
   }
   if (step === "diet") {
+    const notFound = unusedDislikes(splitTerms(form.dislikes), recipes);
     return (
       <>
         <Choices<DietStyle>
@@ -300,6 +301,7 @@ function Answer({ step, form, lang, recipes, apiUrl, t, onChange, onEdit }: Prop
           ]}
         />
         <PickList key="dislikes" title={t.dislikesTitle} known={DISLIKE_PICKS} names={t.dislikeNames} value={form.dislikes} label={t.dislikesOther} placeholder={t.dislikesPlaceholder} onChange={(dislikes) => onChange({ dislikes })} />
+        {notFound.length > 0 && <p class="note" role="status">{t.foodNotFound.replace("{x}", notFound.join(", "))}</p>}
       </>
     );
   }

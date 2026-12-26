@@ -15,6 +15,13 @@ describe("parseChatPatch", () => {
     expect(r.ok && isEmptyPatch(r.patch)).toBe(true);
   });
 
+  it("takes a whole budget, but not together with a change of the budget", () => {
+    expect(parseChatPatch({ budget_set_thb: 500.4 })).toEqual({ ok: true, patch: { budget_set_thb: 500 } });
+    for (const bad of [{ budget_set_thb: 0 }, { budget_set_thb: -5 }, { budget_set_thb: "500" }, { budget_set_thb: 1e9 }, { budget_set_thb: NaN }, { budget_set_thb: 500, budget_delta_thb: 10 }]) {
+      expect(parseChatPatch(bad).ok, JSON.stringify(bad)).toBe(false);
+    }
+  });
+
   it("rejects fields that are not on the allowlist, allergies included", () => {
     for (const bad of [{ allergies: ["egg"] }, { constraints: {} }, { budget_thb: 5 }, { diet: "any", extra: 1 }]) {
       const r = parseChatPatch(bad);

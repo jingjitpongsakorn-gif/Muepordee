@@ -1,44 +1,12 @@
 import type { Appliance, DietStyle, PlanConstraints, Recipe } from "@muepordee/schema";
 import { normalizeTerm, resolveAllergies, violatesAllergies, type UnresolvedAllergen } from "./allergens.ts";
+import { matchesDislike } from "./foods.ts";
 import { fitsTools } from "./kitchen.ts";
 
 /** Default dorm kit: microwave + rice cooker. Recipes that need no heat are always allowed. */
 export const DORM_KIT: readonly Appliance[] = ["microwave", "rice_cooker"];
 
 const items = (r: Recipe) => [...r.ingredients, ...r.serve_with];
-
-/** English words people type for dislikes, mapped to the Thai fragments used in ingredient names. */
-const DISLIKE_ALIASES: Record<string, readonly string[]> = {
-  pork: ["หมู"],
-  chicken: ["ไก่"],
-  fish: ["ปลา"],
-  seafood: ["ปลา", "กุ้ง", "หอย", "ปู", "หมึก"],
-  shrimp: ["กุ้ง"],
-  egg: ["ไข่"],
-  tofu: ["เต้าหู้"],
-  mushroom: ["เห็ด"],
-  coriander: ["ผักชี"],
-  cilantro: ["ผักชี"],
-  onion: ["หอม"],
-  garlic: ["กระเทียม"],
-};
-
-/** Words that mean "no spicy food". */
-const SPICY_WORDS = ["spicy", "เผ็ด", "พริก"];
-
-/** True when the recipe contains something the user dislikes. */
-export function matchesDislike(recipe: Recipe, rawTerm: string): boolean {
-  const term = normalizeTerm(rawTerm);
-  if (term === "") return false;
-  if (SPICY_WORDS.includes(term) && recipe.tags.includes("spicy")) return true;
-  if (recipe.protein_source === term) return true;
-  const fragments = DISLIKE_ALIASES[term] ?? [term];
-  return fragments.some(
-    (f) =>
-      normalizeTerm(recipe.name_th).includes(f) ||
-      items(recipe).some((i) => i.item_id === f || normalizeTerm(i.name_th).includes(f)),
-  );
-}
 
 const PORK_WORDS = ["หมู", "แฮม", "เบคอน", "กุนเชียง", "ไส้กรอก", "แหนม", "pork", "bacon", "ham"];
 

@@ -40,7 +40,8 @@ export function applyChatPatch(request: PlanRequest, patch: ChatPatch, recipes: 
   if (patch.prefer_protein !== undefined) constraints.prefer_protein = patch.prefer_protein;
 
   const budget =
-    patch.budget_delta_thb === undefined ? request.budget_thb : Math.max(1, request.budget_thb + patch.budget_delta_thb);
+    patch.budget_set_thb ??
+    (patch.budget_delta_thb === undefined ? request.budget_thb : Math.max(1, request.budget_thb + patch.budget_delta_thb));
 
   const next: PlanRequest = { ...request, budget_thb: budget, constraints };
 

@@ -60,6 +60,7 @@ export const COPY = {
     chatApplied: "ปรับแผนแล้ว",
     chatReleased: "มื้อที่เก็บไว้บางมื้อไม่เข้ากับเงื่อนไขใหม่ จึงปล่อยให้เปลี่ยน:",
     chatCannotPlan: "ปรับตามนี้แล้วจัดแผนไม่ได้ เลยยังไม่เปลี่ยนอะไร",
+    foodNotFound: "ไม่พบ “{x}” ในเมนูของเรา ส่วนนี้จึงไม่มีผลกับแผน",
     chatTooLong: "ข้อความยาวเกินไป (ไม่เกิน 300 ตัวอักษร)",
     perPersonHint: "งบรวมทุกคนตลอดทั้งช่วง",
 
@@ -310,6 +311,7 @@ export const COPY = {
     chatApplied: "Plan updated",
     chatReleased: "Some kept meals did not fit the new limits, so they were released:",
     chatCannotPlan: "The plan could not be made with this change, so nothing was changed.",
+    foodNotFound: "None of our dishes has “{x}”, so it does not change the plan.",
     chatTooLong: "Message too long (300 characters at most)",
     perPersonHint: "Budget is the total for everyone for the whole period",
 

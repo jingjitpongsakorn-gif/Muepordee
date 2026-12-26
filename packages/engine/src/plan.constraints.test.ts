@@ -25,24 +25,7 @@ const planned = (r: PlanResult): Recipe[] => {
 };
 
 describe("allergen hard filter inside generatePlan", () => {
-  const cases: [string, "egg" | "gluten" | "soy" | "fish" | "shellfish"][] = [
-    ["egg", "egg"],
-    ["กะปิ", "shellfish"],
-    ["shrimp", "shellfish"],
-    ["น้ำปลา", "fish"],
-    ["ถั่วเหลือง", "soy"],
-  ];
-  for (const [term, category] of cases) {
-    it(`"${term}": no plan over 1,000 seeds contains ${category}`, () => {
-      for (let seed = 1; seed <= 1000; seed++) {
-        const r = generatePlan(recipes, prices, req({ seed, constraints: { allergies: [term] } }));
-        for (const rec of planned(r)) {
-          if (recipeAllergens(rec).includes(category)) throw new Error(`seed ${seed}: ${rec.id} has ${category}`);
-        }
-      }
-    }, 60_000);
-  }
-
+  // One allergy over 1,000 seeds: plan.allergy-seeds-1 to -3.test.ts, in files of their own so they run side by side.
   it("several allergies at once never leak through (200 seeds, 7 days)", () => {
     const allergies = ["egg", "กุ้ง", "ปลา"];
     for (let seed = 1; seed <= 200; seed++) {

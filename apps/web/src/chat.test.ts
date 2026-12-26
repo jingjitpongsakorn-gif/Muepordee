@@ -96,6 +96,17 @@ describe("applyChat", () => {
     }
   });
 
+  it("sets the whole budget", () => {
+    const out = applyChat(start(), { budget_set_thb: 700 });
+    expect(out.ok && [out.request.budget_thb, out.form.budget]).toEqual([700, "700"]);
+  });
+
+  it("says when no dish has the food, and does not save it", () => {
+    expect(applyChat(start(), { add_dislikes: ["สเต๊กจระเข้"] })).toEqual({ ok: false, reason: "unknown_food", unknown: ["สเต๊กจระเข้"] });
+    const out = applyChat(start(), { add_dislikes: ["สเต๊กจระเข้", "เห็ด"] });
+    expect(out.ok && [out.unknown, out.applied, out.form.dislikes]).toEqual([["สเต๊กจระเข้"], { add_dislikes: ["เห็ด"] }, "เห็ด"]);
+  });
+
   it("switches to vegetarian and shows it in the form", () => {
     const out = applyChat(start(), { diet: "vegetarian" });
     expect(out.ok && out.form.diet).toBe("vegetarian");

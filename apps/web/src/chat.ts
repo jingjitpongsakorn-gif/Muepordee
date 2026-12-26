@@ -1,4 +1,4 @@
-import { applyChatPatch, generatePlan, interpretMessage, mentionsAllergy, type PlanResult } from "@muepordee/engine";
+import { applyChatPatch, generatePlan, interpretMessage, mentionsAllergy, unusedDislikes, type PlanResult } from "@muepordee/engine";
 import {
   CHAT_MAX_MESSAGE_CHARS,
   isEmptyPatch,
@@ -65,8 +65,9 @@ export interface ChatState {
 }
 
 export type ChatApplied =
-  | { ok: true; plan: Planned; request: PlanRequest; locks: Set<string>; form: FormValues; released: number }
-  | { ok: false; reason: "nothing_to_change" | "cannot_plan" };
+  | { ok: true; plan: Planned; request: PlanRequest; locks: Set<string>; form: FormValues; released: number; unknown: string[]; applied: ChatPatch }
+  | { ok: false; reason: "nothing_to_change" | "cannot_plan" }
+  | { ok: false; reason: "unknown_food"; unknown: string[] };
 
 const lockKey = (day: number, slot: number): string => `${day}/${slot}`;
 
@@ -87,6 +88,14 @@ export function syncForm(form: FormValues, request: PlanRequest): FormValues {
  */
 export function applyChat(state: ChatState, patch: ChatPatch): ChatApplied {
   if (isEmptyPatch(patch)) return { ok: false, reason: "nothing_to_change" };
+  // Food that no recipe has is not saved as a wish: it would change nothing, and the user should hear that.
+  const unknown = unusedDislikes(patch.add_dislikes ?? [], state.recipes);
+  if (unknown.length > 0) {
+    const { add_dislikes = [], ...others } = patch;
+    const known = add_dislikes.filter((x) => !unknown.includes(x));
+    patch = { ...others, ...(known.length > 0 ? { add_dislikes: known } : {}) };
+    if (isEmptyPatch(patch)) return { ok: false, reason: "unknown_food", unknown };
+  }
   const { locked: _l, exclude_recipe_ids: _e, ...base } = state.request;
   void _l;
   void _e;
@@ -104,5 +113,7 @@ export function applyChat(state: ChatState, patch: ChatPatch): ChatApplied {
     locks: new Set((locked ?? []).map((l) => lockKey(l.day, l.slot))),
     form: syncForm(state.form, nextBase),
     released: patched.released.length,
+    unknown,
+    applied: patch,
   };
 }

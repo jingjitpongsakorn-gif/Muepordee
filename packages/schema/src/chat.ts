@@ -12,6 +12,8 @@ export interface ChatPatch {
   prefer_protein?: boolean;
   /** Change the budget by this many THB. Negative lowers it. */
   budget_delta_thb?: number;
+  /** Set the whole budget to this many THB ("budget 500"). Never together with budget_delta_thb. */
+  budget_set_thb?: number;
 }
 
 /** What the Worker answers for one chat message. */
@@ -30,7 +32,7 @@ export const CHAT_MAX_DISLIKES = 5;
 export const CHAT_MAX_TERM_CHARS = 30;
 export const CHAT_MAX_BUDGET_DELTA_THB = 100_000;
 
-const PATCH_KEYS = ["add_dislikes", "diet", "prefer_protein", "budget_delta_thb"] as const;
+const PATCH_KEYS = ["add_dislikes", "diet", "prefer_protein", "budget_delta_thb", "budget_set_thb"] as const;
 const DIETS: readonly DietStyle[] = ["any", "vegetarian", "no_pork"];
 
 export type ChatPatchResult = { ok: true; patch: ChatPatch } | { ok: false; reason: string };
@@ -41,7 +43,8 @@ export function isEmptyPatch(p: ChatPatch): boolean {
     (p.add_dislikes?.length ?? 0) === 0 &&
     p.diet === undefined &&
     p.prefer_protein === undefined &&
-    p.budget_delta_thb === undefined
+    p.budget_delta_thb === undefined &&
+    p.budget_set_thb === undefined
   );
 }
 
@@ -90,6 +93,14 @@ export function parseChatPatch(input: unknown): ChatPatchResult {
     }
     const whole = Math.round(d);
     if (whole !== 0) patch.budget_delta_thb = whole;
+  }
+  if (raw.budget_set_thb !== undefined) {
+    const b = raw.budget_set_thb;
+    if (raw.budget_delta_thb !== undefined) return { ok: false, reason: "budget_set_thb and budget_delta_thb cannot come together" };
+    if (typeof b !== "number" || !Number.isFinite(b) || b < 1 || b > CHAT_MAX_BUDGET_DELTA_THB) {
+      return { ok: false, reason: `budget_set_thb must be a number from 1 to ${CHAT_MAX_BUDGET_DELTA_THB} THB` };
+    }
+    patch.budget_set_thb = Math.round(b);
   }
   return { ok: true, patch };
 }

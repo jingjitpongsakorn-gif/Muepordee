@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { batchDays, generatePlan, portionsFor, shoppingListText, type PlanResult } from "@muepordee/engine";
+import { batchDays, confirmPatch, generatePlan, portionsFor, shoppingListText, type PlanResult } from "@muepordee/engine";
 import type { PlanRequest } from "@muepordee/schema";
 import { COPY, type Lang } from "./copy.ts";
 import { ALL_MEALS, demoPriceBook, RECIPES, USING_SAMPLE_PRICES } from "./demo-data.ts";
@@ -196,15 +196,20 @@ export function App({ initialLang = "th", chatApiUrl }: { initialLang?: Lang; ch
     const reply = await readMessage(message, { apiUrl: chatApiUrl });
     let text = th ? reply.reply_th : reply.reply_en;
     if (reply.understood) {
+      const quoted = (words: readonly string[]) => t.foodNotFound.replace("{x}", words.join(", "));
       const out = applyChat({ recipes: ALL_MEALS, prices: PRICES, request: result.request, plan: result.plan, locks, form }, reply.patch);
       if (out.ok) {
         setResult({ plan: out.plan, request: out.request });
         setLocks(out.locks);
         setForm(out.form);
         setNotice(null);
-        text = `${text}. ${t.chatApplied}.${out.released > 0 ? ` ${t.chatReleased} ${out.released}` : ""}`;
+        if (out.unknown.length > 0) {
+          const said = confirmPatch(out.applied); // without the food that no dish has
+          text = th ? said.reply_th : said.reply_en;
+        }
+        text = `${text}. ${t.chatApplied}.${out.released > 0 ? ` ${t.chatReleased} ${out.released}` : ""}${out.unknown.length > 0 ? ` ${quoted(out.unknown)}` : ""}`;
       } else {
-        text = t.chatCannotPlan;
+        text = out.reason === "unknown_food" ? quoted(out.unknown) : t.chatCannotPlan;
       }
     }
     setChatLines((l) => [...l, { from: "bot", text, ai: reply.source === "ai" }]);
