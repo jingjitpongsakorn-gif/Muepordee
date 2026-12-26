@@ -69,12 +69,14 @@ const SET_BUDGET = amount(
 
 /** Words after "don't eat / not X" that are not food. */
 const TH_TRIGGER = /(?:ไม่กิน|ไม่ทาน|ไม่เอา|ไม่ใส่|ไม่ชอบ|งด)\s*([^\s,.!?;()]+(?:\s*(?:และ|กับ)\s*[^\s,.!?;()]+)*)/g;
-const EN_WORD = "(?!(?:no|without|avoid|skip|please|and|but|dislike|hate|don|do)\\b)[a-z][a-z-]*";
+const EN_WORD = "(?!(?:not|less|lower|reduce|cut|decrease|drop|raise|increase|boost|set|add|make|budget|i|i'm|no|without|avoid|skip|please|and|but|dislike|hate|don|do)\\b)[a-z][a-z-]*";
 const EN_FOOD = `(?:(?:${FOOD_PHRASES.join("|")})(?:e?s)?\\b|${EN_WORD})`;
 const EN_TRIGGER = new RegExp(
   `(?:\\bno\\b|without|avoid|skip|don'?t (?:eat|want|like)|do not (?:eat|want|like)|dislike|hate)\\s+(?:(?:any|more|the)\\s+)*(${EN_FOOD}(?:\\s*(?:,|and|&|or)\\s*${EN_FOOD})*)`,
   "g",
 );
+/** Where a new wish starts, so "ไม่เอาไข่และลดงบ 100" is eggs and a budget, not a food called "ลดงบ". */
+const TH_NEXT_WISH = /(?:(?:และ|กับ|แล้วก็|แล้ว|ก็)\s*(?=ไม่|งด|งบ|ตั้งงบ|ลด|เพิ่ม|ขอ(?!ง)|อยาก))|(?=ลดงบ|เพิ่มงบ|ตั้งงบ|เพิ่มโปรตีน|ไม่(?:กิน|ทาน|เอา|ใส่|ชอบ))/g;
 const TH_PARTICLES = ["เลยนะ", "เลย", "ด้วยนะ", "ด้วย", "หน่อย", "นะครับ", "นะคะ", "นะ", "ครับ", "ค่ะ", "คะ", "จ้า", "จ้ะ", "ก็ได้", "แล้ว"];
 const SKIP_TERMS = new Set(["หมู", "pork", "โปรตีน", "protein", "budget", "งบ", "อะไร", "อะไรเลย", "any", "more", "much", "แล้ว", "เผ็ด", "ของเผ็ด", "อาหารเผ็ด", "รสเผ็ด", "spicy", "spicy food", "มังสวิรัติ", "อาหารมังสวิรัติ", "เจ", "อาหารเจ", "เนื้อหมู", "thanks", "thank", "problem", "worries", "need", "idea", "way", "this", "that", "these", "it", "to", "the", "a", "เมนูนี้", "อันนี้", "แบบนี้", "แผนนี้", "เมนูซ้ำ"]);
 
@@ -103,7 +105,7 @@ function dislikeTerms(text: string): { terms: string[]; pork: boolean } {
     if (t === "" || t.length > CHAT_MAX_TERM_CHARS || SKIP_TERMS.has(t) || found.includes(t)) return;
     found.push(t);
   };
-  for (const m of text.matchAll(TH_TRIGGER)) {
+  for (const m of text.replace(TH_NEXT_WISH, ", ").matchAll(TH_TRIGGER)) {
     for (const part of (m[1] as string).split(/และ|กับ/)) push(cleanThaiTerm(part));
   }
   for (const m of text.matchAll(EN_TRIGGER)) {

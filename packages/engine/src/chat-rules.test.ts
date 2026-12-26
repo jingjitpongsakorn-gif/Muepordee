@@ -62,6 +62,13 @@ const CASES: [string, ChatPatch][] = [
   ["I don't like spicy food", { add_dislikes: ["spicy"] }],
   ["no bean sprouts and eggs", { add_dislikes: ["bean sprouts", "eggs"] }],
   ["I don’t want any fish", { add_dislikes: ["fish"] }],
+  // two wishes in one sentence: the second one is not a food
+  ["no eggs and lower the budget by 100", { add_dislikes: ["eggs"], budget_delta_thb: -100 }],
+  ["no eggs and less spicy", { add_dislikes: ["spicy", "eggs"] }],
+  ["ไม่เอาไข่และลดงบ 100", { add_dislikes: ["ไข่"], budget_delta_thb: -100 }],
+  ["ไม่เอาไข่และไม่เอากุ้ง", { add_dislikes: ["ไข่", "กุ้ง"] }],
+  ["ไม่กินไข่แล้วเพิ่มโปรตีนด้วย", { add_dislikes: ["ไข่"], prefer_protein: true }],
+  ["ไม่เอาของทอดกับของหวาน", { add_dislikes: ["ของทอด", "ของหวาน"] }],
   // several things at once
   ["งดหมู ลดงบ 100", { diet: "no_pork", budget_delta_thb: -100 }],
   ["ลดงบ 100 และเพิ่มโปรตีน", { prefer_protein: true, budget_delta_thb: -100 }],
