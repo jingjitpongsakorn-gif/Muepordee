@@ -107,3 +107,8 @@ Short log of choices, with the reason. Newest last.
 - **The chat can set the whole budget** ("งบ 500", "budget to 500") with its own field `budget_set_thb`. It cannot come together with a change of the budget. Amounts per day or per person and percentages are not guessed.
 - **"No" is read before the rest:** "ไม่งดหมู" and "not vegetarian" take a diet back, "ไม่ต้องลดงบ 100" does nothing, and "ไม่กินหมูสามชั้น" is one cut and not all pork.
 - **To do before the server goes live:** the request limit is counted per address and per running copy of the server, so the AI key also needs a spending cap at the provider.
+
+## 27 Dec: first public web version
+- The built app is hosted as static files on Cloudflare's free plan (`apps/web/wrangler.jsonc`). It is its own project, with no server code and no keys.
+- The AI server (`workers/api`) is still off, so chat uses the on-device rules only and the fridge photo button stays hidden.
+- Publish by hand after the checks pass: `npm run build`, then `npx wrangler@4 deploy` in `apps/web`.
