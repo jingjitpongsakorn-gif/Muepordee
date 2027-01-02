@@ -241,7 +241,7 @@ function Answer({ step, form, lang, recipes, apiUrl, t, onChange, onEdit }: Prop
             {t.kitCount[0]} <b>{can.dishes}</b> {t.kitCount[1]} {can.total} {t.kitCount[2]}
           </span>
         </p>
-        {can.mains < FEW_MAINS && <p class="note">{has.some((x) => COOKS_RICE.includes(x)) ? t.kitFew : t.kitNoRice}</p>}
+        {!has.some((x) => COOKS_RICE.includes(x)) ? <p class="note">{t.kitNoRice}</p> : can.mains < FEW_MAINS && <p class="note">{t.kitFew}</p>}
         <p class="kit-pick">{t.kitPick}</p>
         {KIT_GROUPS.map((group, i) => (
           <Checks

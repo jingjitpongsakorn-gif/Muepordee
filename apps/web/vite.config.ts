@@ -1,9 +1,15 @@
 import { defineConfig } from "vite";
 import preact from "@preact/preset-vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { slimRecipes } from "./slim-recipes.ts";
 
 export default defineConfig({
   plugins: [
+    {
+      name: "slim-recipes",
+      enforce: "pre",
+      transform: (code, id) => (/[\\/]data[\\/]recipes\.json$/.test(id) ? { code: slimRecipes(code), map: null } : null),
+    },
     preact(),
     VitePWA({
       registerType: "autoUpdate",

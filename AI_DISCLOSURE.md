@@ -15,5 +15,8 @@ The fridge photo: made smaller on the device, location and other metadata remove
 - What the author does: sets requirements, decides architecture and scope, reviews and tests the code, writes the docs, and approves every release.
 - Evidence: commit history, `docs/decisions.md`, `docs/qa-notes.md`.
 
+## Recipe data
+500 of the 640 recipes (ids with `_v_`, added 2 January 2027) were drafted with AI: a script fills templates with ingredients the app already had. Nobody has cooked them yet, and the app says so on each recipe page. Their nutrition numbers are estimates and are not shown in the app. Allergy tags come from a fixed ingredient table, not from a model's guess, and a test compares every recipe with that table.
+
 ## Assets
 No AI-generated images or media so far. The app icons are simple shapes drawn by `scripts/make-icons.mjs`. Any added later are listed here.

@@ -18,7 +18,7 @@ Status is updated at every milestone. Allowed values: ✅ works · 🟡 partial 
 |---|---|---|
 | Adults/children/days/budget → meal plan within budget | 🟡 | works in the app, one question per page. SAMPLE prices, not real |
 | Shopping list with pack rounding | 🟡 | works, tick off and copy. SAMPLE prices |
-| Recipes (serving scaler, timers) | 🟡 | works; recipes not all cooked by the team yet |
+| Recipes (serving scaler, timers) | 🟡 | works; 640 recipes, 500 of them AI-drafted and not cooked yet |
 | Allergy hard filter (on-device) | ✅ | fails closed: an unknown allergy word gives no plan |
 | Offline PWA | 🟡 | opens with no internet once it has been opened online; `npm run check:pwa` proves it on every push. Live site checked offline in desktop Edge, not tried on a real phone yet |
 | Food at home → used first, not bought again | 🟡 | works: tap what you have and set a rough amount |
@@ -49,7 +49,7 @@ The Worker needs your own Gemini key later: copy `workers/api/.dev.vars.example`
 ## Data and credits
 | Item | Source / licence |
 |---|---|
-| Recipes | Written by the author before the event (pre-event data), nutrition values estimated; see PRIOR_WORK.md |
+| Recipes (640) | 117 written by the author before the event (pre-event data), 23 added during it, and 500 drafted with AI from templates on 2 January 2027 that nobody has cooked yet. Nutrition values are estimates. See PRIOR_WORK.md and AI_DISCLOSURE.md |
 | Price book samples | Clearly labelled sample data only: no scraped or store-published prices |
 | Fonts Prompt, Sarabun | SIL Open Font License 1.1 |
 

@@ -24,6 +24,16 @@ const planned = (r: PlanResult): Recipe[] => {
   return r.meals.map((m) => byId.get(m.recipe_id) as Recipe);
 };
 
+describe("small budgets with the full recipe list", () => {
+  it.each([[], ["ถั่วเหลือง"], ["กลูเตน"]].map((allergies) => ({ allergies })))("80 sample baht a day is enough for a week, allergies: $allergies", ({ allergies }) => {
+    const all = loadRecipes();
+    for (let seed = 1; seed <= 12; seed++) {
+      const r = generatePlan(all, samplePriceBook(all), { budget_thb: 560, people: 1, days: 7, meals_per_day: 3, seed, constraints: { allergies } });
+      expect(r.status, `seed ${seed}`).toBe("ok");
+    }
+  });
+});
+
 describe("allergen hard filter inside generatePlan", () => {
   // One allergy over 1,000 seeds: plan.allergy-seeds-1 to -3.test.ts, in files of their own so they run side by side.
   it("several allergies at once never leak through (200 seeds, 7 days)", () => {

@@ -6,9 +6,19 @@ const real = JSON.parse(readFileSync(new URL("../../../data/recipes.json", impor
 
 describe("parseRecipes on the real data file", () => {
   const recipes = parseRecipes(real);
-  it("loads all 140 recipes with unique ids", () => {
-    expect(recipes).toHaveLength(140);
-    expect(new Set(recipes.map((r) => r.id)).size).toBe(140);
+  it("loads all 640 recipes with unique ids", () => {
+    expect(recipes).toHaveLength(640);
+    expect(new Set(recipes.map((r) => r.id)).size).toBe(640);
+  });
+  it("has no two recipes with the same name", () => {
+    for (const name of [recipes.map((r) => r.name_th.replaceAll(" ", "")), recipes.map((r) => r.name_en.toLowerCase())]) {
+      expect(name.filter((n, i) => name.indexOf(n) !== i)).toEqual([]);
+    }
+  });
+  it("never says that an AI-drafted recipe was cooked", () => {
+    const drafted = recipes.filter((r) => /^[bms]_v_/.test(r.id));
+    expect(drafted).toHaveLength(500);
+    expect(drafted.filter((r) => r.tested_in_kitchen)).toEqual([]);
   });
   it("every recipe is per person with positive gram amounts", () => {
     for (const r of recipes) {

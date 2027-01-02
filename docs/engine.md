@@ -28,7 +28,7 @@ Prices in the CLI are **SAMPLE** (synthetic, for tests). Real prices come later 
 - `cost <= budget` whenever the status is `ok`, on the pack-rounded list. Too little money returns `insufficient_budget` with the shortfall, never a fake pass.
 - An allergen the user named never appears in any planned recipe (property tests over 1,000 seeds per allergen, plus 13 data-driven cases in `packages/engine/test-data/allergy-cases.json`).
 - Allergies fail closed: a word the engine cannot resolve, or an allergen the recipe data has no flag for (peanut, milk, sesame, tree nuts), returns `unresolved_allergen`. No plan is made.
-- A recipe is dropped if its own may-contain tags OR its ingredient names point to the allergen (the union). Today the two agree on all 117 recipes.
+- A recipe is dropped if its own may-contain tags OR its ingredient names point to the allergen (the union). On top of that, a test holds a table of what each ingredient may contain (`test-data/ingredient-allergens.json`), and every recipe must carry those tags.
 - Determinism: same seed and inputs, same plan.
 
 ## Rules in plain words

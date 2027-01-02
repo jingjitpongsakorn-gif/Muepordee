@@ -286,10 +286,16 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
   };
 
   const RESTARTS = 4;
+  // Only when the normal search ends over budget: longer rounds that may buy a dearer dish first
+  // to share a pack later. A big recipe list hides the cheap combinations from the normal search.
+  const SAVING_RESTARTS = 2;
   const ITERATIONS = 2500 + 250 * units.length;
   let best: { state: Recipe[]; cost: number; energy: number } | null = null;
 
-  for (let restart = 0; restart < RESTARTS; restart++) {
+  for (let restart = 0; restart < RESTARTS + SAVING_RESTARTS; restart++) {
+    const saving = restart >= RESTARTS;
+    if (saving && best && best.cost <= budget) break;
+    const iterations = saving ? 3 * ITERATIONS : ITERATIONS;
     mgNeeded.fill(0);
     itemCost.fill(0);
     cost = 0;
@@ -334,11 +340,14 @@ export function generatePlan(recipes: readonly Recipe[], prices: PriceBook, req:
     let current = energy();
     if (!best || current < best.energy) best = { state: state.slice(), cost, energy: current };
 
-    for (let it = 0; it < ITERATIONS; it++) {
-      const temp = 20 * (1 - it / ITERATIONS) + 0.05;
+    for (let it = 0; it < iterations; it++) {
+      const left = 1 - it / iterations;
+      const temp = (saving ? 15 * OVER_BUDGET_WEIGHT * left * left : 20 * left) + 0.05;
       const i = randInt(rng, units.length);
       const pool = poolOf(i);
-      const candidate = pool[randInt(rng, pool.length)] as Recipe;
+      // Cooking a planned dish again is the surest way to finish a pack.
+      const again = saving && rng() < 0.5 ? randInt(rng, units.length) : i;
+      const candidate = (again !== i && poolOf(again) === pool ? state[again] : pool[randInt(rng, pool.length)]) as Recipe;
       const previous = state[i] as Recipe;
       if (candidate.id === previous.id) continue;
       swap(i, candidate);

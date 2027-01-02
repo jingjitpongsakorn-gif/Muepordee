@@ -112,3 +112,9 @@ Short log of choices, with the reason. Newest last.
 - The built app is hosted as static files on Cloudflare's free plan (`apps/web/wrangler.jsonc`). It is its own project, with no server code and no keys.
 - The AI server (`workers/api`) is still off, so chat uses the on-device rules only and the fridge photo button stays hidden.
 - Publish by hand after the checks pass: `npm run build`, then `npx wrangler@4 deploy` in `apps/web`.
+
+## 2 Jan 2027: 500 more recipes (140 -> 640)
+- **What they are:** AI-drafted from templates, only with the 80 ingredients we already had. Nobody has cooked them. See `AI_DISCLOSURE.md`.
+- **Stricter allergy tags on 18 older recipes.** Oyster sauce may contain soy, and chilli paste and instant noodles may contain fish. `ingredient-allergens.json` holds the careful table, and a test fails when a recipe misses a tag from it.
+- **The planner needed a second search for small budgets.** With more recipes the cheap combinations are harder to find: 80 baht a day with a soy allergy worked for 12 of 12 seeds before and only 3 of 12 after. Now, only when the normal search ends over budget, it searches longer and may repeat a planned dish to finish a pack. Result: 12 of 12 again, and 60 baht a day works more often than it did with 140 recipes. The price is fewer different dishes on very small budgets.
+- **The phone gets only the recipe fields it uses.** Notes, sources and nutrition stay in the repo (`apps/web/slim-recipes.ts`), and a test checks that the recipes stay the same.

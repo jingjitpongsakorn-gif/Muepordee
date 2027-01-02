@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { parseRecipes, type PriceBook, type Recipe } from "@muepordee/schema";
 
-/** The real 117-recipe data file. */
+/** The real recipe data file. */
 export function loadRecipes(): Recipe[] {
   const url = new URL("../../../data/recipes.json", import.meta.url);
   return parseRecipes(JSON.parse(readFileSync(url, "utf8")) as unknown);

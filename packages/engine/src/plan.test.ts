@@ -96,7 +96,7 @@ describe("budget guarantee (property)", () => {
         }
       }
     }
-  });
+  }, 60_000);
 
   it("a budget of 1 baht is reported as insufficient, with the shortfall", () => {
     const res = generatePlan(recipes, prices, req({ budget_thb: 1 }));

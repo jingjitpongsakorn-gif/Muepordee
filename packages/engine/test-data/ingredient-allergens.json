@@ -1,0 +1,101 @@
+{
+ "egg": [
+  "egg"
+ ],
+ "duckegg": [
+  "egg"
+ ],
+ "saltedegg": [
+  "egg"
+ ],
+ "tofuegg": [
+  "egg",
+  "soy",
+  "gluten"
+ ],
+ "tofufirm": [
+  "soy"
+ ],
+ "soymilk": [
+  "soy"
+ ],
+ "soy": [
+  "soy",
+  "gluten"
+ ],
+ "seasoning": [
+  "soy",
+  "gluten"
+ ],
+ "oyster": [
+  "shellfish",
+  "gluten",
+  "soy"
+ ],
+ "beanpaste": [
+  "soy",
+  "gluten"
+ ],
+ "chilipaste": [
+  "shellfish",
+  "fish",
+  "gluten",
+  "soy"
+ ],
+ "greencurry": [
+  "shellfish",
+  "fish"
+ ],
+ "redcurry": [
+  "shellfish",
+  "fish"
+ ],
+ "fishsauce": [
+  "fish"
+ ],
+ "stock": [
+  "fish",
+  "gluten",
+  "soy"
+ ],
+ "mama": [
+  "egg",
+  "gluten",
+  "shellfish",
+  "soy",
+  "fish"
+ ],
+ "meatball": [
+  "gluten",
+  "soy",
+  "fish"
+ ],
+ "sriracha": [
+  "gluten",
+  "soy"
+ ],
+ "ketchup": [
+  "gluten"
+ ],
+ "oats": [
+  "gluten"
+ ],
+ "bread": [
+  "gluten"
+ ],
+ "sardine": [
+  "fish"
+ ],
+ "tuna": [
+  "fish"
+ ],
+ "mackerel": [
+  "fish"
+ ],
+ "tilapia": [
+  "fish"
+ ],
+ "shrimp": [
+  "shellfish"
+ ]
+}

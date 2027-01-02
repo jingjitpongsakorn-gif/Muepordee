@@ -116,6 +116,7 @@ describe("cooking style", () => {
       "m_rc_tilapiaginger",
       "m_rc_tofuveg",
       "m_rc_tunacorn",
+      ...Array.from({ length: 14 }, (_, i) => `m_v_${244 + i}`),
     ]);
     for (const r of easy) {
       expect(r.name_th, r.id).toMatch(/^ข้าวหุง/);
@@ -138,7 +139,7 @@ describe("cooking style", () => {
   });
   it("keeps seafood out of the big pot", () => {
     for (const r of RECIPES.filter((x) => matchesStyle(x, "batch"))) {
-      expect(r.ingredients.some((i) => /shrimp|squid|tilapia/.test(i.item_id)), r.id).toBe(false);
+      expect(r.ingredients.some((i) => /shrimp|squid|tilapia|mackerel|tuna|sardine/.test(i.item_id)), r.id).toBe(false);
     }
   });
   it("follows soup and one-pot over many seeds", () => {

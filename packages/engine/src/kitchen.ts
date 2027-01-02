@@ -24,6 +24,10 @@ const RICE: readonly KitchenTool[] = ["rice_cooker", "pot", "electric_pot", "mul
 const STICKY_RICE: readonly KitchenTool[] = [...RICE, "steamer"];
 const HOT_WATER: readonly KitchenTool[] = ["kettle", "pot"];
 
+/** Recipe ids from a numbered series: series("m_v", [1, 3]) is m_v_001, m_v_002 and m_v_003. */
+const series = (prefix: string, ...ranges: readonly (readonly [first: number, last: number])[]): string[] =>
+  ranges.flatMap(([first, last]) => Array.from({ length: last - first + 1 }, (_, i) => `${prefix}_${String(first + i).padStart(3, "0")}`));
+
 /** The steps brown something first, but the whole dish is made in one pot. */
 const BROWNED_IN_POT = new Set(["m_chicksoy", "m_potatochick", "m_paloe", "m_greencurry", "m_greencurryveg", "m_redcurrypork"]);
 
@@ -35,6 +39,7 @@ const HOT_AIR = new Set(["m_chickfried", "m_tofufry"]);
 const STEAMED = new Set([
   ...["m_tilapialime", "m_dk_steamedtilapia", "m_dk_steamedchickginger", "m_steamegg", "m_mw_tofuegg", "m_mw_tofuginger"],
   ...["m_dk_mwporkmushroom", "b_tofueggs", "m_tofupork", "s_pumpkin", "s_tofu"],
+  ...series("m_v", [183, 192], [258, 285]),
 ]);
 /** Stews that can take hours. Dishes that need eggs boiled first are left out: a slow cooker is not hot enough for that. */
 const LONG_STEW = new Set(["m_chicksoy", "m_potatochick", "m_porkrib", "m_dk_chickpotato", "m_pumpkinsoup", "m_dk_veggiepot"]);
@@ -110,6 +115,8 @@ const SOUP = new Set([
   ...["m_kt_mamaegg", "m_kt_rnoodle"],
   ...["b_riceegg", "b_jok", "b_tunajok", "b_saltegg", "b_chickjok", "b_tilapiarice", "b_kt_oateggs"],
   ...["b_dk_pumpkinporkjok", "b_dk_chickgingerjok", "b_dk_cornjok", "b_dk_porkmushroomjok", "b_dk_pumpkinchickjok"],
+  ...series("m_v", [99, 168], [313, 338]),
+  ...series("b_v", [1, 26]),
 ]);
 
 /** "ข้าวหม้ออบ": raw rice and everything else go into one rice cooker together. Porridge is not part of it. */
@@ -127,14 +134,19 @@ const EASY = new Set([
   "m_rc_tofuveg",
   "m_rc_meatballchoy",
   "m_rc_porkmushroom",
+  ...series("m_v", [244, 257]),
 ]);
 
 /** The dish itself is made in a single pot or rice cooker (rice on the side is separate). */
-const NOT_ONE_POT = new Set(["m_porkballnoodle", "m_kt_mamaegg", "m_kt_rnoodle", "b_kt_oateggs", "b_chickjok"]);
+const NOT_ONE_POT = new Set([
+  ...["m_porkballnoodle", "m_kt_mamaegg", "m_kt_rnoodle", "b_kt_oateggs", "b_chickjok"],
+  ...series("m_v", [313, 338]), // noodle soups
+]);
 const ONE_POT = new Set([
   ...[...SOUP].filter((id) => !NOT_ONE_POT.has(id)),
   ...EASY,
   ...["m_soyegg", "m_chicksoy", "m_potatochick", "m_paloe", "m_dk_chickpotato"],
+  ...series("m_v", [387, 399]),
 ]);
 
 /**
@@ -144,6 +156,8 @@ const ONE_POT = new Set([
 const KEEPS = new Set([
   ...["m_soyegg", "m_chicksoy", "m_potatochick", "m_paloe", "m_dk_chickpotato", "m_porkrib", "m_pumpkinsoup", "m_veggiesoup"],
   ...["m_dk_pumpkinsoup", "m_dk_veggiepot", "m_meatballsoup", "m_tofusoup", "m_tomyum", "m_greencurry", "m_greencurryveg", "m_redcurrypork"],
+  ...series("m_v", [99, 100], [102, 103], [105, 108], [110, 111], [113, 114], [116, 117], [119, 122], [124, 125]),
+  ...series("m_v", [127, 127], [129, 130], [133, 133], [135, 135], [137, 138], [387, 391], [393, 399]),
 ]);
 
 export const COOK_STYLES: readonly CookStyle[] = ["easy", "one_pot", "soup", "batch"];

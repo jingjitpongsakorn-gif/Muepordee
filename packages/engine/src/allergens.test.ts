@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   ALLERGENS,
@@ -80,6 +81,17 @@ describe("recipeAllergens and violatesAllergies", () => {
     for (const r of recipes) {
       for (const a of r.allergens_conservative) expect(recipeAllergens(r), r.id).toContain(a);
     }
+  });
+
+  it("every recipe carries the tags of each of its ingredients (careful table, labels differ by brand)", () => {
+    const table = JSON.parse(readFileSync(new URL("../test-data/ingredient-allergens.json", import.meta.url), "utf8")) as Record<string, string[]>;
+    expect(table["oyster"]).toContain("soy");
+    const missing = recipes.flatMap((r) =>
+      [...r.ingredients, ...r.serve_with].flatMap((i) =>
+        (table[i.item_id] ?? []).filter((a) => !(r.allergens_conservative as string[]).includes(a)).map((a) => `${r.id}: ${i.item_id} may contain ${a}`),
+      ),
+    );
+    expect(missing).toEqual([]);
   });
 
   it("flags fish sauce as fish even if a recipe tag were missing", () => {
