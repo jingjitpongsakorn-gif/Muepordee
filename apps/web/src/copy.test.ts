@@ -18,3 +18,10 @@ describe("copy deck", () => {
     expect(COPY.th.privacy).toContain("อยู่ในเครื่องคุณเท่านั้น");
   });
 });
+
+describe("who wrote the recipes", () => {
+  it("says in both languages that most of them were drafted with AI", () => {
+    expect(COPY.th.disclaimerRecipe).toContain("ร่างด้วย AI");
+    expect(COPY.en.disclaimerRecipe).toContain("drafted with AI");
+  });
+});

@@ -256,7 +256,7 @@ export const COPY = {
     disclaimerHealth:
       "หากมีโรคประจำตัว ตั้งครรภ์ ให้นมบุตร หรือใช้ยา ควรปรึกษาแพทย์หรือนักกำหนดอาหารก่อนใช้แผนนี้",
     disclaimerPrice: "ราคาเป็นราคาโดยประมาณ ราคาจริงขึ้นกับร้าน สาขา วันที่ และโปรโมชัน",
-    disclaimerRecipe: "สูตรเขียนโดยทีมงาน ยังไม่ได้ลองทำครบทุกสูตร ปรุงให้สุกและระวังน้ำมันร้อนกับไฟ",
+    disclaimerRecipe: "สูตรส่วนใหญ่ร่างด้วย AI และยังไม่ได้ลองทำครบทุกสูตร ปรุงให้สุกและระวังน้ำมันร้อนกับไฟ",
     disclaimerAi: "ผลจาก AI อาจอ่านหรือแนะนำผิด ตรวจทานก่อนใช้เสมอ",
     langSwitch: "English",
   },
@@ -502,7 +502,7 @@ export const COPY = {
     disclaimerHealth:
       "If you have a medical condition, are pregnant or breastfeeding, or take medication, consult a doctor or dietitian before using any plan.",
     disclaimerPrice: "Prices are approximate. Actual prices depend on store, branch, date and promotions.",
-    disclaimerRecipe: "Recipes are written by our team and not every one has been test-cooked. Cook food thoroughly and take care with hot oil and flames.",
+    disclaimerRecipe: "Most recipes were drafted with AI, and not every one has been test-cooked. Cook food thoroughly and take care with hot oil and flames.",
     disclaimerAi: "AI output can misread or suggest unsuitable items. Always review before use.",
     langSwitch: "ไทย",
   },
